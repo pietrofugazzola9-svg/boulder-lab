@@ -155,6 +155,44 @@
   .week-title span { font-size: 11.5px; color: var(--text-muted); }
 
 
+
+  .filter-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .filter-bar select {
+    width: auto; flex: 1; min-width: 120px; padding: 6px 8px; font-size: 12px;
+  }
+  .week-pills {
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .week-pills::-webkit-scrollbar { display: none; }
+  .wk-pill {
+    flex-shrink: 0; background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .wk-pill.deload { border-style: dashed; }
+  .wk-pill.active {
+    background: var(--accent-soft); color: var(--accent);
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+  .deload-badge {
+    display: inline-block; background: var(--blue-soft); color: var(--blue);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    margin-top: 4px;
+  }
+  .delta-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 6px;
+  }
+  .delta-box {
+    background: var(--bg-card-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .delta-lbl { font-size: 11px; color: var(--text-muted); }
+  .delta-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+
   .day-card.collapsible .day-header {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     cursor: pointer; user-select: none;
@@ -391,6 +429,20 @@
         <span>Storico Sedute</span>
         <span class="sub-muted" id="logCountLabel">0 sedute</span>
       </div>
+      <div class="filter-bar">
+        <select id="filterLogGym" onchange="renderLogs()">
+          <option value="ALL">Tutte le sedi</option>
+          <option value="Manga">Solo Manga</option>
+          <option value="Casa / Cantina">Solo Casa / Cantina</option>
+          <option value="Palestra Boulder">Solo Palestra Boulder</option>
+          <option value="Roccia / Outdoor">Solo Roccia / Outdoor</option>
+        </select>
+        <select id="filterLogElbow" onchange="renderLogs()">
+          <option value="ALL">Gomito: Tutti</option>
+          <option value="ALERT">Allerta Gomito (&gt;2/10)</option>
+          <option value="OK">Gomito OK (≤2/10)</option>
+        </select>
+      </div>
       <div id="logList"></div>
     </div>
   </section>
@@ -524,6 +576,14 @@
 
     <div class="card">
       <div class="card-title">
+        <span>Confronto Preliminari vs Ultimo Test</span>
+        <span class="sub-muted" id="deltaSpanLabel">—</span>
+      </div>
+      <div id="testDeltaGrid" class="delta-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
         <span>Storico Test (Clicca per Dettagli)</span>
         <span class="sub-muted" id="testCountLabel">0 test</span>
       </div>
@@ -550,11 +610,13 @@
     </div>
 
     <div id="planSub-weeks">
+      <div class="week-pills" id="weekQuickPills"></div>
       <div class="week-nav">
         <button onclick="changeWeek(-1)" aria-label="Settimana precedente">‹</button>
         <div class="week-title">
-          <strong id="weekNavTitle">Settimana 1 di 4</strong>
+          <strong id="weekNavTitle">Settimana 1 di 12</strong>
           <span id="weekNavSub">Adattamento &amp; Angolo Critico</span>
+          <div id="weekDeloadBadgeWrap"></div>
         </div>
         <button onclick="changeWeek(1)" aria-label="Settimana successiva">›</button>
       </div>
@@ -1430,7 +1492,7 @@ const WEEKLY_PLANS = [
       }
     ]
   }
-];];
+];
 
 // Dati iniziali allineati al foglio Excel (Test Preliminari 05/01 e Test Fine Terzo Ciclo 01/05)
 const DEFAULT_STATE = {
@@ -1684,9 +1746,20 @@ function renderLogs() {
     elEl.nextElementSibling.textContent = `Media 5 sed: ${avgElbow.toFixed(1)}`;
   }
 
-  document.getElementById("logCountLabel").textContent = `${sorted.length} sedute`;
+  const gymFilter = (document.getElementById("filterLogGym") || {}).value || "ALL";
+  const elbowFilter = (document.getElementById("filterLogElbow") || {}).value || "ALL";
+  const filtered = sorted.filter(l => {
+    if (gymFilter !== "ALL" && l.gym !== gymFilter) return false;
+    if (elbowFilter === "ALERT" && (l.elbow || 0) <= 2) return false;
+    if (elbowFilter === "OK" && (l.elbow || 0) > 2) return false;
+    return true;
+  });
+
+  document.getElementById("logCountLabel").textContent = filtered.length === sorted.length
+    ? `${sorted.length} sedute`
+    : `${filtered.length} di ${sorted.length} sedute`;
   const container = document.getElementById("logList");
-  container.innerHTML = sorted.map(l => {
+  container.innerHTML = filtered.length ? filtered.map(l => {
     const meta = SESSION_META[l.sessionCode] || { label: l.sessionCode, stimulus: "Allenamento", zone: "" };
     const ua = Math.round((l.duration || 0) * (l.rpe || 0));
     const grades = [
@@ -1714,7 +1787,7 @@ function renderLogs() {
         ${l.notes ? `<div class="sub-muted">${l.notes}</div>` : ""}
       </div>
     `;
-  }).join("");
+  }).join("") : `<div class="sub-muted" style="text-align:center; padding:12px 0;">Nessuna seduta corrisponde ai filtri selezionati.</div>`;
 }
 
 function changeWeek(delta) {
@@ -1759,10 +1832,31 @@ function addPlanDayToLogbook(weekIdx, dayIdx, ev) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function selectWeek(idx) {
+  state.currentWeekIndex = idx;
+  expandedDayKey = null;
+  saveState();
+  renderWeekView();
+}
+
 function renderWeekView() {
   const wk = WEEKLY_PLANS[state.currentWeekIndex] || WEEKLY_PLANS[0];
+  const isDeload = (wk.week % 4 === 0);
+
+  const pillsEl = document.getElementById("weekQuickPills");
+  if (pillsEl) {
+    pillsEl.innerHTML = WEEKLY_PLANS.map((w, i) => {
+      const dl = (w.week % 4 === 0);
+      return `<button class="wk-pill ${i === state.currentWeekIndex ? 'active' : ''} ${dl ? 'deload' : ''}" onclick="selectWeek(${i})">S${w.week}${dl ? ' · Scarico' : ''}</button>`;
+    }).join("");
+  }
+
   document.getElementById("weekNavTitle").textContent = wk.title;
   document.getElementById("weekNavSub").textContent = wk.subtitle;
+  const badgeWrap = document.getElementById("weekDeloadBadgeWrap");
+  if (badgeWrap) {
+    badgeWrap.innerHTML = isDeload ? `<span class="deload-badge">SCARICO (-40% Volume) · Test &amp; Recupero</span>` : "";
+  }
   document.getElementById("weekDaysContainer").innerHTML = wk.days.map((d, idx) => {
     const key = `w${state.currentWeekIndex}-d${idx}`;
     const isOpen = expandedDayKey === key;
@@ -1920,7 +2014,34 @@ function populateTestInputs() {
 }
 
 function renderTestHistory() {
-  const arr = [...state.testHistory].sort((a, b) => b.date.localeCompare(a.date));
+  const asc = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
+  const first = asc[0];
+  const last = asc[asc.length - 1];
+  const deltaGrid = document.getElementById("testDeltaGrid");
+  const deltaSpan = document.getElementById("deltaSpanLabel");
+
+  if (deltaGrid && first && last) {
+    deltaSpan.textContent = asc.length > 1 ? `${first.date.slice(5)} → ${last.date.slice(5)}` : "Baseline unica";
+    const fmtDelta = (v, unit, dec = 1) => {
+      const sign = v > 0 ? "+" : "";
+      const cls = v > 0 ? "ok" : (v < 0 ? "bad" : "sub-muted");
+      return `<span class="${cls}">${sign}${v.toFixed(dec)} ${unit}</span>`;
+    };
+    const items = [
+      { lbl: "Tacca 20mm", val: `${last.hang20} kg`, d: fmtDelta((last.hang20 || 0) - (first.hang20 || 0), "kg", 1) },
+      { lbl: "Lista 15mm", val: `${last.hang15Sec || 0}s`, d: fmtDelta((last.hang15Sec || 0) - (first.hang15Sec || 0), "s", 1) },
+      { lbl: "Trazione 1RM", val: `${last.pull1rm} kg`, d: fmtDelta((last.pull1rm || 0) - (first.pull1rm || 0), "kg", 1) },
+      { lbl: "Hollow Hold", val: `${last.hollowSec || 0}s`, d: fmtDelta((last.hollowSec || 0) - (first.hollowSec || 0), "s", 0) }
+    ];
+    deltaGrid.innerHTML = items.map(it => `
+      <div class="delta-box">
+        <div class="delta-lbl">${it.lbl}</div>
+        <div class="delta-val">${it.val} <span style="font-size:11.5px; font-weight:700;">(${it.d})</span></div>
+      </div>
+    `).join("");
+  }
+
+  const arr = [...asc].reverse();
   document.getElementById("testCountLabel").textContent = `${arr.length} test`;
   document.getElementById("testHistoryList").innerHTML = arr.map(t => {
     const isExp = expandedTestId === t.id;
