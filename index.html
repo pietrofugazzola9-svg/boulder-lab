@@ -154,8 +154,6 @@
   .week-title strong { display: block; font-size: 14px; color: var(--accent); }
   .week-title span { font-size: 11.5px; color: var(--text-muted); }
 
-
-
   .filter-bar {
     display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
   }
@@ -222,10 +220,11 @@
     padding: 2px 7px; border-radius: 999px;
   }
   .ex-load-pill {
-    display: inline-block; margin: 3px 0 4px;
+    display: block; margin: 4px 0 5px;
     background: var(--green-soft); color: var(--green);
     border: 1px solid rgba(16, 185, 129, 0.4);
-    font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+    font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 7px;
+    white-space: pre-line;
   }
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 60;
@@ -269,8 +268,8 @@
   }
 
   .ex-name { font-weight: 700; font-size: 13px; color: var(--text); }
-  .ex-dose { font-size: 11.5px; color: var(--accent); font-weight: 700; margin: 2px 0 4px; }
-  .ex-cue { font-size: 12px; color: #cbd5e1; margin: 0; }
+  .ex-dose { font-size: 11.5px; color: var(--accent); font-weight: 700; margin: 2px 0 4px; white-space: pre-line; }
+  .ex-cue { font-size: 12px; color: #cbd5e1; margin: 0; white-space: pre-line; }
   .btn-add-log {
     width: 100%; margin-top: 6px;
     background: var(--green-soft); color: var(--green);
@@ -400,20 +399,20 @@
             </optgroup>
             <optgroup label="Settimana 2 · Progressione Carico &amp; Limite">
               <option value="S2-LUN">Sett. 2 · Lun — Forza Gambe &amp; Core Anti-Estensione</option>
-              <option value="S2-MAR">Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35°</option>
+              <option value="S2-MAR">Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35° (Gialli)</option>
               <option value="S2-GIO">Sett. 2 · Gio — Dita Max Hang + Pinch &amp; Trazioni</option>
-              <option value="S2-SAB">Sett. 2 · Sab — Continuità Tecnica &amp; Blocchi Flash</option>
+              <option value="S2-SAB">Sett. 2 · Sab — Continuità Tecnica &amp; Blocchi Flash (Colore)</option>
             </optgroup>
             <optgroup label="Settimana 3 · Picco Intensità / RFD">
               <option value="S3-LUN">Sett. 3 · Lun — Forza Esplosiva Lower &amp; Mobilità</option>
-              <option value="S3-MAR">Sett. 3 · Mar — Progetti Limite 35°–40° (7A Target)</option>
+              <option value="S3-MAR">Sett. 3 · Mar — Progetti Limite 35°–40° (Blocchi Colore)</option>
               <option value="S3-GIO">Sett. 3 · Gio — Dita Sub-Max + RFD Tirata</option>
               <option value="S3-SAB">Sett. 3 · Sab — Simulazione Chiusura Blocchi</option>
             </optgroup>
             <optgroup label="Settimana 4 · Scarico &amp; Test">
               <option value="S4-LUN">Sett. 4 · Lun — Mobilità &amp; Richiamo Leggero</option>
               <option value="S4-MAR">Sett. 4 · Mar — Blocchi Divertimento &amp; Test Angolo Critico</option>
-              <option value="S4-GIO">Sett. 4 · Gio — Test Massimali T1 (Dita / Tirata)</option>
+              <option value="S4-GIO">Sett. 4 · Gio — Test Massimali T1 (20mm / 15mm / Trazione)</option>
               <option value="S4-SAB">Sett. 4 · Sab — Uscita / Parete Libera</option>
             </optgroup>
             <optgroup label="Fuori Programma">
@@ -440,6 +439,17 @@
         <div class="form-group">
           <label for="logElbow">Fastidio gomito (0–10)</label>
           <input type="number" id="logElbow" value="1" min="0" max="10" step="0.5">
+        </div>
+
+        <div class="form-group">
+          <label for="logCriticalAngle">Angolo Critico Rilevato (Aggiorna Profilo)</label>
+          <select id="logCriticalAngle">
+            <option value="">— Mantieni attuale —</option>
+            <option value="0-25:7.5">Fluido fino a 0°–25° (limite su strapiombo)</option>
+            <option value="30-35:8.0">Buon assetto su 30°–35° (angolo critico in miglioramento)</option>
+            <option value="30-35:8.5">Solido su 30°–35° (poca perdita di bacino)</option>
+            <option value="40:9.0">Solido anche su 40° / MoonBoard</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -473,8 +483,8 @@
         </div>
 
         <div class="form-group full">
-          <label for="logNotes">Note tecniche, blocchi / colori (es. Gialli Manga) &amp; risposta 24h</label>
-          <textarea id="logNotes" placeholder="Es. Moon 40° 3 blocchi limite + Gialli Manga 32° (~6C+), piedi solidi, gomito OK"></textarea>
+          <label for="logNotes">Note tecniche, colori blocchi (es. Gialli Manga), angolo critico &amp; risposta 24h</label>
+          <textarea id="logNotes" placeholder="Es. Gialli Manga a 32°, angolo critico fluido fino a 35°, gomito OK"></textarea>
         </div>
       </div>
 
@@ -566,7 +576,7 @@
       </div>
       <input type="hidden" id="editTestId" value="">
       <p class="sub-muted" style="margin:0 0 10px;">
-        Salva o modifica i risultati dei test: il sistema aggiorna lo storico, i dettagli cliccabili e i grafici.
+        Salva o modifica i risultati dei test (Tacca 20mm, Lista 15mm, Trazione 1RM, Trazioni a corpo libero, Hollow Hold): il sistema aggiorna lo storico, i dettagli cliccabili e i grafici.
       </p>
       <div class="form-grid">
         <div class="form-group">
@@ -624,8 +634,8 @@
         </div>
 
         <div class="form-group full">
-          <label for="tNotes">Note sul test</label>
-          <input type="text" id="tNotes" placeholder="Es. 21 cm sotto il rialzo, buon controllo su lista 15mm">
+          <label for="tNotes">Note sul test (incluso angolo critico rilevato)</label>
+          <input type="text" id="tNotes" placeholder="Es. Angolo critico 35°, 21 cm sotto il rialzo, lista 15mm 39.6s">
         </div>
       </div>
       <button class="btn-primary" id="saveTestBtn" onclick="saveTestSnapshot()">Salva Rilevazione Test</button>
@@ -676,17 +686,17 @@
         <div class="day-card">
           <div class="day-tag">Mesociclo 1 · Sett. 1–4 · Base &amp; Tolleranza</div>
           <h4>Adattamento tendineo, Angolo Critico 30°–35° &amp; Scarico Sett. 4</h4>
-          <p class="sub-muted" style="margin:0;">Costruzione del volume tecnico, MoonBoard 40° controllato, Manga 30°–35° con stop se gomito &gt;2/10 e scarico (-40%) nella 4ª settimana.</p>
+          <p class="sub-muted" style="margin:0;">Costruzione del volume tecnico (riferimento ai colori dei blocchi in palestra), MoonBoard 40° controllato, Manga 30°–35° su blocchi gialli con stop se gomito &gt;2/10 e scarico (-40%) nella 4ª settimana.</p>
         </div>
         <div class="day-card">
-          <div class="day-tag">Mesociclo 2 · Sett. 5–8 · Ponte 7A (RFD &amp; Angolo 35°–40°)</div>
+          <div class="day-tag">Mesociclo 2 · Sett. 5–8 · Ponte (RFD &amp; Angolo 35°–40°)</div>
           <h4>Trasferimento forza su strapiombo, RFD &amp; Scarico Sett. 8</h4>
-          <p class="sub-muted" style="margin:0;">Avendo già massimali da 7A+ (20mm +30 kg, trazione +37.5 kg), il focus passa su esplosività (RFD), spinta piedi su 35°–40° e isolamento sezioni 7A, con scarico (-40%) all'8ª settimana.</p>
+          <p class="sub-muted" style="margin:0;">Focus su esplosività (RFD), spinta piedi su 35°–40°, lavoro mirato su Manga 35° (blocchi gialli) e/o MoonBoard 40° (scelta chiara per seduta), con scarico (-40%) all'8ª settimana.</p>
         </div>
         <div class="day-card">
-          <div class="day-tag">Mesociclo 3 · Sett. 9–12 · Chiusura &amp; Consolidamento 7A</div>
-          <h4>Progetti 7A (Manga 35° / MoonBoard 40°) &amp; Test Finale Sett. 12</h4>
-          <p class="sub-muted" style="margin:0;">Riduzione volume a secco per mantenere freschezza neurale, tentativi reali dal basso sui 7A e test finali nella 12ª settimana.</p>
+          <div class="day-tag">Mesociclo 3 · Sett. 9–12 · Chiusura &amp; Consolidamento</div>
+          <h4>Progetti su Manga 35° (Gialli) / MoonBoard 40° &amp; Test Finale Sett. 12</h4>
+          <p class="sub-muted" style="margin:0;">Riduzione volume a secco per mantenere freschezza neurale, tentativi reali dal basso sui blocchi target (identificati per colore in palestra) e batteria test completa nella 12ª settimana con aggiornamento in Test T0.</p>
         </div>
       </div>
     </div>
@@ -694,10 +704,10 @@
     <div id="planSub-angle" style="display:none;">
       <div class="card">
         <div class="card-title">
-          <span>Analisi Angolo Critico (Aggiornata dal Logbook)</span>
+          <span>Come Aggiornare e Leggere l'Angolo Critico</span>
         </div>
         <p class="sub-muted" style="margin:0 0 8px;">
-          Confronto automatico tra resa su placca/verticale (<strong>6C+</strong> di riferimento) e strapiombo 30°–40° in base alle sedute registrate.
+          <strong>Come si aggiorna:</strong> durante o dopo una seduta su parete (in particolare nei blocchi di <em>Check Angolo Critico</em>), individua l'inclinazione (0°–25°, 30°–35° o 40° su Manga/MoonBoard) in cui inizi a perdere assetto di bacino o fluidità rispetto alla Settimana 1. Seleziona poi <strong>Angolo Critico Rilevato</strong> direttamente nel form della tab <strong>Log</strong> (aggiorna automaticamente il punteggio tecnico nei test e la nota di seduta) oppure modifica manualmente <em>Tecnica / Piedi 30°–35°</em> nella tab <strong>Test T0</strong>.
         </p>
         <table class="angle-table">
           <thead>
@@ -792,37 +802,88 @@ const SESSION_META = {
   "S1-SAB": { label: "Sett. 1 · Sab — Volume Tecnico & Densità 0°–25°", stimulus: "Resistenza / Tecnica", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
 
   "S2-LUN": { label: "Sett. 2 · Lun — Forza Gambe & Core Anti-Estensione", stimulus: "Forza / Core", zone: "Gambe / Core", angleBucket: "none" },
-  "S2-MAR": { label: "Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35°", stimulus: "Potenza / RFD", zone: "MoonBoard 40° / Tetto", angleBucket: "40" },
+  "S2-MAR": { label: "Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35° (Gialli)", stimulus: "Potenza / RFD", zone: "MoonBoard 40° / Manga 35° Gialli", angleBucket: "40" },
   "S2-GIO": { label: "Sett. 2 · Gio — Dita Max Hang + Pinch & Trazioni", stimulus: "Forza Massima (Dita/Pinch)", zone: "Dita / Trave", angleBucket: "none" },
-  "S2-SAB": { label: "Sett. 2 · Sab — Continuità Tecnica & Blocchi Flash", stimulus: "Resistenza / Densità", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
+  "S2-SAB": { label: "Sett. 2 · Sab — Continuità Tecnica & Blocchi Flash (Colore)", stimulus: "Resistenza / Densità", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
 
   "S3-LUN": { label: "Sett. 3 · Lun — Forza Esplosiva Lower & Mobilità", stimulus: "Potenza / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
-  "S3-MAR": { label: "Sett. 3 · Mar — Progetti Limite 35°–40° (7A Target)", stimulus: "Potenza / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
+  "S3-MAR": { label: "Sett. 3 · Mar — Progetti Limite 35°–40° (Blocchi Colore)", stimulus: "Potenza / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
   "S3-GIO": { label: "Sett. 3 · Gio — Dita Sub-Max + RFD Tirata", stimulus: "Forza / RFD", zone: "Dita / Tirata", angleBucket: "none" },
-  "S3-SAB": { label: "Sett. 3 · Sab — Simulazione Chiusura Blocchi", stimulus: "Tecnica / Performance", zone: "Strapiombo 30°–35°", angleBucket: "30-35" },
+  "S3-SAB": { label: "Sett. 3 · Sab — Simulazione Chiusura Blocchi (Colore)", stimulus: "Tecnica / Performance", zone: "Strapiombo 30°–35°", angleBucket: "30-35" },
 
   "S4-LUN": { label: "Sett. 4 · Lun — Mobilità & Richiamo Leggero", stimulus: "Recupero / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
   "S4-MAR": { label: "Sett. 4 · Mar — Blocchi Divertimento & Test Angolo Critico", stimulus: "Tecnica / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
-  "S4-GIO": { label: "Sett. 4 · Gio — Test Massimali T1 (Dita / Tirata)", stimulus: "Test Massimali", zone: "Dita / Tirata", angleBucket: "none" },
+  "S4-GIO": { label: "Sett. 4 · Gio — Test Massimali (20mm / 15mm / Trazione)", stimulus: "Test Massimali", zone: "Dita / Tirata", angleBucket: "none" },
   "S4-SAB": { label: "Sett. 4 · Sab — Uscita / Parete Libera", stimulus: "Tecnica / Performance", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
 
   "EXTRA-BOULDER": { label: "Seduta Extra / Libera — Boulder", stimulus: "Boulder Libero", zone: "Misto / Parete", angleBucket: "30-35" },
   "EXTRA-FORZA": { label: "Seduta Extra / Libera — Secco / Forza", stimulus: "Forza / Condizionamento", zone: "Secco / Palestra", angleBucket: "none" }
 };
 
+function formatHang20Line(t, pct = 0.90, sec = 7, edgeLabel = "20mm") {
+  const bw = t.bw || 67;
+  const maxAdded = t.hang20 ?? 30;
+  const totalMax = bw + maxAdded;
+  const targetTotal = totalMax * pct;
+  const targetAdded = Math.round((targetTotal - bw) * 2) / 2;
+  const sign = targetAdded >= 0 ? "+" : "";
+  return `Tacca ${edgeLabel} (${Math.round(pct*100)}% Tot · ${sec}s): ${sign}${targetAdded.toFixed(1)} kg (su Massimale +${maxAdded} kg · BW ${bw} kg)`;
+}
+
+function formatHang15Line(t, customSecRange = null) {
+  const sec = t.hang15Sec || 39.6;
+  const targetSec = Math.max(10, Math.round(sec * 0.32));
+  const rangeText = customSecRange || `${targetSec}–${targetSec+2}s`;
+  return `Lista 15mm (${rangeText} a corpo libero · su Record Lista 15mm: ${sec}s)`;
+}
+
+function formatPullLine(t, pct = 0.85, reps = "4×4") {
+  const bw = t.bw || 67;
+  const maxAdded = t.pull1rm ?? 37.5;
+  const totalMax = bw + maxAdded;
+  const targetAdded = Math.round(((totalMax * pct) - bw) * 2) / 2;
+  const sign = targetAdded >= 0 ? "+" : "";
+  return `Trazioni (${reps} · ${Math.round(pct*100)}% 1RM Tot): ${sign}${targetAdded.toFixed(1)} kg (su 1RM +${maxAdded} kg)`;
+}
+
+function formatHollowLine(t, customRange = null) {
+  const maxH = t.hollowSec || 50;
+  const target = Math.max(30, Math.round(maxH * 0.85));
+  const rangeText = customRange || `${target}–${maxH}s`;
+  return `Hollow Hold (${rangeText} · su Massimale St F: ${maxH}s)`;
+}
+
+function formatLongLeverPlankLine(easy = false) {
+  if (easy) {
+    return `Plank a leve lunghe (variante propedeutica: gomiti/mani +5–8 cm avanti o piedi leggermente più larghi · 2–3 × 15–20s con bacino in retroversione, zero cedimenti lombari)`;
+  }
+  return `Plank a leve lunghe (gomiti o mani avanzati di ~8–12 cm rispetto alle spalle e/o piedi arretrati · 3 × 20–30s con bacino in retroversione; se cede la bassa schiena riduci la leva)`;
+}
+
+function formatCossackLine(setsReps = "3×6/lato", weightHint = "Corpo libero o KB 4–8 kg al petto") {
+  return `Cossack Squat (${setsReps}): ${weightHint} · tallone d'appoggio a terra, gamba opposta tesa e punta verso l'alto`;
+}
+
+function formatJumpSquatLine(setsReps = "4×4 esplosivi") {
+  return `Jump Squat (${setsReps}): Corpo libero o bilanciere 15–20 kg (massima velocità di spinta, atterraggio morbido)`;
+}
+
+function formatRdlLine(t, single = false, setsReps = null) {
+  const bw = t.bw || 67;
+  if (single) {
+    const r = setsReps || "3×6/lato";
+    return `Single-Leg RDL (${r}): 1 manubrio/KB da ${Math.round(bw*0.24)}–${Math.round(bw*0.30)} kg con controllo eccentrico`;
+  }
+  const r = setsReps || "3×6";
+  return `RDL (${r}): ~${Math.round(bw*1.15)}–${Math.round(bw*1.20)} kg (riferimento ~1.15–1.2× BW · ${bw} kg)`;
+}
 
 const EXERCISE_DB = {
   "hang20": {
     category: "Forza Dita · Trave",
     title: "Sospensioni Tacca 20mm (Max Hang / Sub-Max)",
     calcLoad: (t, pct = 0.90, sec = 7) => {
-      const bw = t.bw || 67;
-      const maxAdded = t.hang20 ?? 30;
-      const totalMax = bw + maxAdded;
-      const targetTotal = totalMax * pct;
-      const targetAdded = Math.round((targetTotal - bw) * 2) / 2;
-      const sign = targetAdded >= 0 ? "+" : "";
-      return `Carico consigliato (${Math.round(pct*100)}% Tot): ${sign}${targetAdded.toFixed(1)} kg (su Massimale +${maxAdded} kg · BW ${bw} kg)`;
+      return `⚖️ ${formatHang20Line(t, pct, sec, "20mm")}`;
     },
     steps: [
       "Impugna la tacca da 20 mm in presa semiarcuata (half-crimp: falangi distali flesse a ~90°, pollice NON sovrapposto all'indice).",
@@ -840,14 +901,11 @@ const EXERCISE_DB = {
       <rect x="85" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
       <rect x="193" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
       <text x="160" y="11" fill="#94a3b8" font-size="9" text-anchor="middle">TRAVE · TACCA 20 mm (Half-Crimp · Pollici liberi)</text>
-      <!-- Braccia -->
       <line x1="106" y1="32" x2="118" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
       <line x1="214" y1="32" x2="202" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-      <!-- Testa e busto -->
       <circle cx="160" cy="64" r="11" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
       <line x1="118" y1="78" x2="202" y2="78" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
       <line x1="160" y1="78" x2="160" y2="125" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
-      <!-- Gambe e zavorra -->
       <line x1="160" y1="125" x2="144" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
       <line x1="160" y1="125" x2="176" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
       <line x1="160" y1="125" x2="160" y2="144" stroke="#f59e0b" stroke-width="2"/>
@@ -859,18 +917,20 @@ const EXERCISE_DB = {
   },
   "hang15": {
     category: "Resistenza alla Forza Dita",
-    title: "Sospensioni Lista 15mm (Tenuta Sub-Massimale)",
-    calcLoad: (t) => {
-      const sec = t.hang15Sec || 39.6;
-      const targetSec = Math.max(10, Math.round(sec * 0.32));
-      return `Tempo consigliato: ${targetSec}–${targetSec+2}s a corpo libero (su Record Lista 15mm: ${sec}s)`;
+    title: "Sospensioni Lista 15mm / 20mm (Scelta Tacca & Tenuta)",
+    calcLoad: (t, sp = {}) => {
+      if (sp.mode === "choice15_20") {
+        return `⚖️ Scegli UNA tacca fissa per seduta: Lista 15mm (${formatHang15Line(t, "12–15s").replace("Lista 15mm (", "").replace(")", "")}) OPPURE Tacca 20mm (${formatHang20Line(t, 0.85, 8, "20mm").replace("Tacca 20mm (", "").replace(")", "")})
+• Oppure 2 serie su 15mm + 2 serie su 20mm (mai cambiare tacca a metà serie).`;
+      }
+      return `⚖️ ${formatHang15Line(t)}`;
     },
     steps: [
-      "Appoggia le 4 dita sulla lista da 15 mm con presa aperta o semiarcuata rilassata.",
-      "Mantieni spalle basse e busto fermo senza oscillazioni.",
-      "Tieni la sospensione per circa il 30–35% del tuo massimale in secondi (10–14s) per stimolare resistenza anaerobica alattacida/lattacida senza esaurire i flessori."
+      "Prima di iniziare, scegli una sola tacca per la seduta (es. 15 mm per resistenza locale o 20 mm per maggiore margine) oppure alterna 2 serie su 15 mm e 2 su 20 mm.",
+      "Appoggia le 4 dita sulla tacca scelta con presa aperta o semiarcuata controllata, mantenendo spalle basse e busto fermo.",
+      "Tieni la sospensione per la durata indicata senza strappi e riposa 3 minuti tra le serie."
     ],
-    cue: "Ottimo trasferimento sui micro-appigli strapiombanti del 7A. Se perdi l'assetto delle dita o senti bruciore eccessivo, scendi 1 secondo prima.",
+    cue: "Avere una tacca definita (es. 15 mm oppure 20 mm) evita improvvisazioni sul momento. Stop immediato se il gomito supera 2/10.",
     videoQueries: [
       { label: "Video Jollypower · Lista 15mm", q: "Jollypower lista 15mm resistenza forza dita" },
       { label: "Tutorial Open Hand / Half Crimp", q: "climbing hangboard 15mm edge training" }
@@ -878,11 +938,11 @@ const EXERCISE_DB = {
     svg: `<svg viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
       <rect x="55" y="18" width="210" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
       <rect x="95" y="28" width="130" height="7" rx="2" fill="#a855f7"/>
-      <text x="160" y="13" fill="#a855f7" font-size="9.5" font-weight="bold" text-anchor="middle">LISTA 15 mm · TENUTA CONTROLLATA (BW)</text>
+      <text x="160" y="13" fill="#a855f7" font-size="9.5" font-weight="bold" text-anchor="middle">TACCA 15 mm o 20 mm · TENUTA CONTROLLATA</text>
       <path d="M120 35 C120 55, 130 62, 135 72" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M200 35 C200 55, 190 62, 185 72" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
       <rect x="115" y="88" width="90" height="48" rx="8" fill="#131c31" stroke="#a855f7" stroke-width="1.5"/>
-      <text x="160" y="108" fill="#f1f5f9" font-size="10" font-weight="bold" text-anchor="middle">30–35% del Max</text>
+      <text x="160" y="108" fill="#f1f5f9" font-size="10" font-weight="bold" text-anchor="middle">Tacca fissa a seduta</text>
       <text x="160" y="124" fill="#94a3b8" font-size="9" text-anchor="middle">4 dita allineate · Zero strappi</text>
     </svg>`
   },
@@ -890,12 +950,7 @@ const EXERCISE_DB = {
     category: "Forza Massima Tirata",
     title: "Trazioni Zavorrate / Esplosive (Pull-Up)",
     calcLoad: (t, pct = 0.85, reps = "4×4") => {
-      const bw = t.bw || 67;
-      const maxAdded = t.pull1rm ?? 37.5;
-      const totalMax = bw + maxAdded;
-      const targetAdded = Math.round(((totalMax * pct) - bw) * 2) / 2;
-      const sign = targetAdded >= 0 ? "+" : "";
-      return `Zavorra consigliata (${reps} · ${Math.round(pct*100)}% 1RM Tot): ${sign}${targetAdded.toFixed(1)} kg (su 1RM +${maxAdded} kg)`;
+      return `⚖️ ${formatPullLine(t, pct, reps)}`;
     },
     steps: [
       "Aggancia la cintura da zavorra al bacino; impugna la sbarra poco più larga delle spalle (presa prona).",
@@ -918,14 +973,58 @@ const EXERCISE_DB = {
       <line x1="160" y1="112" x2="174" y2="152" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
       <rect x="147" y="122" width="26" height="18" rx="4" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.5"/>
       <text x="160" y="134" fill="#10b981" font-size="8.5" font-weight="bold" text-anchor="middle">+KG</text>
-      <path d="M235 95 L235 45" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M235 95 L235 45" stroke="#f59e0b" stroke-width="2.5"/>
       <text x="242" y="72" fill="#f59e0b" font-size="9.5" font-weight="bold">Tirata esplosiva</text>
+    </svg>`
+  },
+  "finger_plus_pull": {
+    category: "Dita (Tacca) + Tirata",
+    title: "Sospensioni su Tacca (20mm / 15mm) + Trazioni",
+    calcLoad: (t, sp = {}) => {
+      const pullPct = sp.pullPct ?? 0.88;
+      const pullReps = sp.pullReps ?? "3×2";
+      const hangPct = sp.hangPct ?? 0.88;
+      const hangSec = sp.hangSec ?? 6;
+      const edge = sp.edge || "20mm (o 15mm 12s)";
+      const hangPart = sp.hangOnly15
+        ? formatHang15Line(t, sp.hang15Range || "10–12s")
+        : formatHang20Line(t, hangPct, hangSec, edge);
+      return `⚖️ ${hangPart}
+⚖️ ${formatPullLine(t, pullPct, pullReps)}`;
+    },
+    steps: [
+      "Esegui prima le sospensioni su tacca (3 serie con recupero 3–4 min): scapole attive, presa pulita e zero dolore tendineo.",
+      "Completa le serie di trazioni (con recupero 3–4 min): partenze controllate, accelerazione in salita e discesa pulita.",
+      "Mantieni volume contenuto per lasciare brillantezza neurale e freschezza ai flessori."
+    ],
+    cue: "Sia la parte sulle dita sia quella sulle trazioni hanno parametri dedicati: non saltare il controllo su tacca se il gomito supera 2/10.",
+    videoQueries: [
+      { label: "Video Jollypower · Trave 20mm", q: "Jollypower trave sospensioni tacca 20mm" },
+      { label: "Video Fabio Palma · Trazioni", q: "Fabio Palma trazioni zavorrate arrampicata" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="14" width="240" height="18" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="85" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
+      <rect x="193" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
+      <text x="160" y="11" fill="#94a3b8" font-size="9" text-anchor="middle">TRAVE · TACCA 20 mm (Half-Crimp · Pollici liberi)</text>
+      <line x1="106" y1="32" x2="118" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="214" y1="32" x2="202" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="160" cy="64" r="11" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="118" y1="78" x2="202" y2="78" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="78" x2="160" y2="125" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="125" x2="144" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="160" y1="125" x2="176" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="160" y1="125" x2="160" y2="144" stroke="#f59e0b" stroke-width="2"/>
+      <rect x="148" y="144" width="24" height="16" rx="4" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="160" y="155" fill="#f59e0b" font-size="8" font-weight="bold" text-anchor="middle">+KG</text>
+      <text x="72" y="62" fill="#10b981" font-size="9" text-anchor="end">Scapole attive</text>
+      <path d="M76 59 L112 74" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,2"/>
     </svg>`
   },
   "extrarotatori": {
     category: "Prevenzione Spalla & Gomito",
     title: "Extrarotazioni Cuffia dei Rotatori (Elastico / Manubrio)",
-    calcLoad: () => `Carico consigliato: Elastico leggero/medio o manubrio 2–4 kg (3×12–15 rip controllate)`,
+    calcLoad: () => `⚖️ Carico consigliato: Elastico leggero/medio o manubrio 2–4 kg (3×12–15 rip controllate)`,
     steps: [
       "Posizionati in piedi accanto a un punto di ancoraggio (oppure sdraiato su un fianco con un piccolo manubrio).",
       "Piega il gomito del braccio esterno a 90° e tienilo incollato al fianco (puoi mettere un asciugamano arrotolato tra gomito e busto).",
@@ -939,20 +1038,14 @@ const EXERCISE_DB = {
     ],
     svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
       <text x="160" y="14" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">VISTA DALL'ALTO · GOMITO BLOCCATO AL FIANCO (90°)</text>
-      <!-- Busto dall'alto -->
       <ellipse cx="150" cy="95" rx="36" ry="22" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
       <circle cx="150" cy="95" r="11" fill="#0b1120" stroke="#f1f5f9" stroke-width="2"/>
-      <!-- Gomito destro -->
       <circle cx="188" cy="98" r="5" fill="#f59e0b"/>
-      <!-- Posizione iniziale (avambraccio in dentro) -->
       <line x1="188" y1="98" x2="188" y2="54" stroke="#64748b" stroke-width="3.5" stroke-dasharray="4,3" stroke-linecap="round"/>
       <text x="188" y="45" fill="#94a3b8" font-size="8.5" text-anchor="middle">Start (0°)</text>
-      <!-- Posizione finale (extraruotato) -->
       <line x1="188" y1="98" x2="232" y2="76" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
       <text x="242" y="75" fill="#10b981" font-size="9" font-weight="bold">Fine (+50°)</text>
-      <!-- Arco rotazione -->
       <path d="M188 64 A34 34 0 0 1 218 82" fill="none" stroke="#f59e0b" stroke-width="2"/>
-      <!-- Elastico -->
       <line x1="65" y1="76" x2="232" y2="76" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3,2"/>
       <rect x="52" y="66" width="13" height="20" rx="2" fill="#a855f7"/>
       <text x="58" y="98" fill="#a855f7" font-size="8" text-anchor="middle">Ancoraggio</text>
@@ -961,7 +1054,7 @@ const EXERCISE_DB = {
   "extensors": {
     category: "Prevenzione Epicondilite",
     title: "Estensori Avambraccio / Dita (Elastico o Reverse Wrist Curl)",
-    calcLoad: () => `Carico consigliato: Elastico dita o manubrio leggero 2–3 kg (3×15–20 rip lente)`,
+    calcLoad: () => `⚖️ Carico consigliato: Elastico dita o manubrio leggero 2–3 kg (3×15–20 rip lente)`,
     steps: [
       "Appoggia l'avambraccio sulla coscia o su una panca con il palmo rivolto verso il basso e il polso sporgente oltre il bordo.",
       "Solleva il dorso della mano verso l'alto (estensione di polso) in 2 secondi, oppure apri tutte e 5 le dita contro un elastico avvolto attorno alle falangi.",
@@ -986,7 +1079,14 @@ const EXERCISE_DB = {
   "cossack": {
     category: "Mobilità Anche & Adduttori",
     title: "Cossack Squat & 90/90 Hip Rotations",
-    calcLoad: () => `Carico consigliato: Corpo libero (o Kettlebell leggero 4–8 kg al petto come contrappeso · 3×6/lato)`,
+    calcLoad: (_, sp = {}) => {
+      if (sp.mode === "mobility_full") {
+        return `⚖️ ${formatCossackLine("2 serie leggere · 6/lato", "Corpo libero o KB 4–8 kg come contrappeso")}
+⚖️ 90/90 Hip Rotations (2 × 8/lato) + Catena Posteriore / Pancake (6–8 min) + Torace/Spalle (3–4 min)
+⚖️ Confronto inizio ciclo: annota fine corsa e sensazione rispetto alla Settimana 1 (es. distanza da terra / scioltezza).`;
+      }
+      return `⚖️ ${formatCossackLine(sp.cossackSets || "3×6/lato", sp.cossackLoad || "Corpo libero o KB 4–8 kg al petto come contrappeso")}`;
+    },
     steps: [
       "Parti in piedi con i piedi molto larghi (circa il doppio della larghezza delle spalle) e punte leggermente extraruotate.",
       "Sposta il peso su una gamba piegando profondamente quel ginocchio e scendendo col bacino verso il tallone (tallone ben piantato a terra).",
@@ -1000,13 +1100,10 @@ const EXERCISE_DB = {
     ],
     svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
       <line x1="30" y1="152" x2="290" y2="152" stroke="#475569" stroke-width="2"/>
-      <!-- Busto -->
       <circle cx="110" cy="66" r="10" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
       <line x1="110" y1="76" x2="106" y2="115" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
-      <!-- Gamba piegata -->
       <line x1="106" y1="115" x2="78" y2="112" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
       <line x1="78" y1="112" x2="86" y2="150" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-      <!-- Gamba tesa -->
       <line x1="106" y1="115" x2="215" y2="150" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
       <line x1="215" y1="150" x2="215" y2="138" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
       <text x="224" y="139" fill="#f59e0b" font-size="8.5" font-weight="bold">Piede a martello</text>
@@ -1016,11 +1113,25 @@ const EXERCISE_DB = {
   "squat": {
     category: "Forza Inferiore & Spinta Piedi",
     title: "Back Squat / Jump Squat Esplosivo",
-    calcLoad: (t, mode = "strength") => {
+    calcLoad: (t, sp = {}) => {
+      const mode = typeof sp === "string" ? sp : (sp.mode || "strength");
       const bw = t.bw || 67;
-      if (mode === "jump") return `Carico consigliato (Jump Squat 4×4): Corpo libero o bilanciere 15–20 kg (massima velocità di spinta)`;
+      if (mode === "jump_only") {
+        return `⚖️ ${formatJumpSquatLine(sp.setsReps || "4×4 esplosivi")}`;
+      }
+      if (mode === "jump_plus_rdl") {
+        return `⚖️ ${formatJumpSquatLine(sp.jumpSets || "4×4 esplosivi (rec 2m30s)")}
+⚖️ ${formatRdlLine(t, false, sp.rdlSets || "3×6")}`;
+      }
+      if (mode === "cossack_jump_hollow") {
+        const easyPlank = sp.easyPlank ?? true;
+        return `⚖️ ${formatCossackLine(sp.cossackSets || "2–3×6/lato", "Corpo libero o KB 4–8 kg")}
+⚖️ ${formatJumpSquatLine(sp.jumpSets || "3×4 esplosivi (rec 2m30s)")}
+⚖️ ${formatHollowLine(t, sp.hollowRange || "3×40–50s")}
+⚖️ ${formatLongLeverPlankLine(easyPlank)}`;
+      }
       const est = Math.round(bw * 1.22);
-      return `Carico consigliato (4×5 Forza): ~${est} kg (riferimento ~1.2× BW · ${bw} kg)`;
+      return `⚖️ Back Squat (4×5 Forza): ~${est} kg (riferimento ~1.2× BW · ${bw} kg)`;
     },
     steps: [
       "Posiziona il bilanciere sui trapezi superiori, piedi alla larghezza delle spalle con punte leggermente extraruotate.",
@@ -1046,10 +1157,9 @@ const EXERCISE_DB = {
   "rdl": {
     category: "Catena Posteriore & Tallonaggi",
     title: "Romanian Deadlift (RDL) / Single-Leg RDL",
-    calcLoad: (t, single = false) => {
-      const bw = t.bw || 67;
-      if (single) return `Carico consigliato (Single-Leg RDL 3×6/lato): 1 manubrio/KB da ${Math.round(bw*0.24)}–${Math.round(bw*0.30)} kg`;
-      return `Carico consigliato (RDL 4×6–8): ~${Math.round(bw*1.18)} kg (riferimento ~1.15–1.2× BW)`;
+    calcLoad: (t, sp = {}) => {
+      const single = typeof sp === "boolean" ? sp : !!sp.single;
+      return `⚖️ ${formatRdlLine(t, single, sp.setsReps || null)}`;
     },
     steps: [
       "Parti in piedi con bilanciere (o manubrio nella mano opposta alla gamba d'appoggio per il Single-Leg RDL) e ginocchia appena sbloccate (15°).",
@@ -1063,12 +1173,9 @@ const EXERCISE_DB = {
     ],
     svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
       <line x1="40" y1="155" x2="280" y2="155" stroke="#475569" stroke-width="2"/>
-      <!-- Gambe -->
       <line x1="145" y1="153" x2="136" y2="95" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Busto inclinato -->
       <line x1="136" y1="95" x2="205" y2="78" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
       <circle cx="218" cy="74" r="9.5" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
-      <!-- Braccia e bilanciere -->
       <line x1="192" y1="81" x2="192" y2="124" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="192" cy="128" r="9" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="2"/>
       <path d="M132 82 L106 82" stroke="#f59e0b" stroke-width="2"/>
@@ -1078,31 +1185,34 @@ const EXERCISE_DB = {
   },
   "bulgarian": {
     category: "Forza Unilaterale & Spinta Alta",
-    title: "Bulgarian Split Squat",
-    calcLoad: (t) => {
+    title: "Bulgarian Split Squat + Single-Leg RDL",
+    calcLoad: (t, sp = {}) => {
       const bw = t.bw || 67;
       const db = Math.round(bw * 0.22);
-      return `Carico consigliato (3×8/lato): 2 manubri da ${db} kg ciascuno (totale +${db*2} kg)`;
+      const bulgLine = `Bulgarian Split Squat (${sp.bulgSets || "3×8/lato"}): 2 manubri da ${db} kg ciascuno (totale +${db*2} kg)`;
+      if (sp.includeSlRdl !== false) {
+        return `⚖️ ${bulgLine}
+⚖️ ${formatRdlLine(t, true, sp.slRdlSets || "3×6/lato")}`;
+      }
+      return `⚖️ ${bulgLine}`;
     },
     steps: [
       "Appoggia il dorso del piede posteriore su una panca/rialzo basso dietro di te e fai un passo avanti con la gamba di lavoro.",
       "Scendi verticalmente piegando il ginocchio anteriore finché la coscia davanti è parallela al pavimento (busto leggermente inclinato in avanti).",
-      "Spingi dal centro del piede anteriore per risalire senza spingere con la gamba posteriore."
+      "Spingi dal centro del piede anteriore per risalire senza spingere con la gamba posteriore; prosegui con il Single-Leg RDL per la catena posteriore."
     ],
-    cue: "Simula direttamente la spinta su appoggi alti e laterali tipica dei passaggi tecnici sul 6C+/7A.",
+    cue: "Simula direttamente la spinta su appoggi alti e laterali tipica dei passaggi tecnici complessi.",
     videoQueries: [
-      { label: "Video Bulgarian Split Squat", q: "bulgarian split squat esecuzione corretta" }
+      { label: "Video Bulgarian Split Squat", q: "bulgarian split squat esecuzione corretta" },
+      { label: "Video Single Leg RDL", q: "single leg RDL equilibrio catena posteriore" }
     ],
     svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
       <line x1="35" y1="155" x2="285" y2="155" stroke="#475569" stroke-width="2"/>
       <rect x="55" y="122" width="48" height="33" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-      <!-- Busto -->
       <circle cx="158" cy="54" r="9.5" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
       <line x1="154" y1="64" x2="146" y2="106" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
-      <!-- Gamba avanti -->
       <line x1="146" y1="106" x2="196" y2="108" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
       <line x1="196" y1="108" x2="196" y2="153" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Gamba dietro -->
       <line x1="146" y1="106" x2="112" y2="136" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
       <line x1="112" y1="136" x2="84" y2="122" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
       <text x="206" y="128" fill="#38bdf8" font-size="8.5" font-weight="bold">90° Ginocchio</text>
@@ -1111,41 +1221,48 @@ const EXERCISE_DB = {
   "hollow": {
     category: "Core Anti-Estensione Strapiombo",
     title: "Hollow Body Hold & Plank a Leve Lunghe",
-    calcLoad: (t) => {
-      const maxH = t.hollowSec || 50;
-      const target = Math.max(30, Math.round(maxH * 0.85));
-      return `Tenuta consigliata: ${target}–${maxH}s × 3 serie (su Massimale St F: ${maxH}s)`;
+    calcLoad: (t, sp = {}) => {
+      if (sp.mode === "hollow_only") {
+        return `⚖️ ${formatHollowLine(t, sp.hollowRange || null)}`;
+      }
+      if (sp.mode === "cossack_hollow_mob") {
+        return `⚖️ ${formatCossackLine("2–3 × 6/lato (leggero)", "Corpo libero o KB 4–8 kg")}
+⚖️ ${formatHollowLine(t, sp.hollowRange || null)}
+⚖️ Mobilità (10 min): 90/90 anche (2×8/lato) + catena posteriore/pancake + spalle`;
+      }
+      const easyPlank = sp.easyPlank ?? false;
+      return `⚖️ ${formatHollowLine(t, sp.hollowRange || null)}
+⚖️ ${formatLongLeverPlankLine(easyPlank)}`;
     },
     steps: [
-      "Sdraiati supino, porta il bacino in retroversione ('appiattisci completamente la zona lombare contro il pavimento').",
-      "Solleva testa, spalle e scapole da terra mantenendo le braccia tese oltre la testa.",
-      "Solleva le gambe tese e unite a 20–30 cm da terra: se la bassa schiena si inarca, alza leggermente le gambe per mantenere il contatto lombare."
+      "Hollow Hold: sdraiati supino, schiaccia la zona lombare a terra in retroversione del bacino, solleva spalle e gambe tese (20–30 cm) tenendo la bassa schiena incollata.",
+      "Plank a leve lunghe: porta i gomiti (o le mani) leggermente più avanti rispetto alle spalle e/o arretra i piedi per aumentare il braccio di leva mantenendo glutei/addome attivi e zero inarcamento lombare.",
+      "Se in una variante combinata è previsto solo l'Hollow Hold, mantieni la tenuta controllata senza aggiungere carichi extra non richiesti."
     ],
-    cue: "É la postura esatta che impedisce ai piedi di scappare via su strapiombi a 35°–40° quando allunghi una mano.",
+    cue: "Il plank a leve lunghe aumenta il momento flettente sul core: riduci subito la leva se senti tirare la bassa schiena.",
     videoQueries: [
       { label: "Video Fabio Palma · Core", q: "Fabio Palma core hollow body arrampicata" },
       { label: "Tutorial Hollow Body Hold", q: "hollow body hold gymnastics core form" }
     ],
     svg: `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
       <line x1="30" y1="126" x2="290" y2="126" stroke="#475569" stroke-width="2"/>
-      <!-- Curva Hollow -->
       <path d="M58 84 Q155 138 258 92" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
       <circle cx="94" cy="96" r="8.5" fill="#0b1120" stroke="#f1f5f9" stroke-width="2"/>
-      <text x="155" y="142" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Zona lombare incollata a terra</text>
+      <text x="155" y="142" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Zona lombare incollata a terra · Leva controllata</text>
       <text x="58" y="74" fill="#38bdf8" font-size="8.5" text-anchor="middle">Braccia tese</text>
       <text x="258" y="82" fill="#38bdf8" font-size="8.5" text-anchor="middle">Gambe tese 20–30 cm</text>
     </svg>`
   },
   "boulder_warmup": {
     category: "Arrampicata · Riscaldamento",
-    title: "Riscaldamento Progressivo su Parete (Blocchi Facili / Traversi)",
-    calcLoad: (_, sp = {}) => sp.badge || `Blocchi facili o traversi lenti (fino a 6B) · Zero pompaggio · Piedi silenziosi`,
+    title: "Riscaldamento Progressivo su Parete (Colori Facili / Traversi)",
+    calcLoad: (_, sp = {}) => `⚖️ ${sp.badge || "25 min · Blocchi colore facile o traversi lenti · Zero pompaggio · Piedi silenziosi"}`,
     steps: [
-      "Inizia su parete verticale o leggermente appoggiata (0°–15°) con movimenti lenti, sciolti e braccia distese.",
-      "Sali 4–6 blocchi facili in progressione (es. 5A → 5C → 6A/6B) oppure esegui 2–3 traversi controllati con recupero naturale.",
+      "Inizia su parete verticale o leggermente appoggiata (0°–15°) scegliendo blocchi del colore facile della palestra con movimenti lenti, sciolti e braccia distese.",
+      "Sali 4–6 blocchi del colore facile/base in progressione oppure esegui 2–3 traversi controllati con recupero naturale.",
       "Chiudi con qualche movimento sull'inclinazione della seduta del giorno senza mai arrivare a fatica o pompaggio."
     ],
-    cue: "Si fa con blocchi facili o traversi a ritmo calmo (non circuiti a fatica): serve ad attivare tendini, articolazioni e appoggi prima di alzare l'intensità.",
+    cue: "Identifica i blocchi in palestra tramite il loro colore: riscaldamento fluido e progressivo prima di alzare l'intensità.",
     videoQueries: [
       { label: "Video Riscaldamento Arrampicata", q: "riscaldamento arrampicata boulder parete" },
       { label: "Tutorial Climbing Warmup", q: "bouldering warmup routine climbing" }
@@ -1156,21 +1273,21 @@ const EXERCISE_DB = {
       <circle cx="108" cy="118" r="5" fill="#10b981"/>
       <circle cx="104" cy="92" r="5" fill="#10b981"/>
       <circle cx="100" cy="64" r="5" fill="#f59e0b"/>
-      <text x="132" y="64" fill="#f1f5f9" font-size="10" font-weight="bold">25 min · Blocchi / Traversi facili</text>
-      <text x="132" y="80" fill="#10b981" font-size="9">Fino a 6B · Ritmo calmo · Zero ghisa</text>
+      <text x="132" y="64" fill="#f1f5f9" font-size="10" font-weight="bold">25 min · Blocchi colore facile / traversi</text>
+      <text x="132" y="80" fill="#10b981" font-size="9">Ritmo calmo · Zero ghisa</text>
       <text x="132" y="96" fill="#94a3b8" font-size="8.5">Scala gradatamente fino all'angolo del giorno</text>
     </svg>`
   },
   "boulder_overhang": {
     category: "Arrampicata · Angolo Critico",
     title: "Blocchi Limite & Lavorati su Strapiombo (30°–40°)",
-    calcLoad: (_, sp = {}) => sp.badge || `3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)`,
+    calcLoad: (_, sp = {}) => `⚖️ ${sp.badge || "3–4 blocchi (colore target) · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)"}`,
     steps: [
-      "Seleziona blocchi chiave sull'inclinazione target (30°–35° o MoonBoard 40°) dopo aver completato il riscaldamento progressivo.",
+      "Seleziona i blocchi del colore target sull'inclinazione indicata (Manga 35° sui gialli oppure MoonBoard 40°) dopo il riscaldamento progressivo.",
       "Esplora prima i singoli movimenti/sezioni chiave, poi tenta dal basso rispettando il recupero pieno indicato.",
-      "Spingi attivamente con l'alluce sugli appoggi, ruota il fianco verso la parete (drop-knee / twist-lock) ed evita di strappare a braccia piegate."
+      "Spingi attivamente con l'alluce sugli appoggi, ruota il fianco verso la parete ed evita di strappare a braccia piegate."
     ],
-    cue: "Regola d'oro: appena cala la qualità del movimento o l'epicondilo supera 2/10, interrompi il lavoro intenso.",
+    cue: "Regola d'oro: appena cala la qualità del movimento o il gomito supera 2/10, interrompi il lavoro intenso e annota l'angolo critico.",
     videoQueries: [
       { label: "Video Jollypower · Strapiombo", q: "Jollypower tecnica strapiombo piedi boulder" },
       { label: "Video Fabio Palma · Boulder", q: "Fabio Palma allenamento boulder strapiombo" }
@@ -1190,14 +1307,14 @@ const EXERCISE_DB = {
   },
   "boulder_tech": {
     category: "Arrampicata · Volume & Tecnica",
-    title: "Piramide Tecnica & Blocchi Flash (0°–25°)",
-    calcLoad: (_, sp = {}) => sp.badge || `6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi`,
+    title: "Piramide Tecnica & Blocchi Flash (0°–25° · Per Colore)",
+    calcLoad: (_, sp = {}) => `⚖️ ${sp.badge || "6–8 blocchi per colore (da colore facile a colore medio/duro) · rec 2m30s–3m · Piedi silenziosi"}`,
     steps: [
-      "Esegui blocchi singoli con recupero completo curando precisione d'appoggio, lettura da terra e spostamento del baricentro.",
+      "Esegui blocchi singoli scegliendoli in palestra per colore in progressione di difficoltà con recupero completo.",
       "Regola 'Piedi silenziosi': guarda l'appoggio finché la punta della scarpetta non è posizionata esattamente nel punto migliore, senza aggiustamenti.",
       "Distendi le braccia quando possibile per risparmiare energia sugli avambracci."
     ],
-    cue: "Consolida l'efficienza tecnica e il trasferimento del peso prima di allungare la mano.",
+    cue: "Usa sempre il colore del blocco per orientarti in palestra e consolida la precisione dei piedi.",
     videoQueries: [
       { label: "Video Tecnica Piedi Boulder", q: "tecnica piedi arrampicata silent feet drill" },
       { label: "Video Lettura & Flash Boulder", q: "tecnica lettura boulder flash arrampicata" }
@@ -1206,17 +1323,17 @@ const EXERCISE_DB = {
       <line x1="90" y1="152" x2="115" y2="18" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
       <text x="78" y="42" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="end">0°–25°</text>
       <polygon points="155,140 215,42 275,140" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
-      <text x="215" y="102" fill="#f1f5f9" font-size="9.5" font-weight="bold" text-anchor="middle">BLOCCHI TECNICI</text>
-      <text x="215" y="117" fill="#10b981" font-size="8.5" text-anchor="middle">6B → 6B+ → 6C → 6C+</text>
+      <text x="215" y="102" fill="#f1f5f9" font-size="9.5" font-weight="bold" text-anchor="middle">BLOCCHI PER COLORE</text>
+      <text x="215" y="117" fill="#10b981" font-size="8.5" text-anchor="middle">Progressione colori in palestra</text>
       <text x="215" y="131" fill="#94a3b8" font-size="8" text-anchor="middle">Baricentro sopra i piedi</text>
     </svg>`
   },
   "boulder_aerobic": {
     category: "Arrampicata · Capacità Aerobica (St E)",
     title: "Capacità Aerobica Locale (Circuiti o Traversi Continui)",
-    calcLoad: (_, sp = {}) => sp.badge || `2–3 giri · Circuito o traversi continui · ~1 mov./4–5 s · Senza ghisa estrema`,
+    calcLoad: (_, sp = {}) => `⚖️ ${sp.badge || "2–3 giri · Circuito o traversi continui · ~1 mov./4–5 s · Senza ghisa estrema"}`,
     steps: [
-      "Usa circuiti concatenati o traversi lunghi su parete facile/media (5B–6A+ / 6B) dove puoi muoverti con fluidità senza cadere.",
+      "Usa circuiti concatenati o traversi lunghi su parete facile/media usando i colori base/medi dove puoi muoverti con fluidità senza cadere.",
       "Mantieni un ritmo regolare (circa 1 movimento ogni 4–5 secondi, target ~60 movimenti totali come nel test St E) e respirazione continua.",
       "Rilassa le braccia nei tratti facili e recupera 2–3 minuti tra un giro e l'altro evitando la 'ghisa' estrema."
     ],
@@ -1238,7 +1355,6 @@ const EXERCISE_DB = {
 };
 
 const WEEKLY_PLANS = [
-  // MESOCICLO 1 (Sett. 1-4): Adattamento, Angolo Critico 30-35 & Controllo Tendineo
   {
     week: 1,
     title: "Settimana 1 di 12 · M1S1",
@@ -1254,25 +1370,25 @@ const WEEKLY_PLANS = [
         rpe: 7.0,
         loads: "Back Squat 4×5 ~82kg · RDL 4×6–8 ~80kg · Hollow Hold 3×40s",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 Hip Rotations + Cossack Squat", dose: "3×8/lato (90/90) · 3×6/lato (Cossack) · 3×15", cue: "Cossack: affondo laterale profondo con tallone d'appoggio a terra, gamba opposta tesa e punta del piede verso l'alto. Estensori: polso in estensione con elastico leggero, zero dolore gomito." },
+          { exId: "cossack", loadSpec: { cossackSets: "3×6/lato", cossackLoad: "Corpo libero o KB 4–8 kg · 90/90 3×8/lato · Estensori 3×15" }, name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato (90/90) · 3×6/lato (Cossack) · 3×15 (Estensori)", cue: "Cossack: affondo laterale profondo con tallone d'appoggio a terra, gamba opposta tesa e punta del piede verso l'alto. Estensori: polso in estensione con elastico leggero, zero dolore gomito." },
           { exId: "squat", loadSpec: { mode: "strength" }, name: "Back Squat (Bilanciere/Rack)", dose: "4 × 5 rip · rec 2m30s–3m", cue: "Discesa controllata in 3s fino al parallelo, risalita decisa mantenendo neutro lombare e ginocchia in linea con le punte." },
-          { exId: "rdl", loadSpec: { single: false }, name: "Romanian Deadlift (RDL)", dose: "4 × 6–8 rip · rec 2m30s", cue: "Spingi il bacino indietro con ginocchia appena sbloccate finché senti tensione sugli ischiocrurali, senza curvare la bassa schiena." },
-          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Stretching Pancake / Catena Posteriore", dose: "3 × 35–45s Hollow · 10 min mobilità", cue: "Hollow: bassa schiena incollata a terra, spalle e gambe sollevate (20–30 cm), respiro corto e continuo." }
+          { exId: "rdl", loadSpec: { single: false, setsReps: "4×6–8" }, name: "Romanian Deadlift (RDL)", dose: "4 × 6–8 rip · rec 2m30s", cue: "Spingi il bacino indietro con ginocchia appena sbloccate finché senti tensione sugli ischiocrurali, senza curvare la bassa schiena." },
+          { exId: "hollow", loadSpec: { mode: "hollow_only", hollowRange: "35–45s × 3 serie" }, name: "Hollow Hold + Stretching Pancake / Catena Posteriore", dose: "3 × 35–45s Hollow · 10 min mobilità", cue: "Hollow: bassa schiena incollata a terra, spalle e gambe sollevate (20–30 cm), respiro corto e continuo." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Angolo Critico 30°–35° & MoonBoard 40°",
-        desc: "Riscaldamento progressivo, blocchi limite su MoonBoard 40° e lavoro mirato a 30°–35° al Manga.",
+        desc: "Riscaldamento progressivo, blocchi limite su MoonBoard 40° e lavoro mirato a 30°–35° al Manga sui blocchi gialli.",
         sessionCode: "S1-MAR",
         gym: "Manga",
         duration: 80,
         rpe: 7.5,
         loads: "MoonBoard 40° (3–4 blocchi) · Manga 30°–35° Gialli",
         exercises: [
-          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi lenti (fino a 6B) · Zero ghisa" }, name: "Riscaldamento Progressivo su Parete (Blocchi Facili / Traversi)", dose: "25 min · 4–6 blocchi facili o 2–3 traversi fino a 6B", cue: "Si fa con blocchi facili o traversi a ritmo lento (non circuiti a fatica): appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
-          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)" }, name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4–5 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
-          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi lavorati · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi del colore facile o traversi lenti · Zero ghisa" }, name: "Riscaldamento Progressivo su Parete (Blocchi Colore Facile / Traversi)", dose: "25 min · 4–6 blocchi colore facile o traversi lenti", cue: "Si fa con blocchi del colore facile o traversi a ritmo lento (non circuiti a fatica): appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
+          { exId: "boulder_overhang", loadSpec: { badge: "MoonBoard 40° · 3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)" }, name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4–5 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
+          { exId: "boulder_overhang", loadSpec: { badge: "Manga 30°–35° (Gialli) · 2–3 blocchi lavorati · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Blocchi Lavorati Manga 30°–35° (Gialli)", dose: "2–3 blocchi gialli · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora solo sui blocchi gialli a 30°–35° senza strappare di braccia; tieni i fianchi vicini al muro e annota l'angolo in cui cala la fluidità." }
         ]
       },
       {
@@ -1291,7 +1407,7 @@ const WEEKLY_PLANS = [
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Forza Dita (20mm / 15mm) & Tirata Zavorrata",
-        desc: "Sospensioni controllate su tacca/lista e tirata con recupero completo.",
+        desc: "Sospensioni controllate su tacca 20mm e lista 15mm, poi tirata con recupero completo.",
         sessionCode: "S1-GIO",
         gym: "Casa / Cantina",
         duration: 70,
@@ -1299,7 +1415,7 @@ const WEEKLY_PLANS = [
         loads: "Tacca 20mm + Lista 15mm · Trazioni zavorrate",
         exercises: [
           { exId: "extensors", loadSpec: {}, name: "Riscaldamento Dita, Scapole & Estensori", dose: "15 min (15s ON / 20s OFF su 20mm piedi a terra + scapular pull-up)", cue: "Presa semiarcuata (half-crimp) o trave controllata, spalle attive." },
-          { exId: "hang20", loadSpec: { pct: 0.90, sec: 7 }, name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (20mm) + 3 × 12s (15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
+          { exId: "hang20", loadSpec: { pct: 0.90, sec: 7 }, name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (Tacca 20mm) + 3 × 12s (Lista 15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
           { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, name: "Trazioni Zavorrate", dose: "4 × 4–5 rip · rec 3 min", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." },
           { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
@@ -1307,14 +1423,14 @@ const WEEKLY_PLANS = [
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Volume Tecnico & Densità 0°–25°",
-        desc: "Piramide tecnica su placca/verticale (6B–6C+) e continuità controllata.",
+        desc: "Piramide tecnica su placca/verticale per colori di blocchi e continuità controllata.",
         sessionCode: "S1-SAB",
         gym: "Palestra Boulder",
         duration: 85,
         rpe: 7.5,
-        loads: "Piramide 0°–25° (6B–6C+) + circuito continuità",
+        loads: "Piramide 0°–25° (per colore blocchi) + circuito continuità",
         exercises: [
-          { exId: "boulder_tech", loadSpec: { badge: "6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi" }, name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
+          { exId: "boulder_tech", loadSpec: { badge: "6–8 blocchi per colore (da colore facile a colore intermedio) · rec 2m30s–3m · Piedi silenziosi" }, name: "Piramide Tecnica 0°–25° (Progressione Colori)", dose: "6–8 blocchi totali (scegli per colore in palestra) · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
           { exId: "boulder_aerobic", loadSpec: { badge: "2–3 giri · Circuito o traversi continui · ~1 mov./4–5 s · Senza ghisa estrema" }, name: "Capacità Aerobica Locale (Circuiti o Traversi Continui)", dose: "2–3 giri · circuito/traversi continui a ritmo costante · rec 2–3 min", cue: "Si fa con circuiti o traversi continui (non blocchi singoli con pause lunghe): mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
         ]
       }
@@ -1328,60 +1444,60 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Forza Gambe, Core & Mobilità",
-        desc: "Progressione su gambe, core e mobilità bacino/catena posteriore.",
+        desc: "Progressione su Bulgarian Split Squat, Single-Leg RDL, Hollow Hold e mobilità bacino/catena posteriore.",
         sessionCode: "S2-LUN",
         gym: "Casa / Cantina",
         duration: 60,
         rpe: 7.5,
         loads: "Bulgarian Split Squat 3×8 · Single-Leg RDL 3×6 · Hollow 3×45s",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Controlla la profondità del Cossack senza far collassare il ginocchio verso l'interno." },
-          { exId: "bulgarian", loadSpec: {}, name: "Bulgarian Split Squat + Single-Leg RDL", dose: "3 × 8/lato (Bulg.) + 3 × 6/lato (SL RDL) · rec 2 min", cue: "Busto leggermente inclinato in avanti per simulare la spinta su parete inclinata." },
-          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Pancake / Catena Posteriore", dose: "3 × 45s Hollow · 10 min stretching", cue: "Mantieni il bacino retroverso e le costole chiuse durante tutta la tenuta." }
+          { exId: "cossack", loadSpec: { cossackSets: "3×6/lato", cossackLoad: "Corpo libero o KB 4–8 kg · 90/90 3×8/lato · Estensori 3×15" }, name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Controlla la profondità del Cossack senza far collassare il ginocchio verso l'interno." },
+          { exId: "bulgarian", loadSpec: { bulgSets: "3×8/lato", slRdlSets: "3×6/lato", includeSlRdl: true }, name: "Bulgarian Split Squat + Single-Leg RDL", dose: "3 × 8/lato (Bulgarian Split Squat) + 3 × 6/lato (Single-Leg RDL) · rec 2 min", cue: "Busto leggermente inclinato in avanti per simulare la spinta su parete inclinata." },
+          { exId: "hollow", loadSpec: { mode: "hollow_only", hollowRange: "45s × 3 serie" }, name: "Hollow Hold + Pancake / Catena Posteriore", dose: "3 × 45s Hollow · 10 min stretching", cue: "Mantieni il bacino retroverso e le costole chiuse durante tutta la tenuta." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "MoonBoard Limite 40° + Manga 35°",
-        desc: "Incremento qualità su MoonBoard 40° e tensione piedi a 35° al Manga.",
+        title: "MoonBoard Limite 40° + Manga 35° (Gialli)",
+        desc: "Incremento qualità su MoonBoard 40° e tensione piedi a 35° al Manga sui blocchi gialli.",
         sessionCode: "S2-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.0,
-        loads: "MoonBoard 40° (4–5 blocchi) · Manga 35° Gialli/Neri",
+        loads: "MoonBoard 40° (4–5 blocchi) · Manga 35° Gialli",
         exercises: [
-          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi lenti (fino a 6B+) · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi Facili / Traversi)", dose: "25 min · 4–6 blocchi facili o traversi fino a 6B+", cue: "Blocchi facili o traversi controllati per attivare gradualmente dita, spalle e spinta di gamba senza fatica." },
-          { exId: "boulder_overhang", loadSpec: { badge: "4–5 blocchi limite · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
-          { exId: "boulder_overhang", loadSpec: { badge: "3 blocchi lavorati · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi colore facile o traversi lenti · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi Colore Facile / Traversi)", dose: "25 min · 4–6 blocchi colore facile o traversi lenti", cue: "Blocchi del colore facile o traversi controllati per attivare gradualmente dita, spalle e spinta di gamba senza fatica." },
+          { exId: "boulder_overhang", loadSpec: { badge: "MoonBoard 40° · 4–5 blocchi limite · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
+          { exId: "boulder_overhang", loadSpec: { badge: "Manga 35° (Gialli) · 3 blocchi gialli · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Blocchi Gialli)", dose: "3 blocchi gialli · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora sui blocchi gialli a 35° cercando la massima precisione d'appoggio prima di staccare la mano." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Forza Dita (20mm / 15mm) & Tirata",
-        desc: "Progressione controllata su sospensioni e trazioni con prevenzione gomito.",
+        desc: "Progressione controllata su sospensioni (20mm e 15mm) e trazioni con prevenzione gomito.",
         sessionCode: "S2-GIO",
         gym: "Casa / Cantina",
         duration: 70,
         rpe: 8.0,
         loads: "20mm + 15mm · Trazioni zavorrate + extrarotatori",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.92, sec: 7 }, name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (20mm) + 3–4 × 12s (15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
+          { exId: "hang20", loadSpec: { pct: 0.92, sec: 7 }, name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (Tacca 20mm) + 3–4 × 12s (Lista 15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
           { exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate", dose: "4 × 4 rip · rec 3 min", cue: "Controllo completo anche nella fase di discesa." },
           { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Continuità Tecnica & Blocchi Flash",
-        desc: "Chiusure flash su 6B+/6C+ e rifinitura su placca 6C+.",
+        title: "Continuità Tecnica & Blocchi Flash (Colore)",
+        desc: "Chiusure flash per colori di blocchi e rifinitura su placca.",
         sessionCode: "S2-SAB",
         gym: "Palestra Boulder",
         duration: 80,
         rpe: 7.5,
-        loads: "Flash 6B+/6C+ · Rifinitura 6C+ placca",
+        loads: "Flash (colore target) · Rifinitura placca (colore)",
         exercises: [
-          { exId: "boulder_tech", loadSpec: { badge: "5–6 blocchi flash (6B+ – 6C+) · max 1–2 tentativi · rec 2m30s–3m" }, name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi · rec 2m30s–3m", cue: "Leggi sequenza e appoggi da terra prima di partire." },
-          { exId: "boulder_tech", loadSpec: { badge: "1–2 blocchi 6C+ placca · 3–4 giri mirati · rec 3 min" }, name: "Rifinitura Blocco 6C+ Placca", dose: "1–2 blocchi · 3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
+          { exId: "boulder_tech", loadSpec: { badge: "5–6 blocchi flash (colore intermedio/target) · max 1–2 tentativi · rec 2m30s–3m" }, name: "Tentativi Flash (Per Colore Blocco)", dose: "5–6 blocchi (scegli per colore in palestra) · max 1–2 tentativi · rec 2m30s–3m", cue: "Leggi sequenza e appoggi da terra prima di partire usando i colori della palestra." },
+          { exId: "boulder_tech", loadSpec: { badge: "1–2 blocchi placca (colore target) · 3–4 giri mirati · rec 3 min" }, name: "Rifinitura Blocco Placca (Colore)", dose: "1–2 blocchi · 3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
         ]
       }
     ]
@@ -1401,51 +1517,51 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Back Squat 4×4–5 · RDL 4×6 · Hollow 3×45–50s",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Mantieni bacino stabile e respiro fluido." },
-          { exId: "squat", loadSpec: { mode: "strength" }, name: "Back Squat + RDL", dose: "4 × 4–5 (Squat) + 4 × 6 (RDL) · rec 2m30s–3m", cue: "Massima qualità tecnica sul carico di fine mesociclo." },
-          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Mobilità Catena Posteriore / Pancake", dose: "3 × 45–50s + 10 min", cue: "Non forzare a rimbalzo nello stretching." }
+          { exId: "cossack", loadSpec: { cossackSets: "3×6/lato", cossackLoad: "Corpo libero o KB 4–8 kg · 90/90 3×8/lato · Estensori 3×15" }, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Mantieni bacino stabile e respiro fluido." },
+          { exId: "squat", loadSpec: { mode: "strength" }, name: "Back Squat + RDL", dose: "4 × 4–5 (Back Squat) + 4 × 6 (RDL) · rec 2m30s–3m", cue: "Massima qualità tecnica sul carico di fine mesociclo." },
+          { exId: "hollow", loadSpec: { mode: "hollow_only", hollowRange: "45–50s × 3 serie" }, name: "Hollow Hold + Mobilità Catena Posteriore / Pancake", dose: "3 × 45–50s Hollow + 10 min mobilità", cue: "Non forzare a rimbalzo nello stretching." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Progetti Limite 35°–40°",
-        desc: "Tentativi reali su passaggi e blocchi limite su 35°–40°.",
+        desc: "Tentativi reali su passaggi e blocchi limite su 35°–40° (Manga gialli / MoonBoard 40°).",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "Progetti 35°–40° · rec 4–5 min",
+        loads: "Progetti 35°–40° (colore/Moon) · rec 4–5 min",
         exercises: [
-          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi mirati · Zero ghisa" }, name: "Riscaldamento Mirato (Blocchi Facili / Traversi)", dose: "25 min · blocchi facili o traversi progressivi", cue: "Blocchi facili o traversi controllati per preparare dita, spalle e movimenti simili al progetto." },
-          { exId: "boulder_overhang", loadSpec: { badge: "2–3 progetti 35°–40° · rec 4–5 min (Stop se gomito >2/10)" }, name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi colore facile o traversi mirati · Zero ghisa" }, name: "Riscaldamento Mirato (Blocchi Colore Facile / Traversi)", dose: "25 min · blocchi colore facile o traversi progressivi", cue: "Blocchi colore facile o traversi controllati per preparare dita, spalle e movimenti simili al progetto." },
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 progetti 35°–40° (Manga gialli o MoonBoard 40°) · rec 4–5 min (Stop se gomito >2/10)" }, name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Forza Dita & Tirata (Picco M1)",
-        desc: "Sessione di forza dita e tirata ad alta qualità con recuperi completi.",
+        desc: "Sessione di forza dita (20mm e 15mm) e tirata ad alta qualità con recuperi completi.",
         sessionCode: "S1-GIO",
         gym: "Casa / Cantina",
         duration: 70,
         rpe: 8.0,
-        loads: "20mm / 15mm · Trazioni zavorrate",
+        loads: "20mm + 15mm · Trazioni zavorrate",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.93, sec: 7 }, name: "Sospensioni 20mm / 15mm", dose: "4–5 serie · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." },
+          { exId: "hang20", loadSpec: { pct: 0.93, sec: 7 }, name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (Tacca 20mm) + 3 × 12s (Lista 15mm) · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." },
           { exId: "pull_weighted", loadSpec: { pct: 0.88, reps: "4×3–4" }, name: "Trazioni Zavorrate", dose: "4 × 3–4 rip · rec 3–4 min", cue: "Partenza da braccia distese con scapole attive, mento sopra la sbarra." },
           { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Simulazione Chiusura Blocchi",
-        desc: "Tentativi concreti di chiusura su blocchi target (6C+ placca / strapiombo).",
+        title: "Simulazione Chiusura Blocchi (Colore)",
+        desc: "Tentativi concreti di chiusura sui blocchi del colore target in palestra.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 80,
         rpe: 8.0,
-        loads: "Blocchi target 6C+ / primi 7A · rec 3–4 min",
+        loads: "3–4 blocchi colore target · rec 3–4 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi target · 3–4 tentativi/blocco · rec 3–4 min" }, name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Gestisci il riposo prima dei movimenti più esigenti." }
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi (colore target) · 3–4 tentativi/blocco · rec 3–4 min" }, name: "Chiusura Blocchi Target (Per Colore)", dose: "3–4 blocchi (colore target) · 3–4 tentativi/blocco · rec 3–4 min", cue: "Gestisci il riposo prima dei movimenti più esigenti e identifica i blocchi dal colore." }
         ]
       }
     ]
@@ -1465,33 +1581,33 @@ const WEEKLY_PLANS = [
         rpe: 5.0,
         loads: "Mobilità 90/90 + Cossack + richiamo leggero",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Mobilità Catena Posteriore", dose: "2 serie leggere · 10 min mobilità", cue: "Nessuna ricerca del cedimento o del carico limite." }
+          { exId: "cossack", loadSpec: { cossackSets: "2×6/lato", cossackLoad: "Corpo libero · 90/90 2×8/lato + catena posteriore" }, name: "90/90 + Cossack Squat + Mobilità Catena Posteriore", dose: "2 serie leggere · 10 min mobilità", cue: "Nessuna ricerca del cedimento o del carico limite." }
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Blocchi Divertimento & Check Angolo Critico",
-        desc: "Arrampicata fluida e verifica sensazioni su 30°–35° a gomito riposato.",
+        desc: "Arrampicata fluida (colori facili/medi) e verifica sensazioni su 30°–35° a gomito riposato.",
         sessionCode: "S4-MAR",
         gym: "Manga",
         duration: 60,
         rpe: 6.0,
-        loads: "Blocchi fluidi fino a 6C · test sensazioni 30°–35°",
+        loads: "Blocchi fluidi (colore facile/medio) · check angolo 30°–35°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi fino a 6C · rec ampi (Stop se gomito >1/10)" }, name: "Sessione Fluida & Check 30°–35°", dose: "4–5 blocchi fluidi · rec ampi · nessuna fatica", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi (colore facile/medio) · rec ampi (Stop se gomito >1/10)" }, name: "Sessione Fluida & Check Angolo Critico (30°–35°)", dose: "4–5 blocchi fluidi · rec ampi · nessuna fatica", cue: "Aggiorna l'angolo critico selezionando il valore in Angolo Critico Rilevato nel form Log (aggiorna automaticamente il punteggio tecnico nei test e la nota)." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Test Massimali Intermedio (Aggiorna Test T0)",
-        desc: "Verifica dei parametri chiave e aggiornamento nella scheda Test T0.",
+        desc: "Verifica dei massimali (Tacca 20mm, Lista 15mm, Trazione 1RM, Trazioni rip, Hollow Hold) e aggiornamento in Test T0.",
         sessionCode: "S4-GIO",
         gym: "Casa / Cantina",
         duration: 50,
         rpe: 7.5,
-        loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
+        loads: "Test: 20mm · 15mm · Trazione 1RM · Rip · Hollow Hold",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Batteria Test Intermedia (20mm · 15mm · Trazione 1RM)", dose: "Riscaldamento completo + test mirati · rec 3–4 min", cue: "Registra i risultati nella scheda Test T0 per aggiornare Radar e grafici." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Batteria Test Intermedia (20mm · 15mm · Trazione 1RM · Hollow)", dose: "Riscaldamento + test (Tacca 20mm max, Lista 15mm max sec, Trazione 1RM, Hollow Hold) · rec 3–4 min", cue: "Massimali da testare e salvare in Test T0: St A Tacca 20mm (kg), St B Lista 15mm (sec), St C Trazione 1RM (+kg), St D Trazioni corpo libero (rip), St F Hollow Hold (sec)." }
         ]
       },
       {
@@ -1502,75 +1618,73 @@ const WEEKLY_PLANS = [
         gym: "Palestra Boulder",
         duration: 75,
         rpe: 6.5,
-        loads: "Sessione libera",
+        loads: "Sessione libera (per colore)",
         exercises: [
           { exId: "boulder_tech", loadSpec: { badge: "Sessione libera · Ritmo fluido · Stop prima della stanchezza" }, name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
         ]
       }
     ]
   },
-
-  // MESOCICLO 2 (Sett. 5-8): Trasferimento Forza -> Potenza & RFD su 30°-40° per il 7A
   {
     week: 5,
     title: "Settimana 5 di 12 · M2S1",
-    subtitle: "Mesociclo 2 (Ponte 7A) · RFD, Tensione Piedi & Angolo 35°",
+    subtitle: "Mesociclo 2 (Ponte) · RFD, Tensione Piedi & Angolo 35°",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Forza Esplosiva Lower & Core Anti-Estensione",
-        desc: "Spinta esplosiva delle gambe e tenuta del bacino su strapiombo per il salto al 7A.",
+        desc: "Spinta esplosiva delle gambe, RDL, Hollow Hold e plank a leve lunghe con dettagli dedicati per ciascun esercizio.",
         sessionCode: "S3-LUN",
         gym: "Casa / Cantina",
         duration: 60,
         rpe: 7.5,
-        loads: "Jump Squat 4×4 · RDL 3×6 · Hollow Hold 3×50s",
+        loads: "Jump Squat 4×4 · RDL 3×6 · Hollow 3×45–55s · Plank leve lunghe",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "2×8/lato (90/90) · 2–3×6/lato (Cossack) · 3×15", cue: "Nel Cossack scendi fluido e controlla la spinta di risalita sull'anca." },
-          { exId: "squat", loadSpec: { mode: "jump" }, name: "Jump Squat / Squat Esplosivo + RDL", dose: "4 × 4 esplosivi (rec 2m30s) + 3 × 6 RDL", cue: "Massima velocità di spinta in salita, atterraggio morbido sulle gambe." },
-          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Plank a Leve Lunghe", dose: "3 × 45–55s Hollow + 3 × 25–30s Plank lungo", cue: "Previene lo scollamento dei piedi quando il bacino si allontana a 35°–40°." }
+          { exId: "cossack", loadSpec: { cossackSets: "2–3×6/lato", cossackLoad: "Corpo libero o KB 4–8 kg · 90/90 2×8/lato · Estensori 3×15" }, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "90/90: 2×8/lato · Cossack: 2–3×6/lato · Estensori: 3×15", cue: "Nel Cossack scendi fluido e controlla la spinta di risalita sull'anca." },
+          { exId: "squat", loadSpec: { mode: "jump_plus_rdl", jumpSets: "4×4 esplosivi (rec 2m30s)", rdlSets: "3×6" }, name: "Jump Squat / Squat Esplosivo + RDL", dose: "Jump Squat: 4 × 4 esplosivi (rec 2m30s) · RDL: 3 × 6 rip (rec 2m30s)", cue: "Jump Squat: massima velocità di spinta in salita e atterraggio morbido. RDL: carica il bilanciere ~1.15–1.2× BW con schiena neutra e controllo sull'anca." },
+          { exId: "hollow", loadSpec: { mode: "hollow_and_plank", hollowRange: "45–55s × 3 serie", easyPlank: false }, name: "Hollow Hold + Plank a Leve Lunghe", dose: "Hollow Hold: 3 × 45–55s · Plank a leve lunghe: 3 × 20–30s", cue: "Plank a leve lunghe: porta gomiti/mani leggermente più avanti rispetto alle spalle e/o arretra i piedi per allungare la leva mantenendo bacino in retroversione; se cede la bassa schiena, accorcia la leva." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Angolo Critico 35° & MoonBoard 40° (Primi 7A)",
-        desc: "Lavoro specifico su MoonBoard 40° e sezioni chiave di blocchi 6C+/7A a 35°.",
+        title: "Angolo Critico 35° (Gialli) & MoonBoard 40°",
+        desc: "Lavoro specifico su MoonBoard 40° e sezioni chiave su Manga 35° (blocchi gialli).",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "MoonBoard 40° (3–4 blocchi 6C+/7A) · Manga 35° (~6C+/7A)",
+        loads: "MoonBoard 40° · Manga 35° Gialli",
         exercises: [
-          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi progressivi o traversi fino a 6C · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi / Traversi fino a 6C)", dose: "25 min · blocchi progressivi o traversi fino a 6C", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività senza accumulare fatica." },
-          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi 6C+/7A · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
-          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi lavorati a sezioni · rec 3m30s–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi colore facile o traversi progressivi · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi Colore Facile / Traversi)", dose: "25 min · blocchi colore facile o traversi progressivi", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività senza accumulare fatica." },
+          { exId: "boulder_overhang", loadSpec: { badge: "MoonBoard 40° · 3–4 blocchi · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° (Blocchi Limite)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
+          { exId: "boulder_overhang", loadSpec: { badge: "Manga 35° (Gialli) · 2–3 blocchi gialli a sezioni · rec 3m30s–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Sezioni Chiave · Blocchi Gialli)", dose: "2–3 blocchi gialli lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro sui blocchi gialli a 35° e ripeti con recupero pieno (stop se gomito >2/10)." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Reclutamento Rapido Dita (20mm/15mm) & Tirata RFD",
-        desc: "Velocità di reclutamento delle dita e trazioni esplosive per il passaggio al 7A.",
+        desc: "Velocità di reclutamento delle dita (20mm e 15mm) e trazioni esplosive.",
         sessionCode: "S3-GIO",
         gym: "Casa / Cantina",
         duration: 70,
         rpe: 8.0,
         loads: "Tacca 20mm + Lista 15mm · Trazioni esplosive",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.90, sec: 6 }, name: "Tacca 20mm (Sub-Max) & Lista 15mm", dose: "4 × 6–7s (20mm) + 3 × 10–12s (15mm) · rec 3 min", cue: "Aggancio deciso e controllo scapolare senza strappi." },
+          { exId: "hang20", loadSpec: { pct: 0.90, sec: 6 }, name: "Tacca 20mm (Sub-Max) & Lista 15mm", dose: "4 × 6s (Tacca 20mm) + 3 × 11s (Lista 15mm) · rec 3 min", cue: "Aggancio deciso e controllo scapolare senza strappi." },
           { exId: "pull_weighted", loadSpec: { pct: 0.82, reps: "4×3–4 espl." }, name: "Trazioni Zavorrate / Esplosive + Extrarotatori", dose: "4 × 3–4 rip esplosive · rec 3 min + 3×12 extrarotatori", cue: "Tira forte e rapido verso l'alto mantenendo il corpo compatto." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Piramide 6B → 7A & Tentativi Mirati",
-        desc: "Costruzione piramidale fino ai primi tentativi su 7A.",
+        title: "Piramide per Colori & Tentativi Mirati",
+        desc: "Costruzione piramidale per colori di blocchi fino ai tentativi più intensi.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 85,
         rpe: 8.0,
-        loads: "Piramide 6B → 6B+ → 6C → 6C+/7A",
+        loads: "Piramide colori (facile → medio → duro) · rec 3–4 min",
         exercises: [
-          { exId: "boulder_tech", loadSpec: { badge: "5–8 blocchi in salita (6B → 6C+/7A) · rec 3–4 min sui gradi alti" }, name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
+          { exId: "boulder_tech", loadSpec: { badge: "5–8 blocchi in salita (per colore in palestra) · rec 3–4 min sui blocchi duri" }, name: "Piramide Progressiva su 20°–35° (Per Colore)", dose: "1–2 blocchi per colore in salita + 1–2 blocchi del colore più duro", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
         ]
       }
     ]
@@ -1578,61 +1692,61 @@ const WEEKLY_PLANS = [
   {
     week: 6,
     title: "Settimana 6 di 12 · M2S2",
-    subtitle: "Mesociclo 2 (Ponte 7A) · Progressione Movimenti Limite 35°–40°",
+    subtitle: "Mesociclo 2 (Ponte) · Progressione Movimenti Limite 35°–40°",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Forza Gambe, Catena Posteriore & Mobilità Anca",
-        desc: "Apertura d'anca e forza unilaterale per tenere i piedi su strapiombi pronunciati.",
+        desc: "Apertura d'anca e forza unilaterale (Bulgarian Split Squat + Single-Leg RDL) per tenere i piedi su strapiombi pronunciati.",
         sessionCode: "S2-LUN",
         gym: "Casa / Cantina",
         duration: 60,
         rpe: 7.5,
         loads: "Bulgarian 3×8 · Single-Leg RDL 3×6 · Hollow 3×50s",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Mobilità Anca", dose: "3×8/lato · 3×6–8/lato (Cossack)", cue: "Nel Cossack cerca il massimo controllo in basso per favorire rotazione interna/esterna dell'anca." },
-          { exId: "bulgarian", loadSpec: {}, name: "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold", dose: "3 × 8/lato + 3 × 6/lato + 3 × 50s Hollow", cue: "Mantieni il bacino allineato senza ruotarlo durante il Single-Leg RDL." }
+          { exId: "cossack", loadSpec: { cossackSets: "3×6–8/lato", cossackLoad: "Corpo libero o KB 4–8 kg · 90/90 3×8/lato" }, name: "90/90 + Cossack Squat + Mobilità Anca", dose: "90/90: 3×8/lato · Cossack: 3×6–8/lato", cue: "Nel Cossack cerca il massimo controllo in basso per favorire rotazione interna/esterna dell'anca." },
+          { exId: "bulgarian", loadSpec: { bulgSets: "3×8/lato", slRdlSets: "3×6/lato", includeSlRdl: true }, name: "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold", dose: "Bulgarian: 3 × 8/lato · Single-Leg RDL: 3 × 6/lato · Hollow: 3 × 50s · rec 2 min", cue: "Mantieni il bacino allineato senza ruotarlo durante il Single-Leg RDL." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "MoonBoard 40° Limite + Chiusura Singoli 7A",
-        desc: "Focus su movimenti chiave di livello 7A su 35°–40°.",
+        title: "MoonBoard 40° Limite + Manga 35° (Gialli)",
+        desc: "Focus su movimenti chiave su MoonBoard 40° e Manga 35° (blocchi gialli).",
         sessionCode: "S2-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "MoonBoard 40° (max 15 tentativi qualità) · Manga 35°",
+        loads: "MoonBoard 40° · Manga 35° Gialli (max 15 tentativi qualità)",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi/sezioni 7A · max 3–4 tentativi · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · max 3–4 tentativi · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
+          { exId: "boulder_overhang", loadSpec: { badge: "MoonBoard 40° o Manga 35° (Gialli) · 3–4 blocchi/sezioni · max 3–4 tentativi · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° & Manga 35° Gialli (Movimenti Limite)", dose: "3–4 blocchi/sezioni (scegli parete/colore giallo su Manga) · max 3–4 tentativi · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita (15mm/20mm) & Tirata Esplosiva",
-        desc: "Resistenza alla forza su tacca e tirata controllata.",
+        title: "Dita (15mm o 20mm) & Tirata Esplosiva",
+        desc: "Sospensioni con tacca definita (15mm oppure 20mm) e trazioni esplosive.",
         sessionCode: "S2-GIO",
         gym: "Casa / Cantina",
         duration: 70,
         rpe: 8.0,
-        loads: "Lista 15mm + Tacca 20mm · Trazioni esplosive",
+        loads: "Tacca 15mm (12–15s) oppure 20mm (7–8s) · Trazioni esplosive",
         exercises: [
-          { exId: "hang15", loadSpec: {}, name: "Sospensioni 15mm / 20mm", dose: "4 serie · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." },
+          { exId: "hang15", loadSpec: { mode: "choice15_20" }, name: "Sospensioni 15mm o 20mm (Tacca Fissa a Seduta)", dose: "4 serie (15mm: 12–15s a BW oppure 20mm: 7–8s sub-max) · rec 3 min", cue: "Scegli una tacca (15 mm oppure 20 mm) prima di iniziare e mantienila per tutta la seduta con controllo scapolare." },
           { exId: "pull_weighted", loadSpec: { pct: 0.82, reps: "4×3–4 espl." }, name: "Trazioni Esplosive", dose: "4 × 3–4 rip · rec 3 min", cue: "Massima accelerazione in salita e discesa controllata." },
           { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Resistenza alla Forza su Strapiombo 25°–35°",
-        desc: "Ripetizioni brevi su blocchi 6C/6C+ per reggere la fatica nei tratti lunghi del 7A.",
+        title: "Resistenza alla Forza su Strapiombo 25°–35° (Per Colore)",
+        desc: "Ripetizioni brevi su blocchi per colore per reggere la fatica nei tratti lunghi.",
         sessionCode: "S2-SAB",
         gym: "Palestra Boulder",
         duration: 80,
         rpe: 8.0,
-        loads: "3–4 blocchi 6C/6C+ · 2 giri ciascuno · rec 2 min",
+        loads: "3–4 blocchi (colore medio/duro) · 2 giri ciascuno · rec 2 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi 6C/6C+ · 2 ripetizioni/blocco · rec 2 min" }, name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "3–4 blocchi · 2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi (colore medio/duro) · 2 ripetizioni/blocco · rec 2 min" }, name: "Ripetizioni su Blocchi 25°–35° (Per Colore)", dose: "3–4 blocchi (colore medio/duro) · 2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
         ]
       }
     ]
@@ -1640,58 +1754,60 @@ const WEEKLY_PLANS = [
   {
     week: 7,
     title: "Settimana 7 di 12 · M2S3",
-    subtitle: "Mesociclo 2 (Ponte 7A) · Picco Intensità & Tentativi Reali 7A",
+    subtitle: "Mesociclo 2 (Ponte) · Picco Intensità & Tentativi Reali",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Richiamo Esplosivo & Mobilità",
-        desc: "Attivazione mirata senza eccesso di volume in vista dei progetti del martedì.",
+        desc: "Attivazione mirata con esercizi separati (Cossack Squat, Jump Squat e Hollow Hold) senza eccesso di volume.",
         sessionCode: "S3-LUN",
         gym: "Casa / Cantina",
         duration: 45,
         rpe: 7.0,
-        loads: "Cossack + Jump Squat leggero + Hollow 3×45s",
+        loads: "Cossack 2×6/lato · Jump Squat 3×4 · Hollow 3×45s",
         exercises: [
-          { exId: "squat", loadSpec: { mode: "jump" }, name: "Cossack + Jump Squat + Hollow Hold", dose: "Volume contenuto · rec 2 min", cue: "Lascia freschezza muscolare e nervosa per la seduta su strapiombo." }
+          { exId: "squat", loadSpec: { mode: "cossack_jump_hollow", cossackSets: "2×6/lato", jumpSets: "3×4 esplosivi", hollowRange: "45s × 3 serie", easyPlank: true }, name: "Cossack Squat · Jump Squat · Hollow Hold (Dettagli Separati)", dose: "1) Cossack: 2×6/lato (corpo libero o KB 4–8 kg)
+2) Jump Squat: 3×4 esplosivi (corpo libero o bilanciere 15–20 kg, rec 2 min)
+3) Hollow Hold: 3×45s (schiena a terra)", cue: "Lascia freschezza muscolare e nervosa per la seduta su strapiombo. (Se apri la scheda completa, il plank a leve lunghe è solo una variante propedeutica opzionale e non fa parte di questo blocco)." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Tentativi dal Basso su Progetti 7A (35°–40°)",
-        desc: "Prove complete dal basso su un blocco 7A con recuperi ampi.",
+        title: "Tentativi dal Basso su Progetti (35°–40°)",
+        desc: "Prove complete dal basso su Manga 35° (blocchi gialli) oppure MoonBoard 40° con recuperi ampi.",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "Progetto 7A (35°–40°) · 4–5 giri dal basso · rec 4–5 min",
+        loads: "Manga 35° (Gialli) OPPURE MoonBoard 40° · 4–5 giri · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi dal basso su 7A · rec 4–5 min" }, name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up (blocchi/traversi) + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi su Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min" }, name: "Riscaldamento + Prove su Manga 35° (Gialli) / MoonBoard 40°", dose: "25 min warm-up (blocchi colore facile/traversi) + 4–5 tentativi · rec 4–5 min", cue: "Scegli una parete principale per la seduta (Manga 35° su blocchi gialli oppure MoonBoard 40°) e rispetta 4–5 min di recupero." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Richiamo Dita & Tirata (Basso Volume)",
-        desc: "Mantenimento del tono neurale con volume ridotto.",
+        desc: "Mantenimento del tono neurale con dettagli completi sia per le sospensioni su tacca sia per le trazioni.",
         sessionCode: "S3-GIO",
         gym: "Casa / Cantina",
         duration: 55,
         rpe: 7.5,
-        loads: "3 serie dita · 3×2 trazioni zavorrate",
+        loads: "Tacca 20mm (3×6s) o 15mm (3×10s) · Trazioni 3×2",
         exercises: [
-          { exId: "pull_weighted", loadSpec: { pct: 0.88, reps: "3×2" }, name: "Dita (20mm/15mm) + Trazioni Zavorrate", dose: "3 serie ciascuno · rec 3–4 min", cue: "Poche serie, molto curate, zero affaticamento residuo per il sabato." }
+          { exId: "finger_plus_pull", loadSpec: { hangPct: 0.88, hangSec: 6, edge: "20mm (o 15mm 10s)", pullPct: 0.88, pullReps: "3×2" }, name: "Dita (Tacca 20mm / 15mm) + Trazioni Zavorrate", dose: "Dita: 3 × 6s su 20mm (oppure 3 × 10s su 15mm) · Trazioni: 3 × 2 rip · rec 3–4 min", cue: "Poche serie, molto curate, zero affaticamento residuo per il sabato." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Simulazione Chiusura 6C+/7A",
-        desc: "Sessione mirata su 2–3 blocchi chiave di livello 6C+/7A.",
+        title: "Simulazione Chiusura (Per Colore)",
+        desc: "Sessione mirata su 2–3 blocchi chiave identificati per colore in palestra.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 80,
         rpe: 8.0,
-        loads: "2–3 blocchi target 6C+/7A · rec 3–4 min",
+        loads: "2–3 blocchi (colore target) · 3–4 giri · rec 3–4 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi target 6C+/7A · 3–4 giri/blocco · rec 3–4 min" }, name: "Tentativi di Chiusura Mirati", dose: "2–3 blocchi · 3–4 giri su ciascun blocco target · rec 3–4 min", cue: "Cura respirazione e ingaggio del core nei passaggi di forza." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi (colore target) · 3–4 giri/blocco · rec 3–4 min" }, name: "Tentativi di Chiusura Mirati (Per Colore)", dose: "2–3 blocchi (colore target) · 3–4 giri su ciascun blocco · rec 3–4 min", cue: "Cura respirazione e ingaggio del core nei passaggi di forza." }
         ]
       }
     ]
@@ -1699,7 +1815,7 @@ const WEEKLY_PLANS = [
   {
     week: 8,
     title: "Settimana 8 di 12 · M2S4",
-    subtitle: "Mesociclo 2 (Scarico -40%) · Supercompensazione & Check 7A",
+    subtitle: "Mesociclo 2 (Scarico -40%) · Supercompensazione & Check",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -1711,33 +1827,33 @@ const WEEKLY_PLANS = [
         rpe: 5.0,
         loads: "Mobilità 90/90 + Cossack leggero + stretching",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "Mobilità Anche, Spalle & Catena Posteriore", dose: "2 serie leggere · 10 min", cue: "Ripristina mobilità e freschezza articolare." }
+          { exId: "cossack", loadSpec: { cossackSets: "2×6/lato", cossackLoad: "Corpo libero · 90/90 2×8/lato + mobilità catena posteriore" }, name: "Mobilità Anche, Spalle & Catena Posteriore", dose: "2 serie leggere · 10 min", cue: "Ripristina mobilità e freschezza articolare." }
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Arrampicata Fluida & Check Angolo Critico",
-        desc: "Blocchi fluidi fino a 6C+ e verifica delle sensazioni su strapiombo.",
+        desc: "Blocchi fluidi (colori facili/medi) e verifica/aggiornamento dell'angolo critico su strapiombo.",
         sessionCode: "S4-MAR",
         gym: "Manga",
         duration: 60,
         rpe: 6.0,
-        loads: "Blocchi fluidi fino a 6C+ · check 30°–35°",
+        loads: "Blocchi fluidi (colore facile/medio) · check angolo 30°–40°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi fino a 6C+ · rec ampi" }, name: "Sessione Fluida su Parete", dose: "4–5 blocchi fluidi · rec ampi · volume ridotto", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi (colore facile/medio) · rec ampi" }, name: "Sessione Fluida & Aggiornamento Angolo Critico", dose: "4–5 blocchi fluidi · rec ampi · volume ridotto", cue: "Aggiorna l'angolo critico selezionando il valore in Angolo Critico Rilevato nel form Log per confrontare fluidità e sensazioni rispetto alla Settimana 1." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Check Massimali M2 (Aggiorna Test T0)",
-        desc: "Verifica dei progressi e aggiornamento della scheda Test T0.",
+        desc: "Verifica dei massimali chiave e aggiornamento della scheda Test T0.",
         sessionCode: "S4-GIO",
         gym: "Casa / Cantina",
         duration: 50,
         rpe: 7.5,
-        loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
+        loads: "Test: Tacca 20mm · Lista 15mm · Trazione 1RM · Trazioni rip · Hollow Hold",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test di Verifica Mesociclo 2", dose: "Riscaldamento + test · rec 3–4 min", cue: "Salva i nuovi valori in Test T0." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test di Verifica Mesociclo 2 (Quali Massimali Testare)", dose: "Riscaldamento + test: Tacca 20mm (kg), Lista 15mm (sec), Trazione 1RM (+kg), Trazioni rip, Hollow Hold (sec) · rec 3–4 min", cue: "Esegui questi massimali specifici e salva i nuovi valori nella tab Test T0." }
         ]
       },
       {
@@ -1748,70 +1864,68 @@ const WEEKLY_PLANS = [
         gym: "Palestra Boulder",
         duration: 75,
         rpe: 6.5,
-        loads: "Sessione libera",
+        loads: "Sessione libera (per colore)",
         exercises: [
           { exId: "boulder_tech", loadSpec: { badge: "Sessione libera · Focus qualità del movimento" }, name: "Arrampicata Libera", dose: "A piacere · volume controllato", cue: "Mantieni il focus sulla qualità del movimento." }
         ]
       }
     ]
   },
-
-  // MESOCICLO 3 (Sett. 9-12): Performance, Chiusura & Consolidamento del 7A
   {
     week: 9,
     title: "Settimana 9 di 12 · M3S1",
-    subtitle: "Mesociclo 3 (Performance 7A) · Chiusura Progetti Chiave",
+    subtitle: "Mesociclo 3 (Performance) · Chiusura Progetti Chiave",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Potenza Lower & Core Specifico Strapiombo",
-        desc: "Mantenimento esplosività gambe e tenuta di core senza accumulare fatica.",
+        desc: "Mantenimento esplosività gambe e tenuta di core con esercizi dettagliati separatamente.",
         sessionCode: "S3-LUN",
         gym: "Casa / Cantina",
         duration: 50,
         rpe: 7.0,
-        loads: "Cossack + Jump Squat 3×4 · Hollow 3×50s",
+        loads: "Cossack 3×6/lato · Jump Squat 3×4 · Hollow 3×50s",
         exercises: [
-          { exId: "squat", loadSpec: { mode: "jump" }, name: "Cossack Squat + Jump Squat + Hollow Hold", dose: "3 serie leggere-veloci · rec 2m30s", cue: "Cerca reattività e controllo senza affaticare le gambe per il martedì." }
+          { exId: "squat", loadSpec: { mode: "cossack_jump_hollow", cossackSets: "3×6/lato", jumpSets: "3×4 esplosivi (rec 2m30s)", hollowRange: "50s × 3 serie", easyPlank: true }, name: "Cossack Squat · Jump Squat · Hollow Hold", dose: "Cossack: 3×6/lato · Jump Squat: 3×4 esplosivi (rec 2m30s) · Hollow Hold: 3×50s", cue: "Cerca reattività e controllo senza affaticare le gambe per il martedì." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Progetti 7A su Manga 35° & MoonBoard 40°",
-        desc: "Tentativi dal basso sui blocchi 7A principali con recuperi completi.",
+        title: "Progetti su Manga 35° (Gialli) / MoonBoard 40°",
+        desc: "Scegli una parete (Manga 35° sui blocchi gialli oppure MoonBoard 40°) per i tentativi principali con recuperi completi.",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "Progetti 7A su Manga 35° / MoonBoard 40° · rec 4–5 min",
+        loads: "Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi completi su 7A · rec 4–5 min" }, name: "Warm-up 25 min + Progetti 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi su Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min" }, name: "Warm-up 25 min + Progetti (Manga 35° Gialli / MoonBoard 40°)", dose: "25 min warm-up (blocchi colore facile/traversi) + 4–5 tentativi su Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min", cue: "Definisci prima della seduta se dedichi il focus ai blocchi gialli su Manga 35° o al MoonBoard 40°; riposa almeno 4–5 minuti tra i tentativi." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Richiamo Brillantissimo Dita & Tirata (-30% Vol.)",
-        desc: "Volume ridotto per massimizzare la freschezza neurale in fase di chiusura.",
+        desc: "Volume ridotto con dettagli completi sia per le dita su tacca sia per le trazioni veloci.",
         sessionCode: "S3-GIO",
         gym: "Casa / Cantina",
         duration: 50,
         rpe: 7.5,
-        loads: "3 serie dita · 3×2 trazioni veloci",
+        loads: "Dita 3×6s (20mm) o 3×10s (15mm) · Trazioni 3×2 veloci",
         exercises: [
-          { exId: "pull_weighted", loadSpec: { pct: 0.80, reps: "3×2 veloci" }, name: "Richiamo Dita & Trazioni Veloci", dose: "3 serie · rec 3–4 min", cue: "Qualità alta, pochissimo volume per non appesantire i flessori." }
+          { exId: "finger_plus_pull", loadSpec: { hangPct: 0.85, hangSec: 6, edge: "20mm (o 15mm 10s)", pullPct: 0.80, pullReps: "3×2 veloci" }, name: "Richiamo Dita (20mm / 15mm) & Trazioni Veloci", dose: "Dita: 3 × 6s su 20mm (oppure 3 × 10s su 15mm) · Trazioni veloci: 3 × 2 rip · rec 3–4 min", cue: "Qualità alta, pochissimo volume per non appesantire i flessori." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Flash 6C/6C+ & Secondo Progetto 7A",
-        desc: "Salite rapide su 6C/6C+ e lavoro su un secondo blocco 7A.",
+        title: "Flash (Colore Intermedio) & Secondo Progetto (Colore Duro)",
+        desc: "Salite rapide per colore e lavoro su un secondo blocco del colore target.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 85,
         rpe: 8.0,
-        loads: "Flash 6C/6C+ · Progetto 7A",
+        loads: "2–3 flash (colore intermedio) + 3–4 giri (colore duro)",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi flash 6C/6C+ + 3–4 giri su progetto 7A · rec 3–4 min" }, name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi flash (colore intermedio) + 3–4 giri su blocco target (colore duro) · rec 3–4 min" }, name: "Flash (Per Colore) + Lavoro su Blocco Target", dose: "2–3 blocchi flash (colore intermedio) + 3–4 giri su blocco del colore target · rec 3–4 min", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi) identificando i blocchi dal colore." }
         ]
       }
     ]
@@ -1819,7 +1933,7 @@ const WEEKLY_PLANS = [
   {
     week: 10,
     title: "Settimana 10 di 12 · M3S2",
-    subtitle: "Mesociclo 3 (Performance 7A) · Alta Qualità & Pacing",
+    subtitle: "Mesociclo 3 (Performance) · Alta Qualità & Pacing",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -1831,46 +1945,46 @@ const WEEKLY_PLANS = [
         rpe: 5.5,
         loads: "Mobilità 90/90 + Cossack + pancake",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "Mobilità Articolare & Pancake", dose: "10–15 min · intensità bassa", cue: "Mantieni scioltezza senza stancare." }
+          { exId: "cossack", loadSpec: { cossackSets: "2×6/lato", cossackLoad: "Corpo libero · 90/90 2×8/lato + pancake" }, name: "Mobilità Articolare & Pancake", dose: "10–15 min · intensità bassa", cue: "Mantieni scioltezza senza stancare." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Chiusura Blocchi 7A (Focus Esecuzione)",
-        desc: "Tentativi mirati sui blocchi 7A con focus su precisione piedi e gestione fatica.",
+        title: "Chiusura Blocchi Target (Manga 35° Gialli / MoonBoard 40°)",
+        desc: "Tentativi mirati sui blocchi target su Manga 35° (gialli) o MoonBoard 40° con focus su precisione piedi.",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "Blocchi 7A su 35°–40° · rec 4–5 min",
+        loads: "Manga 35° (Gialli) / MoonBoard 40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri di qualità su 7A · rec 4–5 min (Stop se gomito >2/10)" }, name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri di qualità su Manga 35° (Gialli) o MoonBoard 40° · rec 4–5 min (Stop se gomito >2/10)" }, name: "Tentativi Mirati su Manga 35° (Gialli) / MoonBoard 40°", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Mantenimento Forza Massima",
-        desc: "Richiamo breve di forza massima con recuperi ampi.",
+        desc: "Richiamo breve di forza massima (Tacca 20mm e Trazioni) con recuperi ampi.",
         sessionCode: "S1-GIO",
         gym: "Casa / Cantina",
         duration: 50,
         rpe: 7.5,
-        loads: "3 serie 20mm · 3×3 trazioni zavorrate",
+        loads: "3 serie Tacca 20mm · 3×3 Trazioni zavorrate",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.90, sec: 6 }, name: "Mantenimento 20mm & Trazione", dose: "3 serie · rec 4 min", cue: "Mantieni il livello di forza senza aggiungere fatica accumulata." }
+          { exId: "finger_plus_pull", loadSpec: { hangPct: 0.90, hangSec: 6, edge: "20mm", pullPct: 0.85, pullReps: "3×3" }, name: "Mantenimento Tacca 20mm & Trazioni Zavorrate", dose: "Tacca 20mm: 3 × 6s · Trazioni zavorrate: 3 × 3 rip · rec 4 min", cue: "Mantieni il livello di forza senza aggiungere fatica accumulata." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Piramide Alta (6C → 7A)",
-        desc: "Consolidamento su 6C/6C+ e tentativi di chiusura su 7A.",
+        title: "Piramide Alta (Per Colore)",
+        desc: "Consolidamento su blocchi intermedi e tentativi di chiusura sui colori più duri.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 80,
         rpe: 8.0,
-        loads: "6C/6C+ + tentativi 7A",
+        loads: "2 blocchi (colore intermedio) + 3–4 giri (colore duro)",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "2 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min" }, name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2 blocchi (colore intermedio) + 3–4 giri (colore duro) · rec 3–4 min" }, name: "Sessione Piramide Alta (Per Colore)", dose: "Riscaldamento + 2 blocchi colore intermedio + 3–4 giri colore duro · rec 3–4 min", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
         ]
       }
     ]
@@ -1878,58 +1992,60 @@ const WEEKLY_PLANS = [
   {
     week: 11,
     title: "Settimana 11 di 12 · M3S3",
-    subtitle: "Mesociclo 3 (Performance 7A) · Picco Finale & Consolidamento",
+    subtitle: "Mesociclo 3 (Performance) · Picco Finale & Consolidamento",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità & Richiamo Neuromuscolare",
-        desc: "Richiamo leggero per arrivare brillante all'ultima settimana di picco.",
+        desc: "Cossack Squat, Hollow Hold e mobilità divisi chiaramente; nessuna esecuzione forzata di esercizi extra.",
         sessionCode: "S3-LUN",
         gym: "Casa / Cantina",
         duration: 45,
         rpe: 6.5,
-        loads: "Cossack + Hollow 3×45s + mobilità",
+        loads: "Cossack 2–3×6/lato · Hollow 3×45s · Mobilità 10 min",
         exercises: [
-          { exId: "hollow", loadSpec: {}, name: "Cossack + Hollow Hold + Mobilità", dose: "2–3 serie leggere · 10 min mobilità", cue: "Tieni il corpo reattivo ma riposato." }
+          { exId: "hollow", loadSpec: { mode: "cossack_hollow_mob", hollowRange: "45s × 3 serie" }, name: "Cossack Squat · Hollow Hold · Mobilità (Divisi per Dettaglio)", dose: "1) Cossack Squat: 2–3 × 6/lato (corpo libero o KB 4–8 kg)
+2) Hollow Hold: 3 × 45s (bassa schiena a terra)
+3) Mobilità: 10 min (90/90 anche, catena posteriore/pancake, spalle)", cue: "Tieni il corpo reattivo ma riposato. Questo blocco prevede solo Cossack, Hollow Hold e Mobilità (senza plank a leve lunghe)." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Ultimi Tentativi Progetti 7A",
-        desc: "Massima qualità e recuperi completi per chiudere i progetti del ciclo.",
+        title: "Ultimi Tentativi Progetti (Manga 35° Gialli / MoonBoard 40°)",
+        desc: "Massima qualità e recuperi completi sulla parete scelta per chiudere i progetti del ciclo.",
         sessionCode: "S3-MAR",
         gym: "Manga",
         duration: 85,
         rpe: 8.5,
-        loads: "Progetti 7A (35°–40°) · rec 4–5 min",
+        loads: "Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri finali su progetti 7A · rec 4–5 min" }, name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
+          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri finali su Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min" }, name: "Tentativi Finali su Manga 35° (Gialli) / MoonBoard 40°", dose: "4–5 giri su Manga 35° (Gialli) OPPURE MoonBoard 40° · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Attivazione Leggera Pre-Weekend",
-        desc: "Serie brevi e brillanti in vista della sessione del sabato.",
+        desc: "Serie brevi e brillanti su tacca 20mm in vista della sessione del sabato.",
         sessionCode: "S4-GIO",
         gym: "Casa / Cantina",
         duration: 40,
         rpe: 6.5,
-        loads: "2–3 serie leggere su 20mm + trazioni",
+        loads: "2–3 × 5s su Tacca 20mm (80% Tot)",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.80, sec: 5 }, name: "Attivazione Leggera", dose: "2–3 serie · rec 3 min", cue: "Nessuna fatica residua." }
+          { exId: "hang20", loadSpec: { pct: 0.80, sec: 5 }, name: "Attivazione Leggera su Tacca 20mm", dose: "2–3 × 5s su Tacca 20mm · rec 3 min", cue: "Nessuna fatica residua." }
         ]
       },
       {
-        tag: "Sabato · PARETE / ROCCIA",
-        title: "Giornata Obiettivo 7A (Palestra o Roccia)",
-        desc: "Sessione dedicata alla chiusura o consolidamento del 7A.",
+        tag: "Sabato · PALESTRA / ROCCIA",
+        title: "Giornata Obiettivo (Palestra o Roccia)",
+        desc: "Sessione dedicata alla chiusura o consolidamento dei blocchi del colore target.",
         sessionCode: "S3-SAB",
         gym: "Palestra Boulder",
         duration: 85,
         rpe: 8.5,
-        loads: "Obiettivo 7A",
+        loads: "Obiettivo (colore target / parete)",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up completo + 4–5 tentativi mirati 7A · rec 4–5 min" }, name: "Sessione Obiettivo 7A", dose: "Warm-up completo + 4–5 tentativi mirati · rec 4–5 min", cue: "Gestisci bene i tempi di recupero e la pelle." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up completo + 4–5 tentativi mirati (colore target) · rec 4–5 min" }, name: "Sessione Obiettivo Principale", dose: "Warm-up completo + 4–5 tentativi mirati · rec 4–5 min", cue: "Gestisci bene i tempi di recupero e la pelle." }
         ]
       }
     ]
@@ -1937,51 +2053,51 @@ const WEEKLY_PLANS = [
   {
     week: 12,
     title: "Settimana 12 di 12 · M3S4",
-    subtitle: "Mesociclo 3 (Scarico & Test Finale) · Bilancio Obiettivo 7A",
+    subtitle: "Mesociclo 3 (Scarico & Test Finale) · Bilancio Ciclo",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità Completa",
-        desc: "Scarico e mobilità completa a fine ciclo.",
+        desc: "Scarico e routine di mobilità completa (anche, catena posteriore/pancake, spalle/torace) a fine ciclo.",
         sessionCode: "S4-LUN",
         gym: "Casa / Cantina",
         duration: 40,
         rpe: 5.0,
-        loads: "90/90 + Cossack + catena posteriore + pancake",
+        loads: "Anche (90/90 + Cossack) · Catena post./Pancake · Spalle/Torace",
         exercises: [
-          { exId: "cossack", loadSpec: {}, name: "Routine Mobilità Completa", dose: "2 serie leggere · 15 min", cue: "Verifica la mobilità rispetto all'inizio del ciclo." }
+          { exId: "cossack", loadSpec: { mode: "mobility_full" }, name: "Routine Mobilità Completa (Anche · Catena Post. · Spalle/Torace)", dose: "15 min totali (2 giri leggeri): 90/90 + Cossack Squat + Catena posteriore/Pancake + Apertura spalle/torace", cue: "Cosa si intende per mobilità completa: lavoro su 3 distretti chiave — 1) Anche (90/90 + Cossack), 2) Catena posteriore & pancake, 3) Spalle & torace — confrontando escursione e sensazioni rispetto alla Settimana 1." }
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Arrampicata Libera & Check Angolo Critico",
-        desc: "Confronto delle sensazioni su 30°–40° rispetto alla Settimana 1.",
+        desc: "Confronto delle sensazioni su 30°–40° rispetto alla Settimana 1 e aggiornamento dell'angolo critico.",
         sessionCode: "S4-MAR",
         gym: "Manga",
         duration: 60,
         rpe: 6.0,
-        loads: "Blocchi fluidi + check 30°–35°",
+        loads: "Blocchi fluidi (colore facile/medio) · check angolo 30°–40°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Check fluidità 30°–35° · rec ampi" }, name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Check fluidità 30°–40° · rec ampi" }, name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Per aggiornare l'angolo critico: seleziona il valore in Angolo Critico Rilevato nel form Log rispetto alla Settimana 1 e salva la seduta." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Test Massimali Finale (Aggiorna Test T0)",
-        desc: "Esegui la batteria completa e salva i risultati nella scheda Test T0.",
+        desc: "Esegui la batteria completa (Tacca 20mm, Lista 15mm, Trazione 1RM, Trazioni a corpo libero, Hollow Hold) e salva in Test T0.",
         sessionCode: "S4-GIO",
         gym: "Casa / Cantina",
         duration: 55,
         rpe: 8.0,
-        loads: "Test 20mm · 15mm · Trazione 1RM · Rip · Hollow",
+        loads: "Test: 20mm (kg) · 15mm (sec) · Trazione 1RM (+kg) · Rip · Hollow (sec)",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test Finale di Ciclo", dose: "Batteria test completa · rec 3–4 min", cue: "Salva il test nella tab Test T0 per aggiornare Radar e grafici nel tempo." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test Finale di Ciclo (Massimali da Salvare in Test T0)", dose: "Batteria completa: St A Tacca 20mm (kg), St B Lista 15mm (sec), St C Trazione 1RM (+kg), St D Trazioni corpo libero (rip), St F Hollow Hold (sec) · rec 3–4 min", cue: "Salva questi massimali specifici nella tab Test T0 per aggiornare Radar e grafici nel tempo." }
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
         title: "Sessione Libera & Pianificazione Prossimo Ciclo",
-        desc: "Giornata libera e definizione del prossimo obiettivo (7A+/7B).",
+        desc: "Giornata libera e definizione del prossimo obiettivo in base ai test e ai colori/blocchi chiusi.",
         sessionCode: "S4-SAB",
         gym: "Palestra Boulder",
         duration: 75,
@@ -1995,7 +2111,6 @@ const WEEKLY_PLANS = [
   }
 ];
 
-// Dati iniziali allineati al foglio Excel (Test Preliminari 05/01 e Test Fine Terzo Ciclo 01/05)
 const DEFAULT_STATE = {
   currentWeekIndex: 0,
   targetGrade: "7A",
@@ -2009,9 +2124,10 @@ const DEFAULT_STATE = {
       rpe: 7.0,
       loads: "Placca / Verticale",
       elbow: 0.5,
+      criticalAngle: "",
       gradeFlash: "6B+",
       gradeRedpoint: "6C+",
-      notes: "Buona precisione piedi su placca verticale 0°–15°, chiuso 6C+ lavorato."
+      notes: "Buona precisione piedi su placca verticale 0°–15°, chiuso blocco target."
     },
     {
       id: "log-seed-2",
@@ -2020,11 +2136,12 @@ const DEFAULT_STATE = {
       sessionCode: "S1-MAR",
       duration: 75,
       rpe: 7.5,
-      loads: "Moon 40° + Manga 32°",
+      loads: "Moon 40° + Manga 32° (Gialli)",
       elbow: 1.0,
+      criticalAngle: "30-35:8.0",
       gradeFlash: "6B",
       gradeRedpoint: "6C",
-      notes: "Gialli Manga a 32° (~6C), buon controllo bacino, gomito ok."
+      notes: "Gialli Manga a 32°, buon controllo bacino, angolo critico fluido fino a 32°–35°, gomito ok."
     },
     {
       id: "log-seed-3",
@@ -2033,11 +2150,12 @@ const DEFAULT_STATE = {
       sessionCode: "S2-MAR",
       duration: 80,
       rpe: 8.0,
-      loads: "MoonBoard 40° + Manga 35°",
+      loads: "MoonBoard 40° + Manga 35° (Gialli)",
       elbow: 1.0,
+      criticalAngle: "30-35:8.5",
       gradeFlash: "6B+",
       gradeRedpoint: "6C+",
-      notes: "Chiuso 6C+ lavorato a 35° (Giallo Manga)."
+      notes: "Chiuso blocco lavorato a 35° (Giallo Manga)."
     }
   ],
   testHistory: [
@@ -2138,6 +2256,7 @@ function resetLogForm() {
   document.getElementById("cancelEditLogBtn").style.display = "none";
   document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
   document.getElementById("logLoads").value = "";
+  document.getElementById("logCriticalAngle").value = "";
   document.getElementById("logNotes").value = "";
 }
 
@@ -2157,6 +2276,7 @@ function editLog(id) {
   document.getElementById("logRpe").value = item.rpe;
   document.getElementById("logLoads").value = item.loads || "";
   document.getElementById("logElbow").value = item.elbow ?? 0;
+  document.getElementById("logCriticalAngle").value = item.criticalAngle || "";
   document.getElementById("logGradeFlash").value = item.gradeFlash || "";
   document.getElementById("logGradeRedpoint").value = item.gradeRedpoint || "";
   document.getElementById("logNotes").value = item.notes || "";
@@ -2164,8 +2284,30 @@ function editLog(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function applyCriticalAngleSelection(angleSelVal, notesText) {
+  if (!angleSelVal) return notesText;
+  const [bucket, scoreStr] = angleSelVal.split(":");
+  const score = parseFloat(scoreStr);
+  const selEl = document.getElementById("logCriticalAngle");
+  const labelText = selEl && selEl.selectedIndex > 0 ? selEl.options[selEl.selectedIndex].text : `Angolo critico ${bucket}°`;
+
+  const asc = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
+  if (asc.length && !Number.isNaN(score)) {
+    const latestIdx = asc.length - 1;
+    const updatedLatest = { ...asc[latestIdx], tech: score };
+    state.testHistory = state.testHistory.map(t => t.id === updatedLatest.id ? updatedLatest : t);
+  }
+
+  const tagNote = `Angolo critico: ${labelText}.`;
+  return notesText.includes("Angolo critico:") ? notesText : (notesText ? `${notesText} — ${tagNote}` : tagNote);
+}
+
 function saveLog() {
   const editId = document.getElementById("editLogId").value;
+  const criticalAngle = document.getElementById("logCriticalAngle").value;
+  const rawNotes = document.getElementById("logNotes").value.trim();
+  const finalNotes = applyCriticalAngleSelection(criticalAngle, rawNotes);
+
   const entry = {
     id: editId || ("log-" + Date.now()),
     date: document.getElementById("logDate").value || new Date().toISOString().slice(0, 10),
@@ -2175,9 +2317,10 @@ function saveLog() {
     rpe: parseFloat(document.getElementById("logRpe").value) || 7,
     loads: document.getElementById("logLoads").value.trim(),
     elbow: parseFloat(document.getElementById("logElbow").value) || 0,
+    criticalAngle,
     gradeFlash: document.getElementById("logGradeFlash").value,
     gradeRedpoint: document.getElementById("logGradeRedpoint").value,
-    notes: document.getElementById("logNotes").value.trim()
+    notes: finalNotes
   };
 
   if (editId) {
@@ -2188,6 +2331,8 @@ function saveLog() {
   state.logs.sort((a, b) => b.date.localeCompare(a.date));
   saveState();
   resetLogForm();
+  populateTestInputs();
+  renderTestHistory();
   renderLogs();
   renderCriticalAngle();
 }
@@ -2203,7 +2348,6 @@ function deleteLog(id) {
 
 function renderLogs() {
   const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
-  // Calcolo basato sulla data odierna reale (o data massima se inserita futura)
   const todayStr = new Date().toISOString().slice(0, 10);
   const maxLogDate = sorted.length ? sorted[0].date : todayStr;
   const refStr = maxLogDate > todayStr ? maxLogDate : todayStr;
@@ -2220,7 +2364,6 @@ function renderLogs() {
 
   document.getElementById("kpi7d").textContent = Math.round(ua7);
 
-  // ACWR realistico: se ci sono meno di 14 giorni di storico totale, usa la media settimanale disponibile senza gonfiare artificialmente
   const acwrEl = document.getElementById("kpiAcwr");
   const acwrSub = document.getElementById("kpiAcwrSub");
   if (sorted.length < 2) {
@@ -2291,6 +2434,15 @@ function renderLogs() {
   }).join("") : `<div class="sub-muted" style="text-align:center; padding:12px 0;">Nessuna seduta corrisponde ai filtri selezionati.</div>`;
 }
 
+function getExerciseLoadText(db, latestT, ex) {
+  if (!db || !db.calcLoad) return "";
+  const sp = ex.loadSpec || {};
+  if (ex.exId === "hang20") return db.calcLoad(latestT, sp.pct ?? 0.90, sp.sec ?? 7);
+  if (ex.exId === "pull_weighted") return db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
+  if (ex.exId === "squat") return db.calcLoad(latestT, sp);
+  if (ex.exId === "rdl") return db.calcLoad(latestT, sp);
+  return db.calcLoad(latestT, sp);
+}
 
 function openExerciseModal(weekIdx, dayIdx, exIdx, ev) {
   if (ev) ev.stopPropagation();
@@ -2300,20 +2452,12 @@ function openExerciseModal(weekIdx, dayIdx, exIdx, ev) {
   const db = EXERCISE_DB[ex.exId] || EXERCISE_DB["boulder_tech"];
   const latestT = getLatestTest();
 
-  let dynamicLoadText = "";
-  if (db && db.calcLoad) {
-    const sp = ex.loadSpec || {};
-    if (ex.exId === "hang20") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.90, sp.sec ?? 7);
-    else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
-    else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
-    else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
-    else dynamicLoadText = db.calcLoad(latestT, sp);
-  }
+  const dynamicLoadText = getExerciseLoadText(db, latestT, ex);
 
   document.getElementById("exModalCat").textContent = db.category;
   document.getElementById("exModalTitle").textContent = db.title;
   document.getElementById("exModalLoadBox").innerHTML = dynamicLoadText
-    ? `<div class="ex-load-pill" style="display:block; margin-bottom:10px; font-size:12px;">⚖️ ${dynamicLoadText}</div>`
+    ? `<div class="ex-load-pill" style="margin-bottom:10px; font-size:12px;">${dynamicLoadText}</div>`
     : "";
   document.getElementById("exModalSvg").innerHTML = db.svg || "";
   document.getElementById("exModalSteps").innerHTML = (db.steps || []).map(s => `<li>${s}</li>`).join("");
@@ -2371,6 +2515,7 @@ function addPlanDayToLogbook(weekIdx, dayIdx, ev) {
   document.getElementById("logRpe").value = d.rpe || 7.5;
   document.getElementById("logLoads").value = d.loads || "";
   document.getElementById("logElbow").value = 1;
+  document.getElementById("logCriticalAngle").value = "";
   document.getElementById("logNotes").value = `${wk.title} · ${d.title}`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -2406,15 +2551,7 @@ function renderWeekView() {
     const latestT = getLatestTest();
     const exHtml = (d.exercises || []).map((ex, exIdx) => {
       const db = EXERCISE_DB[ex.exId] || null;
-      let dynamicLoadText = "";
-      if (db && db.calcLoad) {
-        const sp = ex.loadSpec || {};
-        if (ex.exId === "hang20") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.90, sp.sec ?? 7);
-        else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
-        else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
-        else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
-        else dynamicLoadText = db.calcLoad(latestT, sp);
-      }
+      const dynamicLoadText = getExerciseLoadText(db, latestT, ex);
       return `
         <div class="ex-block" onclick="openExerciseModal(${state.currentWeekIndex}, ${idx}, ${exIdx}, event)">
           <div class="ex-top">
@@ -2422,7 +2559,7 @@ function renderWeekView() {
             <span class="ex-info-pill">Scheda &amp; Video ›</span>
           </div>
           <div class="ex-dose">${ex.dose}</div>
-          ${dynamicLoadText ? `<div class="ex-load-pill">⚖️ ${dynamicLoadText}</div>` : ""}
+          ${dynamicLoadText ? `<div class="ex-load-pill">${dynamicLoadText}</div>` : ""}
           <p class="ex-cue">${ex.cue}</p>
         </div>
       `;
@@ -2655,10 +2792,16 @@ function computeCriticalAngleStats() {
     if (!best) return;
 
     let buckets = [];
-    if (meta.angleBucket === "0-25") buckets = ["0-25"];
-    else if (meta.angleBucket === "30-35") buckets = ["30-35"];
-    else if (meta.angleBucket === "40") buckets = ["40"];
-    else if (meta.angleBucket === "30-40") buckets = ["30-35", "40"];
+    if (l.criticalAngle) {
+      const b = l.criticalAngle.split(":")[0];
+      if (stats[b]) buckets = [b];
+    }
+    if (!buckets.length) {
+      if (meta.angleBucket === "0-25") buckets = ["0-25"];
+      else if (meta.angleBucket === "30-35") buckets = ["30-35"];
+      else if (meta.angleBucket === "40") buckets = ["40"];
+      else if (meta.angleBucket === "30-40") buckets = ["30-35", "40"];
+    }
 
     buckets.forEach(b => {
       stats[b].count += 1;
@@ -2933,7 +3076,7 @@ function importJson(ev) {
 }
 
 function resetDefaultData() {
-  if (!confirm("Ripristinare i dati iniziali con i test reali del foglio Excel (05/01 e 01/05) e 6C+ in placca?")) return;
+  if (!confirm("Ripristinare i dati iniziali con i test reali del foglio Excel (05/01 e 01/05)?")) return;
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   saveState();
   expandedTestId = null;
