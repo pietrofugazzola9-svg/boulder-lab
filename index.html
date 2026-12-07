@@ -207,10 +207,67 @@
     border-top: 1px dashed var(--border);
   }
   .day-card.collapsible.open .day-detail { display: block; }
+
   .ex-block {
     background: var(--bg-card-2); border: 1px solid var(--border);
     border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color 0.15s ease;
   }
+  .ex-block:hover, .ex-block:active { border-color: var(--accent); }
+  .ex-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ex-info-pill {
+    flex-shrink: 0; font-size: 10.5px; font-weight: 700;
+    background: var(--blue-soft); color: var(--blue);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .ex-load-pill {
+    display: inline-block; margin: 3px 0 4px;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(5, 9, 20, 0.82); backdrop-filter: blur(6px);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+  .modal-sheet {
+    width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .modal-close {
+    background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; width: 32px; height: 32px; font-size: 16px; font-weight: 800; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .svg-stage {
+    background: #0b1120; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; margin-bottom: 12px; text-align: center;
+  }
+  .svg-stage svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+  .ex-steps { margin: 6px 0 10px; padding-left: 18px; color: #e2e8f0; font-size: 13px; }
+  .ex-steps li { margin-bottom: 5px; }
+  .video-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .video-btn {
+    flex: 1; min-width: 140px; text-align: center; text-decoration: none;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    padding: 9px 10px; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+  }
+  .video-btn.blue {
+    background: var(--blue-soft); color: var(--blue);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
   .ex-name { font-weight: 700; font-size: 13px; color: var(--text); }
   .ex-dose { font-size: 11.5px; color: var(--accent); font-weight: 700; margin: 2px 0 4px; }
   .ex-cue { font-size: 12px; color: #cbd5e1; margin: 0; }
@@ -593,16 +650,6 @@
 
   <!-- ==================== TAB 4: PIANO & ANGOLO CRITICO ==================== -->
   <section id="view-plan" class="view">
-    <div class="card">
-      <div class="card-title"><span>Cosa sono i Cossack Squat (e perché servono sul 30°–40°)</span></div>
-      <p class="sub-muted" style="margin:0 0 6px;">
-        È uno <strong>squat laterale profondo</strong>: parti in piedi con gambe divaricate larghe, sposti il bacino su un lato piegando quel ginocchio (tallone a terra) e tieni l'altra gamba distesa col piede a martello (punta verso l'alto), poi risali.
-      </p>
-      <p class="sub-muted" style="margin:0;">
-        <strong>A cosa ti serve sul 7A:</strong> apre adduttori e anche per portare il bacino vicino alla parete strapiombante, caricare l'appoggio alto/laterale e prevenire fastidi su adduttori e ginocchio.
-      </p>
-    </div>
-
     <div class="seg-tabs">
       <button class="seg-btn active" id="subBtn-weeks" onclick="switchPlanSub('weeks')">Schede Sett.</button>
       <button class="seg-btn" id="subBtn-macro" onclick="switchPlanSub('macro')">Macrociclo</button>
@@ -694,6 +741,27 @@
   </section>
 </main>
 
+<div class="modal-backdrop" id="exerciseModal" onclick="closeExerciseModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="day-tag" id="exModalCat">Scheda Esercizio</div>
+        <h3 id="exModalTitle" style="margin:3px 0 0; font-size:16.5px;">Nome Esercizio</h3>
+      </div>
+      <button class="modal-close" onclick="closeExerciseModal()">✕</button>
+    </div>
+    <div id="exModalLoadBox"></div>
+    <div class="svg-stage" id="exModalSvg"></div>
+    <div style="font-weight:700; font-size:13px; color:var(--accent);">Esecuzione passo-passo</div>
+    <ol class="ex-steps" id="exModalSteps"></ol>
+    <div class="ex-block" style="cursor:default; margin-bottom:0;">
+      <div style="font-weight:700; font-size:12.5px; color:var(--green); margin-bottom:3px;">Focus Tecnico &amp; Prevenzione</div>
+      <div id="exModalCue" style="font-size:12.5px; color:#cbd5e1;"></div>
+    </div>
+    <div class="video-links" id="exModalVideos"></div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button class="nav-btn active" id="nav-log" onclick="switchTab('log')"><span class="nav-ico">✏️</span><span>Log</span></button>
   <button class="nav-btn" id="nav-radar" onclick="switchTab('radar')"><span class="nav-ico">🕸️</span><span>Radar</span></button>
@@ -742,6 +810,387 @@ const SESSION_META = {
   "EXTRA-FORZA": { label: "Seduta Extra / Libera — Secco / Forza", stimulus: "Forza / Condizionamento", zone: "Secco / Palestra", angleBucket: "none" }
 };
 
+
+const EXERCISE_DB = {
+  "hang20": {
+    category: "Forza Dita · Trave",
+    title: "Sospensioni Tacca 20mm (Max Hang / Sub-Max)",
+    calcLoad: (t, pct = 0.90, sec = 7) => {
+      const bw = t.bw || 67;
+      const maxAdded = t.hang20 ?? 30;
+      const totalMax = bw + maxAdded;
+      const targetTotal = totalMax * pct;
+      const targetAdded = Math.round((targetTotal - bw) * 2) / 2;
+      const sign = targetAdded >= 0 ? "+" : "";
+      return `Carico consigliato (${Math.round(pct*100)}% Tot): ${sign}${targetAdded.toFixed(1)} kg (su Massimale +${maxAdded} kg · BW ${bw} kg)`;
+    },
+    steps: [
+      "Impugna la tacca da 20 mm in presa semiarcuata (half-crimp: falangi distali flesse a ~90°, pollice NON sovrapposto all'indice).",
+      "Prima di staccare i piedi, deprimi e adduci leggermente le scapole ('spalle lontane dalle orecchie') e attiva il core.",
+      "Solleva i piedi piegando le ginocchia senza dondolare e mantieni la sospensione isometrica per il tempo previsto (6–7s).",
+      "Scendi controllato e riposa almeno 3 minuti completi per ricaricare i fosfageni (ATP-CP)."
+    ],
+    cue: "Protocollo Jollypower / Eva López: stop immediato se compare dolore acuto alla puleggia A2/A4 o all'epicondilo (>2/10). Mai scivolare in full-crimp chiuso sotto fatica.",
+    videoQueries: [
+      { label: "Video Jollypower · Trave 20mm", q: "Jollypower trave sospensioni tacca 20mm" },
+      { label: "Tutorial Half Crimp Hangboard", q: "half crimp hangboard form tutorial" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="14" width="240" height="18" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="85" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
+      <rect x="193" y="24" width="42" height="8" rx="2" fill="#f59e0b"/>
+      <text x="160" y="11" fill="#94a3b8" font-size="9" text-anchor="middle">TRAVE · TACCA 20 mm (Half-Crimp · Pollici liberi)</text>
+      <!-- Braccia -->
+      <line x1="106" y1="32" x2="118" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="214" y1="32" x2="202" y2="78" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+      <!-- Testa e busto -->
+      <circle cx="160" cy="64" r="11" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="118" y1="78" x2="202" y2="78" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="78" x2="160" y2="125" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <!-- Gambe e zavorra -->
+      <line x1="160" y1="125" x2="144" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="160" y1="125" x2="176" y2="155" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="160" y1="125" x2="160" y2="144" stroke="#f59e0b" stroke-width="2"/>
+      <rect x="148" y="144" width="24" height="16" rx="4" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="160" y="155" fill="#f59e0b" font-size="8" font-weight="bold" text-anchor="middle">+KG</text>
+      <text x="72" y="62" fill="#10b981" font-size="9" text-anchor="end">Scapole attive</text>
+      <path d="M76 59 L112 74" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,2"/>
+    </svg>`
+  },
+  "hang15": {
+    category: "Resistenza alla Forza Dita",
+    title: "Sospensioni Lista 15mm (Tenuta Sub-Massimale)",
+    calcLoad: (t) => {
+      const sec = t.hang15Sec || 39.6;
+      const targetSec = Math.max(10, Math.round(sec * 0.32));
+      return `Tempo consigliato: ${targetSec}–${targetSec+2}s a corpo libero (su Record Lista 15mm: ${sec}s)`;
+    },
+    steps: [
+      "Appoggia le 4 dita sulla lista da 15 mm con presa aperta o semiarcuata rilassata.",
+      "Mantieni spalle basse e busto fermo senza oscillazioni.",
+      "Tieni la sospensione per circa il 30–35% del tuo massimale in secondi (10–14s) per stimolare resistenza anaerobica alattacida/lattacida senza esaurire i flessori."
+    ],
+    cue: "Ottimo trasferimento sui micro-appigli strapiombanti del 7A. Se perdi l'assetto delle dita o senti bruciore eccessivo, scendi 1 secondo prima.",
+    videoQueries: [
+      { label: "Video Jollypower · Lista 15mm", q: "Jollypower lista 15mm resistenza forza dita" },
+      { label: "Tutorial Open Hand / Half Crimp", q: "climbing hangboard 15mm edge training" }
+    ],
+    svg: `<svg viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
+      <rect x="55" y="18" width="210" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+      <rect x="95" y="28" width="130" height="7" rx="2" fill="#a855f7"/>
+      <text x="160" y="13" fill="#a855f7" font-size="9.5" font-weight="bold" text-anchor="middle">LISTA 15 mm · TENUTA CONTROLLATA (BW)</text>
+      <path d="M120 35 C120 55, 130 62, 135 72" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M200 35 C200 55, 190 62, 185 72" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="115" y="88" width="90" height="48" rx="8" fill="#131c31" stroke="#a855f7" stroke-width="1.5"/>
+      <text x="160" y="108" fill="#f1f5f9" font-size="10" font-weight="bold" text-anchor="middle">30–35% del Max</text>
+      <text x="160" y="124" fill="#94a3b8" font-size="9" text-anchor="middle">4 dita allineate · Zero strappi</text>
+    </svg>`
+  },
+  "pull_weighted": {
+    category: "Forza Massima Tirata",
+    title: "Trazioni Zavorrate / Esplosive (Pull-Up)",
+    calcLoad: (t, pct = 0.85, reps = "4×4") => {
+      const bw = t.bw || 67;
+      const maxAdded = t.pull1rm ?? 37.5;
+      const totalMax = bw + maxAdded;
+      const targetAdded = Math.round(((totalMax * pct) - bw) * 2) / 2;
+      const sign = targetAdded >= 0 ? "+" : "";
+      return `Zavorra consigliata (${reps} · ${Math.round(pct*100)}% 1RM Tot): ${sign}${targetAdded.toFixed(1)} kg (su 1RM +${maxAdded} kg)`;
+    },
+    steps: [
+      "Aggancia la cintura da zavorra al bacino; impugna la sbarra poco più larga delle spalle (presa prona).",
+      "Parti da braccia distese (dead hang attivo), deprimi le scapole e tira il petto verso la sbarra con traiettoria esplosiva.",
+      "Supera chiaramente la sbarra con il mento senza slanciare le gambe, poi controlla la discesa in 2 secondi."
+    ],
+    cue: "Su strapiombo 35°–40° serve velocità di tirata (RFD): concentrati sull'accelerazione nella prima metà del movimento.",
+    videoQueries: [
+      { label: "Video Fabio Palma · Trazioni", q: "Fabio Palma trazioni zavorrate arrampicata" },
+      { label: "Tutorial Weighted Pull-Up", q: "weighted pull up strict form climbing" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <line x1="45" y1="22" x2="275" y2="22" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="115" y1="22" x2="128" y2="62" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="205" y1="22" x2="192" y2="62" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="160" cy="46" r="11" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="128" y1="62" x2="192" y2="62" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="62" x2="160" y2="112" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="112" x2="146" y2="152" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="160" y1="112" x2="174" y2="152" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="147" y="122" width="26" height="18" rx="4" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.5"/>
+      <text x="160" y="134" fill="#10b981" font-size="8.5" font-weight="bold" text-anchor="middle">+KG</text>
+      <path d="M235 95 L235 45" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="242" y="72" fill="#f59e0b" font-size="9.5" font-weight="bold">Tirata esplosiva</text>
+    </svg>`
+  },
+  "extrarotatori": {
+    category: "Prevenzione Spalla & Gomito",
+    title: "Extrarotazioni Cuffia dei Rotatori (Elastico / Manubrio)",
+    calcLoad: () => `Carico consigliato: Elastico leggero/medio o manubrio 2–4 kg (3×12–15 rip controllate)`,
+    steps: [
+      "Posizionati in piedi accanto a un punto di ancoraggio (oppure sdraiato su un fianco con un piccolo manubrio).",
+      "Piega il gomito del braccio esterno a 90° e tienilo incollato al fianco (puoi mettere un asciugamano arrotolato tra gomito e busto).",
+      "Parti con l'avambraccio davanti all'addome e ruota l'omero verso l'esterno aprendo l'avambraccio fino a ~45°–60° oltre la linea frontale.",
+      "Torna lentamente nella posizione iniziale in 3 secondi senza muovere la spalla in avanti."
+    ],
+    cue: "Bilancia la forte intrarotazione causata da trazioni e strapiombi, stabilizzando la testa dell'omero e proteggendo spalla ed epicondilo.",
+    videoQueries: [
+      { label: "Video Extrarotazioni Cuffia", q: "extrarotazioni cuffia dei rotatori elastico esecuzione" },
+      { label: "Tutorial Side-Lying External Rotation", q: "shoulder external rotation band tutorial" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="14" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">VISTA DALL'ALTO · GOMITO BLOCCATO AL FIANCO (90°)</text>
+      <!-- Busto dall'alto -->
+      <ellipse cx="150" cy="95" rx="36" ry="22" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="150" cy="95" r="11" fill="#0b1120" stroke="#f1f5f9" stroke-width="2"/>
+      <!-- Gomito destro -->
+      <circle cx="188" cy="98" r="5" fill="#f59e0b"/>
+      <!-- Posizione iniziale (avambraccio in dentro) -->
+      <line x1="188" y1="98" x2="188" y2="54" stroke="#64748b" stroke-width="3.5" stroke-dasharray="4,3" stroke-linecap="round"/>
+      <text x="188" y="45" fill="#94a3b8" font-size="8.5" text-anchor="middle">Start (0°)</text>
+      <!-- Posizione finale (extraruotato) -->
+      <line x1="188" y1="98" x2="232" y2="76" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+      <text x="242" y="75" fill="#10b981" font-size="9" font-weight="bold">Fine (+50°)</text>
+      <!-- Arco rotazione -->
+      <path d="M188 64 A34 34 0 0 1 218 82" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <!-- Elastico -->
+      <line x1="65" y1="76" x2="232" y2="76" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3,2"/>
+      <rect x="52" y="66" width="13" height="20" rx="2" fill="#a855f7"/>
+      <text x="58" y="98" fill="#a855f7" font-size="8" text-anchor="middle">Ancoraggio</text>
+    </svg>`
+  },
+  "extensors": {
+    category: "Prevenzione Epicondilite",
+    title: "Estensori Avambraccio / Dita (Elastico o Reverse Wrist Curl)",
+    calcLoad: () => `Carico consigliato: Elastico dita o manubrio leggero 2–3 kg (3×15–20 rip lente)`,
+    steps: [
+      "Appoggia l'avambraccio sulla coscia o su una panca con il palmo rivolto verso il basso e il polso sporgente oltre il bordo.",
+      "Solleva il dorso della mano verso l'alto (estensione di polso) in 2 secondi, oppure apri tutte e 5 le dita contro un elastico avvolto attorno alle falangi.",
+      "Scendi lentamente in 3–4 secondi (fase eccentrica terapeutica) senza scatti."
+    ],
+    cue: "Fondamentale per il tuo monitoraggio gomito/epicondilo: rinforza gli estensori antagonisti ai flessori delle dita.",
+    videoQueries: [
+      { label: "Video Prevenzione Epicondilite", q: "esercizi estensori avambraccio epicondilite arrampicata" },
+      { label: "Tutorial Finger Extensors", q: "climbing finger extensor band reverse wrist curl" }
+    ],
+    svg: `<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+      <rect x="45" y="95" width="125" height="22" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+      <text x="107" y="109" fill="#94a3b8" font-size="8.5" text-anchor="middle">Avambraccio appoggiato (palmo giù)</text>
+      <circle cx="172" cy="104" r="5" fill="#f59e0b"/>
+      <line x1="172" y1="104" x2="222" y2="124" stroke="#64748b" stroke-width="3" stroke-dasharray="3,3" stroke-linecap="round"/>
+      <line x1="172" y1="104" x2="224" y2="76" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M216 118 A42 42 0 0 0 218 82" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <text x="234" y="76" fill="#10b981" font-size="9.5" font-weight="bold">Estensione +45°</text>
+      <text x="234" y="90" fill="#94a3b8" font-size="8.5">Discesa lenta 3–4s</text>
+    </svg>`
+  },
+  "cossack": {
+    category: "Mobilità Anche & Adduttori",
+    title: "Cossack Squat & 90/90 Hip Rotations",
+    calcLoad: () => `Carico consigliato: Corpo libero (o Kettlebell leggero 4–8 kg al petto come contrappeso · 3×6/lato)`,
+    steps: [
+      "Parti in piedi con i piedi molto larghi (circa il doppio della larghezza delle spalle) e punte leggermente extraruotate.",
+      "Sposta il peso su una gamba piegando profondamente quel ginocchio e scendendo col bacino verso il tallone (tallone ben piantato a terra).",
+      "Mantieni l'altra gamba completamente distesa con il tallone a terra e la punta del piede ruotata verso il soffitto.",
+      "Risali spingendo dal tallone della gamba piegata e ripeti dall'altro lato."
+    ],
+    cue: "Apre adduttori e capsula dell'anca per avvicinare il bacino alla parete a 30°–40° e caricare appoggi alti/laterali.",
+    videoQueries: [
+      { label: "Video Cossack Squat", q: "Cossack squat mobilità anche esecuzione" },
+      { label: "Video 90/90 Hip Mobility", q: "90 90 hip rotations mobilità anche" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <line x1="30" y1="152" x2="290" y2="152" stroke="#475569" stroke-width="2"/>
+      <!-- Busto -->
+      <circle cx="110" cy="66" r="10" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="110" y1="76" x2="106" y2="115" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <!-- Gamba piegata -->
+      <line x1="106" y1="115" x2="78" y2="112" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <line x1="78" y1="112" x2="86" y2="150" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <!-- Gamba tesa -->
+      <line x1="106" y1="115" x2="215" y2="150" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+      <line x1="215" y1="150" x2="215" y2="138" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+      <text x="224" y="139" fill="#f59e0b" font-size="8.5" font-weight="bold">Piede a martello</text>
+      <text x="72" y="102" fill="#38bdf8" font-size="8.5" text-anchor="end">Tallone a terra</text>
+    </svg>`
+  },
+  "squat": {
+    category: "Forza Inferiore & Spinta Piedi",
+    title: "Back Squat / Jump Squat Esplosivo",
+    calcLoad: (t, mode = "strength") => {
+      const bw = t.bw || 67;
+      if (mode === "jump") return `Carico consigliato (Jump Squat 4×4): Corpo libero o bilanciere 15–20 kg (massima velocità di spinta)`;
+      const est = Math.round(bw * 1.22);
+      return `Carico consigliato (4×5 Forza): ~${est} kg (riferimento ~1.2× BW · ${bw} kg)`;
+    },
+    steps: [
+      "Posiziona il bilanciere sui trapezi superiori, piedi alla larghezza delle spalle con punte leggermente extraruotate.",
+      "Inspira, compatta l'addome e scendi controllato (2–3s) portando indietro il bacino fino a portare le cosce almeno parallele al pavimento.",
+      "Spingi forte con tutto il piede (centro-tallone) mantenendo le ginocchia in linea con le punte dei piedi."
+    ],
+    cue: "Su strapiombo 35°–40° la forza di spinta delle gambe alleggerisce il carico sulle dita nei lanci e negli allunghi.",
+    videoQueries: [
+      { label: "Video Tecnica Back Squat", q: "back squat tecnica esecuzione corretta" },
+      { label: "Video Jump Squat Esplosivo", q: "jump squat esplosivo tecnica" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="155" x2="280" y2="155" stroke="#475569" stroke-width="2"/>
+      <line x1="95" y1="68" x2="215" y2="68" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="155" cy="52" r="10" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="155" y1="68" x2="128" y2="112" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="128" y1="112" x2="178" y2="112" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="178" y1="112" x2="162" y2="153" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <text x="190" y="114" fill="#38bdf8" font-size="9" font-weight="bold">Coscia parallela</text>
+      <text x="118" y="92" fill="#94a3b8" font-size="8.5" text-anchor="end">Schiena neutra</text>
+    </svg>`
+  },
+  "rdl": {
+    category: "Catena Posteriore & Tallonaggi",
+    title: "Romanian Deadlift (RDL) / Single-Leg RDL",
+    calcLoad: (t, single = false) => {
+      const bw = t.bw || 67;
+      if (single) return `Carico consigliato (Single-Leg RDL 3×6/lato): 1 manubrio/KB da ${Math.round(bw*0.24)}–${Math.round(bw*0.30)} kg`;
+      return `Carico consigliato (RDL 4×6–8): ~${Math.round(bw*1.18)} kg (riferimento ~1.15–1.2× BW)`;
+    },
+    steps: [
+      "Parti in piedi con bilanciere (o manubrio nella mano opposta alla gamba d'appoggio per il Single-Leg RDL) e ginocchia appena sbloccate (15°).",
+      "Inizia il movimento spingendo il bacino indietro (cerniera d'anca) mantenendo la colonna perfettamente neutra e il bilanciere vicino alle cosce/tibie.",
+      "Scendi finché avverti massimo allungamento sugli ischiocrurali (circa metà tibia), poi contrai glutei e femorali per tornare eretto."
+    ],
+    cue: "Rinforza ischiocrurali e glutei per tallonaggi aggressivi e agganci di punta su strapiombo senza sovraccaricare i flessori.",
+    videoQueries: [
+      { label: "Video Romanian Deadlift (RDL)", q: "romanian deadlift stacco rumeno esecuzione" },
+      { label: "Video Single Leg RDL", q: "single leg RDL equilibrio catena posteriore" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="155" x2="280" y2="155" stroke="#475569" stroke-width="2"/>
+      <!-- Gambe -->
+      <line x1="145" y1="153" x2="136" y2="95" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Busto inclinato -->
+      <line x1="136" y1="95" x2="205" y2="78" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="218" cy="74" r="9.5" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <!-- Braccia e bilanciere -->
+      <line x1="192" y1="81" x2="192" y2="124" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="192" cy="128" r="9" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="2"/>
+      <path d="M132 82 L106 82" stroke="#f59e0b" stroke-width="2"/>
+      <text x="102" y="85" fill="#f59e0b" font-size="8.5" font-weight="bold" text-anchor="end">Anca indietro</text>
+      <text x="172" y="66" fill="#10b981" font-size="8.5">Colonna neutra</text>
+    </svg>`
+  },
+  "bulgarian": {
+    category: "Forza Unilaterale & Spinta Alta",
+    title: "Bulgarian Split Squat",
+    calcLoad: (t) => {
+      const bw = t.bw || 67;
+      const db = Math.round(bw * 0.22);
+      return `Carico consigliato (3×8/lato): 2 manubri da ${db} kg ciascuno (totale +${db*2} kg)`;
+    },
+    steps: [
+      "Appoggia il dorso del piede posteriore su una panca/rialzo basso dietro di te e fai un passo avanti con la gamba di lavoro.",
+      "Scendi verticalmente piegando il ginocchio anteriore finché la coscia davanti è parallela al pavimento (busto leggermente inclinato in avanti).",
+      "Spingi dal centro del piede anteriore per risalire senza spingere con la gamba posteriore."
+    ],
+    cue: "Simula direttamente la spinta su appoggi alti e laterali tipica dei passaggi tecnici sul 6C+/7A.",
+    videoQueries: [
+      { label: "Video Bulgarian Split Squat", q: "bulgarian split squat esecuzione corretta" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <line x1="35" y1="155" x2="285" y2="155" stroke="#475569" stroke-width="2"/>
+      <rect x="55" y="122" width="48" height="33" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+      <!-- Busto -->
+      <circle cx="158" cy="54" r="9.5" fill="none" stroke="#f1f5f9" stroke-width="2.5"/>
+      <line x1="154" y1="64" x2="146" y2="106" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <!-- Gamba avanti -->
+      <line x1="146" y1="106" x2="196" y2="108" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="196" y1="108" x2="196" y2="153" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Gamba dietro -->
+      <line x1="146" y1="106" x2="112" y2="136" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="112" y1="136" x2="84" y2="122" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="206" y="128" fill="#38bdf8" font-size="8.5" font-weight="bold">90° Ginocchio</text>
+    </svg>`
+  },
+  "hollow": {
+    category: "Core Anti-Estensione Strapiombo",
+    title: "Hollow Body Hold & Plank a Leve Lunghe",
+    calcLoad: (t) => {
+      const maxH = t.hollowSec || 50;
+      const target = Math.max(30, Math.round(maxH * 0.85));
+      return `Tenuta consigliata: ${target}–${maxH}s × 3 serie (su Massimale St F: ${maxH}s)`;
+    },
+    steps: [
+      "Sdraiati supino, porta il bacino in retroversione ('appiattisci completamente la zona lombare contro il pavimento').",
+      "Solleva testa, spalle e scapole da terra mantenendo le braccia tese oltre la testa.",
+      "Solleva le gambe tese e unite a 20–30 cm da terra: se la bassa schiena si inarca, alza leggermente le gambe per mantenere il contatto lombare."
+    ],
+    cue: "É la postura esatta che impedisce ai piedi di scappare via su strapiombi a 35°–40° quando allunghi una mano.",
+    videoQueries: [
+      { label: "Video Fabio Palma · Core", q: "Fabio Palma core hollow body arrampicata" },
+      { label: "Tutorial Hollow Body Hold", q: "hollow body hold gymnastics core form" }
+    ],
+    svg: `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <line x1="30" y1="126" x2="290" y2="126" stroke="#475569" stroke-width="2"/>
+      <!-- Curva Hollow -->
+      <path d="M58 84 Q155 138 258 92" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="94" cy="96" r="8.5" fill="#0b1120" stroke="#f1f5f9" stroke-width="2"/>
+      <text x="155" y="142" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Zona lombare incollata a terra</text>
+      <text x="58" y="74" fill="#38bdf8" font-size="8.5" text-anchor="middle">Braccia tese</text>
+      <text x="258" y="82" fill="#38bdf8" font-size="8.5" text-anchor="middle">Gambe tese 20–30 cm</text>
+    </svg>`
+  },
+  "boulder_overhang": {
+    category: "Arrampicata · Angolo Critico",
+    title: "MoonBoard 40° & Strapiombo Manga 30°–35°",
+    calcLoad: () => `Intensità: 3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)`,
+    steps: [
+      "Completa 25 min di riscaldamento progressivo (mobilità + blocchi facili fino a 6B/6B+ con piedi silenziosi).",
+      "Seleziona 3–4 blocchi chiave a 35°–40°: esplora prima i singoli movimenti/sezioni, poi tenta dal basso con recupero pieno di 4–5 minuti.",
+      "Spingi attivamente con l'alluce sugli appoggi, ruota il fianco verso la parete (drop-knee / twist-lock) ed evita di 'appenderti' a braccia piegate."
+    ],
+    cue: "Regola d'oro: appena la qualità del movimento cala o l'epicondilo supera 2/10, chiudi il lavoro limite.",
+    videoQueries: [
+      { label: "Video Jollypower · Strapiombo", q: "Jollypower tecnica strapiombo piedi boulder" },
+      { label: "Video Fabio Palma · Boulder", q: "Fabio Palma allenamento boulder strapiombo" }
+    ],
+    svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+      <!-- Parete 35-40° -->
+      <line x1="70" y1="160" x2="175" y2="20" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+      <text x="115" y="45" fill="#f59e0b" font-size="9.5" font-weight="bold">35°–40°</text>
+      <!-- Prese -->
+      <circle cx="152" cy="52" r="5" fill="#f59e0b"/>
+      <circle cx="102" cy="118" r="5" fill="#10b981"/>
+      <!-- Climber -->
+      <line x1="152" y1="52" x2="164" y2="82" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <line x1="164" y1="82" x2="146" y2="112" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+      <line x1="146" y1="112" x2="102" y2="118" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="174" cy="76" r="8" fill="none" stroke="#f1f5f9" stroke-width="2"/>
+      <text x="172" y="116" fill="#10b981" font-size="8.5" font-weight="bold">Bacino vicino al muro</text>
+      <text x="172" y="130" fill="#38bdf8" font-size="8.5">Spinta attiva di piede</text>
+    </svg>`
+  },
+  "boulder_tech": {
+    category: "Arrampicata · Volume & Continuità",
+    title: "Piramide Tecnica 0°–25° & Capacità Aerobica Locale",
+    calcLoad: () => `Volume: 6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi`,
+    steps: [
+      "Esegui una piramide di blocchi su placca e verticale (es. due 6B, due 6B+, un 6C, un 6C+, poi scendi) curando la precisione assoluta.",
+      "Regola 'Piedi silenziosi': guarda l'appoggio finché la punta della scarpetta non è posizionata esattamente nel punto migliore, senza aggiustamenti.",
+      "Per la capacità aerobica (St E): concatena movimenti continui a ritmo regolare con braccia distese e respirazione fluida."
+    ],
+    cue: "Consolida l'efficienza economica di movimento su placca/verticale (dove sei già a 6C+) e migliora la gestione del ritmo.",
+    videoQueries: [
+      { label: "Video Tecnica Piedi Boulder", q: "tecnica piedi arrampicata silent feet drill" },
+      { label: "Video Jollypower · Continuità", q: "Jollypower capacità aerobica arrampicata" }
+    ],
+    svg: `<svg viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
+      <line x1="90" y1="152" x2="115" y2="18" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+      <text x="78" y="42" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="end">0°–25°</text>
+      <polygon points="155,140 215,42 275,140" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+      <text x="215" y="102" fill="#f1f5f9" font-size="9.5" font-weight="bold" text-anchor="middle">PIRAMIDE</text>
+      <text x="215" y="117" fill="#10b981" font-size="8.5" text-anchor="middle">6B → 6B+ → 6C → 6C+</text>
+      <text x="215" y="131" fill="#94a3b8" font-size="8" text-anchor="middle">Baricentro sopra i piedi</text>
+    </svg>`
+  }
+};
+
 const WEEKLY_PLANS = [
   // MESOCICLO 1 (Sett. 1-4): Adattamento, Angolo Critico 30-35 & Controllo Tendineo
   {
@@ -759,10 +1208,10 @@ const WEEKLY_PLANS = [
         rpe: 7.0,
         loads: "Back Squat 4×5 ~82kg · RDL 4×6–8 ~80kg · Hollow Hold 3×40s",
         exercises: [
-          { name: "90/90 Hip Rotations + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato (90/90) · 3×6/lato (Cossack) · 3×15", cue: "Cossack: affondo laterale profondo con tallone d'appoggio a terra, gamba opposta tesa e punta del piede verso l'alto. Estensori: polso in estensione con elastico leggero, zero dolore gomito." },
-          { name: "Back Squat (Bilanciere/Rack)", dose: "4 × 5 rip · rec 2m30s–3m", cue: "Discesa controllata in 3s fino al parallelo, risalita decisa mantenendo neutro lombare e ginocchia in linea con le punte." },
-          { name: "Romanian Deadlift (RDL)", dose: "4 × 6–8 rip · rec 2m30s", cue: "Spingi il bacino indietro con ginocchia appena sbloccate finché senti tensione sugli ischiocrurali, senza curvare la bassa schiena." },
-          { name: "Hollow Hold + Stretching Pancake / Catena Posteriore", dose: "3 × 35–45s Hollow · 10 min mobilità", cue: "Hollow: bassa schiena incollata a terra, spalle e gambe sollevate (20–30 cm), respiro corto e continuo." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 Hip Rotations + Cossack Squat", dose: "3×8/lato (90/90) · 3×6/lato (Cossack) · 3×15", cue: "Cossack: affondo laterale profondo con tallone d'appoggio a terra, gamba opposta tesa e punta del piede verso l'alto. Estensori: polso in estensione con elastico leggero, zero dolore gomito." },
+          { exId: "squat", loadSpec: { mode: "strength" }, name: "Back Squat (Bilanciere/Rack)", dose: "4 × 5 rip · rec 2m30s–3m", cue: "Discesa controllata in 3s fino al parallelo, risalita decisa mantenendo neutro lombare e ginocchia in linea con le punte." },
+          { exId: "rdl", loadSpec: { single: false }, name: "Romanian Deadlift (RDL)", dose: "4 × 6–8 rip · rec 2m30s", cue: "Spingi il bacino indietro con ginocchia appena sbloccate finché senti tensione sugli ischiocrurali, senza curvare la bassa schiena." },
+          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Stretching Pancake / Catena Posteriore", dose: "3 × 35–45s Hollow · 10 min mobilità", cue: "Hollow: bassa schiena incollata a terra, spalle e gambe sollevate (20–30 cm), respiro corto e continuo." }
         ]
       },
       {
@@ -775,9 +1224,9 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "MoonBoard 40° (3–4 blocchi) · Manga 30°–35° Gialli",
         exercises: [
-          { name: "Riscaldamento Progressivo su Parete", dose: "25 min · fino a 6B", cue: "Movimenti fluidi, appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
-          { name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
-          { name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo su Parete", dose: "25 min · fino a 6B", cue: "Movimenti fluidi, appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
         ]
       },
       {
@@ -790,7 +1239,7 @@ const WEEKLY_PLANS = [
         rpe: 3.0,
         loads: "Mobilità leggera · Check gomito ≤1/10",
         exercises: [
-          { name: "Mobilità Spalle, Polsi & Catena Posteriore", dose: "15–20 min · intensità bassa", cue: "Nessun carico massimale; verifica al mattino che il fastidio all'epicondilo sia ≤1/10." }
+          { exId: "extensors", loadSpec: {}, name: "Mobilità Spalle, Polsi & Estensori Avambraccio", dose: "15–20 min · intensità bassa", cue: "Nessun carico massimale; verifica al mattino che il fastidio all'epicondilo sia ≤1/10." }
         ]
       },
       {
@@ -803,9 +1252,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Tacca 20mm + Lista 15mm · Trazioni zavorrate",
         exercises: [
-          { name: "Riscaldamento Dita & Scapole", dose: "15 min (15s ON / 20s OFF su 20mm piedi a terra + scapular pull-up)", cue: "Presa semiarcuata (half-crimp) o trave controllata, spalle attive." },
-          { name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (20mm) + 3 × 12s (15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
-          { name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4–5 rip · rec 3 min + 3×12 extrarotatori", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." }
+          { exId: "extensors", loadSpec: {}, name: "Riscaldamento Dita, Scapole & Estensori", dose: "15 min (15s ON / 20s OFF su 20mm piedi a terra + scapular pull-up)", cue: "Presa semiarcuata (half-crimp) o trave controllata, spalle attive." },
+          { exId: "hang20", loadSpec: { pct: 0.90, sec: 7 }, name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (20mm) + 3 × 12s (15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
+          { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4–5 rip · rec 3 min + 3×12 extrarotatori", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." }
         ]
       },
       {
@@ -818,8 +1267,8 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Piramide 0°–25° (6B–6C+) + circuito continuità",
         exercises: [
-          { name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
-          { name: "Capacità Aerobica Locale / Movimenti Continui", dose: "2–3 giri · movimenti a ritmo costante", cue: "Mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
+          { exId: "boulder_tech", loadSpec: {}, name: "Capacità Aerobica Locale / Movimenti Continui", dose: "2–3 giri · movimenti a ritmo costante", cue: "Mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
         ]
       }
     ]
@@ -839,9 +1288,9 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Bulgarian Split Squat 3×8 · Single-Leg RDL 3×6 · Hollow 3×45s",
         exercises: [
-          { name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Controlla la profondità del Cossack senza far collassare il ginocchio verso l'interno." },
-          { name: "Bulgarian Split Squat + Single-Leg RDL", dose: "3 × 8/lato (Bulg.) + 3 × 6/lato (SL RDL) · rec 2 min", cue: "Busto leggermente inclinato in avanti per simulare la spinta su parete inclinata." },
-          { name: "Hollow Hold + Pancake / Catena Posteriore", dose: "3 × 45s Hollow · 10 min stretching", cue: "Mantieni il bacino retroverso e le costole chiuse durante tutta la tenuta." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Controlla la profondità del Cossack senza far collassare il ginocchio verso l'interno." },
+          { exId: "bulgarian", loadSpec: {}, name: "Bulgarian Split Squat + Single-Leg RDL", dose: "3 × 8/lato (Bulg.) + 3 × 6/lato (SL RDL) · rec 2 min", cue: "Busto leggermente inclinato in avanti per simulare la spinta su parete inclinata." },
+          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Pancake / Catena Posteriore", dose: "3 × 45s Hollow · 10 min stretching", cue: "Mantieni il bacino retroverso e le costole chiuse durante tutta la tenuta." }
         ]
       },
       {
@@ -854,9 +1303,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "MoonBoard 40° (4–5 blocchi) · Manga 35° Gialli/Neri",
         exercises: [
-          { name: "Riscaldamento Progressivo", dose: "25 min fino a 6B+", cue: "Attivazione graduale dita, spalle e spinta di gamba." },
-          { name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
-          { name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · focus piedi su appoggi piccoli", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo", dose: "25 min fino a 6B+", cue: "Attivazione graduale dita, spalle e spinta di gamba." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · focus piedi su appoggi piccoli", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
         ]
       },
       {
@@ -869,8 +1318,8 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "20mm + 15mm · Trazioni zavorrate + extrarotatori",
         exercises: [
-          { name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (20mm) + 3–4 × 12s (15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
-          { name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4 rip · rec 3 min + 3×12 extrarotatori", cue: "Controllo completo anche nella fase di discesa." }
+          { exId: "hang20", loadSpec: { pct: 0.92, sec: 7 }, name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (20mm) + 3–4 × 12s (15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
+          { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4 rip · rec 3 min + 3×12 extrarotatori", cue: "Controllo completo anche nella fase di discesa." }
         ]
       },
       {
@@ -883,8 +1332,8 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Flash 6B+/6C+ · Rifinitura 6C+ placca",
         exercises: [
-          { name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi", cue: "Leggi sequenza e appoggi da terra prima di partire." },
-          { name: "Rifinitura Blocco 6C+ Placca", dose: "3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi", cue: "Leggi sequenza e appoggi da terra prima di partire." },
+          { exId: "boulder_tech", loadSpec: {}, name: "Rifinitura Blocco 6C+ Placca", dose: "3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
         ]
       }
     ]
@@ -904,9 +1353,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Back Squat 4×4–5 · RDL 4×6 · Hollow 3×45–50s",
         exercises: [
-          { name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Mantieni bacino stabile e respiro fluido." },
-          { name: "Back Squat + RDL", dose: "4 × 4–5 (Squat) + 4 × 6 (RDL) · rec 2m30s–3m", cue: "Massima qualità tecnica sul carico di fine mesociclo." },
-          { name: "Hollow Hold + Mobilità Catena Posteriore / Pancake", dose: "3 × 45–50s + 10 min", cue: "Non forzare a rimbalzo nello stretching." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Mantieni bacino stabile e respiro fluido." },
+          { exId: "squat", loadSpec: { mode: "strength" }, name: "Back Squat + RDL", dose: "4 × 4–5 (Squat) + 4 × 6 (RDL) · rec 2m30s–3m", cue: "Massima qualità tecnica sul carico di fine mesociclo." },
+          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Mobilità Catena Posteriore / Pancake", dose: "3 × 45–50s + 10 min", cue: "Non forzare a rimbalzo nello stretching." }
         ]
       },
       {
@@ -919,8 +1368,8 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 35°–40° · rec 4–5 min",
         exercises: [
-          { name: "Riscaldamento Mirato", dose: "25 min progressivi", cue: "Prepara dita, spalle e movimenti simili al progetto." },
-          { name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Mirato", dose: "25 min progressivi", cue: "Prepara dita, spalle e movimenti simili al progetto." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
         ]
       },
       {
@@ -933,7 +1382,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "20mm / 15mm · Trazioni zavorrate",
         exercises: [
-          { name: "Sospensioni 20mm / 15mm + Trazioni Zavorrate", dose: "4–5 serie dita + 4 serie trazioni · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." }
+          { exId: "hang20", loadSpec: { pct: 0.93, sec: 7 }, name: "Sospensioni 20mm / 15mm + Trazioni Zavorrate", dose: "4–5 serie dita + 4 serie trazioni · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." }
         ]
       },
       {
@@ -946,7 +1395,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Blocchi target 6C+ / primi 7A · rec 3–4 min",
         exercises: [
-          { name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 giri ciascuno", cue: "Gestisci il riposo in magnesite/ghisa prima dei movimenti più esigenti." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 giri ciascuno", cue: "Gestisci il riposo in magnesite/ghisa prima dei movimenti più esigenti." }
         ]
       }
     ]
@@ -966,7 +1415,7 @@ const WEEKLY_PLANS = [
         rpe: 5.0,
         loads: "Mobilità 90/90 + Cossack + richiamo leggero",
         exercises: [
-          { name: "90/90 + Cossack Squat + Mobilità Catena Posteriore", dose: "2 serie leggere · 10 min mobilità", cue: "Nessuna ricerca del cedimento o del carico limite." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Mobilità Catena Posteriore", dose: "2 serie leggere · 10 min mobilità", cue: "Nessuna ricerca del cedimento o del carico limite." }
         ]
       },
       {
@@ -979,7 +1428,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi fino a 6C · test sensazioni 30°–35°",
         exercises: [
-          { name: "Sessione Fluida & Check 30°–35°", dose: "Volume ridotto · rec ampi", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Fluida & Check 30°–35°", dose: "Volume ridotto · rec ampi", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
         ]
       },
       {
@@ -992,7 +1441,7 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
         exercises: [
-          { name: "Batteria Test Intermedia", dose: "Riscaldamento completo + test mirati · rec 3–4 min", cue: "Registra i risultati nella scheda Test T0 per aggiornare Radar e grafici." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Batteria Test Intermedia (20mm · 15mm · Trazione 1RM)", dose: "Riscaldamento completo + test mirati · rec 3–4 min", cue: "Registra i risultati nella scheda Test T0 per aggiornare Radar e grafici." }
         ]
       },
       {
@@ -1005,7 +1454,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
         ]
       }
     ]
@@ -1027,9 +1476,9 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Jump Squat 4×4 · RDL 3×6 · Hollow Hold 3×50s",
         exercises: [
-          { name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "2×8/lato (90/90) · 2–3×6/lato (Cossack) · 3×15", cue: "Nel Cossack scendi fluido e controlla la spinta di risalita sull'anca." },
-          { name: "Jump Squat / Squat Esplosivo + RDL", dose: "4 × 4 esplosivi (rec 2m30s) + 3 × 6 RDL", cue: "Massima velocità di spinta in salita, atterraggio morbido sulle gambe." },
-          { name: "Hollow Hold + Plank a Leve Lunghe", dose: "3 × 45–55s Hollow + 3 × 25–30s Plank lungo", cue: "Previene lo scollamento dei piedi quando il bacino si allontana a 35°–40°." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "2×8/lato (90/90) · 2–3×6/lato (Cossack) · 3×15", cue: "Nel Cossack scendi fluido e controlla la spinta di risalita sull'anca." },
+          { exId: "squat", loadSpec: { mode: "jump" }, name: "Jump Squat / Squat Esplosivo + RDL", dose: "4 × 4 esplosivi (rec 2m30s) + 3 × 6 RDL", cue: "Massima velocità di spinta in salita, atterraggio morbido sulle gambe." },
+          { exId: "hollow", loadSpec: {}, name: "Hollow Hold + Plank a Leve Lunghe", dose: "3 × 45–55s Hollow + 3 × 25–30s Plank lungo", cue: "Previene lo scollamento dei piedi quando il bacino si allontana a 35°–40°." }
         ]
       },
       {
@@ -1042,9 +1491,9 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "MoonBoard 40° (3–4 blocchi 6C+/7A) · Manga 35° (~6C+/7A)",
         exercises: [
-          { name: "Riscaldamento Progressivo fino a 6C", dose: "25 min", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività." },
-          { name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
-          { name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo fino a 6C", dose: "25 min", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
+          { exId: "boulder_overhang", loadSpec: {}, name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
         ]
       },
       {
@@ -1057,8 +1506,8 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Tacca 20mm + Lista 15mm · Trazioni esplosive",
         exercises: [
-          { name: "Tacca 20mm (Sub-Max) & Lista 15mm", dose: "4 × 6–7s (20mm) + 3 × 10–12s (15mm) · rec 3 min", cue: "Aggancio deciso e controllo scapolare senza strappi." },
-          { name: "Trazioni Zavorrate / Esplosive + Extrarotatori", dose: "4 × 3–4 rip esplosive · rec 3 min + 3×12 extrarotatori", cue: "Tira forte e rapido verso l'alto mantenendo il corpo compatto." }
+          { exId: "hang20", loadSpec: { pct: 0.90, sec: 6 }, name: "Tacca 20mm (Sub-Max) & Lista 15mm", dose: "4 × 6–7s (20mm) + 3 × 10–12s (15mm) · rec 3 min", cue: "Aggancio deciso e controllo scapolare senza strappi." },
+          { exId: "pull_weighted", loadSpec: { pct: 0.82, reps: "4×3–4 espl." }, name: "Trazioni Zavorrate / Esplosive + Extrarotatori", dose: "4 × 3–4 rip esplosive · rec 3 min + 3×12 extrarotatori", cue: "Tira forte e rapido verso l'alto mantenendo il corpo compatto." }
         ]
       },
       {
@@ -1071,7 +1520,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Piramide 6B → 6B+ → 6C → 6C+/7A",
         exercises: [
-          { name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
         ]
       }
     ]
@@ -1091,8 +1540,8 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Bulgarian 3×8 · Single-Leg RDL 3×6 · Hollow 3×50s",
         exercises: [
-          { name: "90/90 + Cossack Squat + Mobilità Anca", dose: "3×8/lato · 3×6–8/lato (Cossack)", cue: "Nel Cossack cerca il massimo controllo in basso per favorire rotazione interna/esterna dell'anca." },
-          { name: "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold", dose: "3 × 8/lato + 3 × 6/lato + 3 × 50s Hollow", cue: "Mantieni il bacino allineato senza ruotarlo durante il Single-Leg RDL." }
+          { exId: "cossack", loadSpec: {}, name: "90/90 + Cossack Squat + Mobilità Anca", dose: "3×8/lato · 3×6–8/lato (Cossack)", cue: "Nel Cossack cerca il massimo controllo in basso per favorire rotazione interna/esterna dell'anca." },
+          { exId: "bulgarian", loadSpec: {}, name: "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold", dose: "3 × 8/lato + 3 × 6/lato + 3 × 50s Hollow", cue: "Mantieni il bacino allineato senza ruotarlo durante il Single-Leg RDL." }
         ]
       },
       {
@@ -1105,7 +1554,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "MoonBoard 40° (max 15 tentativi qualità) · Manga 35°",
         exercises: [
-          { name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
         ]
       },
       {
@@ -1118,7 +1567,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Lista 15mm + Tacca 20mm · Trazioni esplosive",
         exercises: [
-          { name: "Sospensioni 15mm / 20mm + Trazioni Esplosive", dose: "4 serie dita + 4 serie trazioni · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." }
+          { exId: "hang15", loadSpec: {}, name: "Sospensioni 15mm / 20mm + Trazioni Esplosive", dose: "4 serie dita + 4 serie trazioni · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." }
         ]
       },
       {
@@ -1131,7 +1580,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "3–4 blocchi 6C/6C+ · 2 giri ciascuno · rec 2 min",
         exercises: [
-          { name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
         ]
       }
     ]
@@ -1151,7 +1600,7 @@ const WEEKLY_PLANS = [
         rpe: 7.0,
         loads: "Cossack + Jump Squat leggero + Hollow 3×45s",
         exercises: [
-          { name: "Cossack + Jump Squat + Hollow Hold", dose: "Volume contenuto · rec 2 min", cue: "Lascia freschezza muscolare e nervosa per la seduta su strapiombo." }
+          { exId: "squat", loadSpec: { mode: "jump" }, name: "Cossack + Jump Squat + Hollow Hold", dose: "Volume contenuto · rec 2 min", cue: "Lascia freschezza muscolare e nervosa per la seduta su strapiombo." }
         ]
       },
       {
@@ -1164,7 +1613,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetto 7A (35°–40°) · 4–5 giri dal basso · rec 4–5 min",
         exercises: [
-          { name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
         ]
       },
       {
@@ -1177,7 +1626,7 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "3 serie dita · 3×2 trazioni zavorrate",
         exercises: [
-          { name: "Dita (20mm/15mm) + Trazioni Zavorrate", dose: "3 serie ciascuno · rec 3–4 min", cue: "Poche serie, molto curate, zero affaticamento residuo per il sabato." }
+          { exId: "pull_weighted", loadSpec: { pct: 0.88, reps: "3×2" }, name: "Dita (20mm/15mm) + Trazioni Zavorrate", dose: "3 serie ciascuno · rec 3–4 min", cue: "Poche serie, molto curate, zero affaticamento residuo per il sabato." }
         ]
       },
       {
@@ -1190,7 +1639,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "2–3 blocchi target 6C+/7A · rec 3–4 min",
         exercises: [
-          { name: "Tentativi di Chiusura Mirati", dose: "3–4 giri su ciascun blocco target", cue: "Curva respirazione e ingaggio del core nei passaggi di forza." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi di Chiusura Mirati", dose: "3–4 giri su ciascun blocco target", cue: "Curva respirazione e ingaggio del core nei passaggi di forza." }
         ]
       }
     ]
@@ -1210,7 +1659,7 @@ const WEEKLY_PLANS = [
         rpe: 5.0,
         loads: "Mobilità 90/90 + Cossack leggero + stretching",
         exercises: [
-          { name: "Mobilità Anche, Spalle & Catena Posteriore", dose: "2 serie leggere · 10 min", cue: "Ripristina mobilità e freschezza articolare." }
+          { exId: "cossack", loadSpec: {}, name: "Mobilità Anche, Spalle & Catena Posteriore", dose: "2 serie leggere · 10 min", cue: "Ripristina mobilità e freschezza articolare." }
         ]
       },
       {
@@ -1223,7 +1672,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi fino a 6C+ · check 30°–35°",
         exercises: [
-          { name: "Sessione Fluida su Parete", dose: "Volume ridotto · rec ampi", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Fluida su Parete", dose: "Volume ridotto · rec ampi", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
         ]
       },
       {
@@ -1236,7 +1685,7 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
         exercises: [
-          { name: "Test di Verifica Mesociclo 2", dose: "Riscaldamento + test · rec 3–4 min", cue: "Salva i nuovi valori in Test T0." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test di Verifica Mesociclo 2", dose: "Riscaldamento + test · rec 3–4 min", cue: "Salva i nuovi valori in Test T0." }
         ]
       },
       {
@@ -1249,7 +1698,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { name: "Arrampicata Libera", dose: "A piacere", cue: "Mantieni il focus sulla qualità del movimento." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Arrampicata Libera", dose: "A piacere", cue: "Mantieni il focus sulla qualità del movimento." }
         ]
       }
     ]
@@ -1271,7 +1720,7 @@ const WEEKLY_PLANS = [
         rpe: 7.0,
         loads: "Cossack + Jump Squat 3×4 · Hollow 3×50s",
         exercises: [
-          { name: "Cossack Squat + Jump Squat + Hollow Hold", dose: "3 serie leggere-veloci · rec 2m30s", cue: "Cerca reattività e controllo senza affaticare le gambe per il martedì." }
+          { exId: "squat", loadSpec: { mode: "jump" }, name: "Cossack Squat + Jump Squat + Hollow Hold", dose: "3 serie leggere-veloci · rec 2m30s", cue: "Cerca reattività e controllo senza affaticare le gambe per il martedì." }
         ]
       },
       {
@@ -1284,7 +1733,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 7A su Manga 35° / MoonBoard 40° · rec 4–5 min",
         exercises: [
-          { name: "Warm-up 25 min + Progetti 7A", dose: "4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Warm-up 25 min + Progetti 7A", dose: "4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
         ]
       },
       {
@@ -1297,7 +1746,7 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "3 serie dita · 3×2 trazioni veloci",
         exercises: [
-          { name: "Richiamo Dita & Trazioni Veloci", dose: "3 serie · rec 3–4 min", cue: "Qualità alta, pochissimo volume per non appesantire i flessori." }
+          { exId: "pull_weighted", loadSpec: { pct: 0.80, reps: "3×2 veloci" }, name: "Richiamo Dita & Trazioni Veloci", dose: "3 serie · rec 3–4 min", cue: "Qualità alta, pochissimo volume per non appesantire i flessori." }
         ]
       },
       {
@@ -1310,7 +1759,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Flash 6C/6C+ · Progetto 7A",
         exercises: [
-          { name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
         ]
       }
     ]
@@ -1330,7 +1779,7 @@ const WEEKLY_PLANS = [
         rpe: 5.5,
         loads: "Mobilità 90/90 + Cossack + pancake",
         exercises: [
-          { name: "Mobilità Articolare & Pancake", dose: "10–15 min · intensità bassa", cue: "Mantieni scioltezza senza stancare." }
+          { exId: "cossack", loadSpec: {}, name: "Mobilità Articolare & Pancake", dose: "10–15 min · intensità bassa", cue: "Mantieni scioltezza senza stancare." }
         ]
       },
       {
@@ -1343,7 +1792,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Blocchi 7A su 35°–40° · rec 4–5 min",
         exercises: [
-          { name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
         ]
       },
       {
@@ -1356,7 +1805,7 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "3 serie 20mm · 3×3 trazioni zavorrate",
         exercises: [
-          { name: "Mantenimento 20mm & Trazione", dose: "3 serie · rec 4 min", cue: "Mantieni il livello di forza senza aggiungere fatica accumulata." }
+          { exId: "hang20", loadSpec: { pct: 0.90, sec: 6 }, name: "Mantenimento 20mm & Trazione", dose: "3 serie · rec 4 min", cue: "Mantieni il livello di forza senza aggiungere fatica accumulata." }
         ]
       },
       {
@@ -1369,7 +1818,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "6C/6C+ + tentativi 7A",
         exercises: [
-          { name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
         ]
       }
     ]
@@ -1389,7 +1838,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Cossack + Hollow 3×45s + mobilità",
         exercises: [
-          { name: "Cossack + Hollow Hold + Mobilità", dose: "2–3 serie leggere · 10 min mobilità", cue: "Tieni il corpo reattivo ma riposato." }
+          { exId: "hollow", loadSpec: {}, name: "Cossack + Hollow Hold + Mobilità", dose: "2–3 serie leggere · 10 min mobilità", cue: "Tieni il corpo reattivo ma riposato." }
         ]
       },
       {
@@ -1402,7 +1851,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 7A (35°–40°) · rec 4–5 min",
         exercises: [
-          { name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
         ]
       },
       {
@@ -1415,7 +1864,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "2–3 serie leggere su 20mm + trazioni",
         exercises: [
-          { name: "Attivazione Leggera", dose: "2–3 serie · rec 3 min", cue: "Nessuna fatica residua." }
+          { exId: "hang20", loadSpec: { pct: 0.80, sec: 5 }, name: "Attivazione Leggera", dose: "2–3 serie · rec 3 min", cue: "Nessuna fatica residua." }
         ]
       },
       {
@@ -1428,7 +1877,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Obiettivo 7A",
         exercises: [
-          { name: "Sessione Obiettivo 7A", dose: "Warm-up completo + tentativi mirati con rec ampio", cue: "Gestisci bene i tempi di recupero e la pelle." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Obiettivo 7A", dose: "Warm-up completo + tentativi mirati con rec ampio", cue: "Gestisci bene i tempi di recupero e la pelle." }
         ]
       }
     ]
@@ -1448,7 +1897,7 @@ const WEEKLY_PLANS = [
         rpe: 5.0,
         loads: "90/90 + Cossack + catena posteriore + pancake",
         exercises: [
-          { name: "Routine Mobilità Completa", dose: "2 serie leggere · 15 min", cue: "Verifica la mobilità rispetto all'inizio del ciclo." }
+          { exId: "cossack", loadSpec: {}, name: "Routine Mobilità Completa", dose: "2 serie leggere · 15 min", cue: "Verifica la mobilità rispetto all'inizio del ciclo." }
         ]
       },
       {
@@ -1461,7 +1910,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi + check 30°–35°",
         exercises: [
-          { name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
+          { exId: "boulder_overhang", loadSpec: {}, name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
         ]
       },
       {
@@ -1474,7 +1923,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Test 20mm · 15mm · Trazione 1RM · Rip · Hollow",
         exercises: [
-          { name: "Test Finale di Ciclo", dose: "Batteria test completa · rec 3–4 min", cue: "Salva il test nella tab Test T0 per aggiornare Radar e grafici nel tempo." }
+          { exId: "hang20", loadSpec: { pct: 1.0, sec: 7 }, name: "Test Finale di Ciclo", dose: "Batteria test completa · rec 3–4 min", cue: "Salva il test nella tab Test T0 per aggiornare Radar e grafici nel tempo." }
         ]
       },
       {
@@ -1487,7 +1936,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { name: "Sessione Libera", dose: "A piacere", cue: "Pianifica il prossimo ciclo in base ai risultati del test finale." }
+          { exId: "boulder_tech", loadSpec: {}, name: "Sessione Libera", dose: "A piacere", cue: "Pianifica il prossimo ciclo in base ai risultati del test finale." }
         ]
       }
     ]
@@ -1790,6 +2239,48 @@ function renderLogs() {
   }).join("") : `<div class="sub-muted" style="text-align:center; padding:12px 0;">Nessuna seduta corrisponde ai filtri selezionati.</div>`;
 }
 
+
+function openExerciseModal(weekIdx, dayIdx, exIdx, ev) {
+  if (ev) ev.stopPropagation();
+  const wk = WEEKLY_PLANS[weekIdx];
+  if (!wk || !wk.days[dayIdx] || !wk.days[dayIdx].exercises[exIdx]) return;
+  const ex = wk.days[dayIdx].exercises[exIdx];
+  const db = EXERCISE_DB[ex.exId] || EXERCISE_DB["boulder_tech"];
+  const latestT = getLatestTest();
+
+  let dynamicLoadText = "";
+  if (db && db.calcLoad) {
+    const sp = ex.loadSpec || {};
+    if (ex.exId === "hang20") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.90, sp.sec ?? 7);
+    else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
+    else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
+    else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
+    else dynamicLoadText = db.calcLoad(latestT);
+  }
+
+  document.getElementById("exModalCat").textContent = db.category;
+  document.getElementById("exModalTitle").textContent = db.title;
+  document.getElementById("exModalLoadBox").innerHTML = dynamicLoadText
+    ? `<div class="ex-load-pill" style="display:block; margin-bottom:10px; font-size:12px;">⚖️ ${dynamicLoadText}</div>`
+    : "";
+  document.getElementById("exModalSvg").innerHTML = db.svg || "";
+  document.getElementById("exModalSteps").innerHTML = (db.steps || []).map(s => `<li>${s}</li>`).join("");
+  document.getElementById("exModalCue").textContent = db.cue || ex.cue || "";
+
+  const vids = db.videoQueries || [];
+  document.getElementById("exModalVideos").innerHTML = vids.map((v, i) => {
+    const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(v.q);
+    return `<a class="video-btn ${i > 0 ? 'blue' : ''}" href="${url}" target="_blank" rel="noopener">▶ ${v.label}</a>`;
+  }).join("");
+
+  document.getElementById("exerciseModal").classList.add("open");
+}
+
+function closeExerciseModal(ev) {
+  if (ev && ev.target && ev.target.id !== "exerciseModal") return;
+  document.getElementById("exerciseModal").classList.remove("open");
+}
+
 function changeWeek(delta) {
   state.currentWeekIndex = (state.currentWeekIndex + delta + WEEKLY_PLANS.length) % WEEKLY_PLANS.length;
   saveState();
@@ -1860,13 +2351,30 @@ function renderWeekView() {
   document.getElementById("weekDaysContainer").innerHTML = wk.days.map((d, idx) => {
     const key = `w${state.currentWeekIndex}-d${idx}`;
     const isOpen = expandedDayKey === key;
-    const exHtml = (d.exercises || []).map(ex => `
-      <div class="ex-block">
-        <div class="ex-name">${ex.name}</div>
-        <div class="ex-dose">${ex.dose}</div>
-        <p class="ex-cue">${ex.cue}</p>
-      </div>
-    `).join("");
+    const latestT = getLatestTest();
+    const exHtml = (d.exercises || []).map((ex, exIdx) => {
+      const db = EXERCISE_DB[ex.exId] || null;
+      let dynamicLoadText = "";
+      if (db && db.calcLoad) {
+        const sp = ex.loadSpec || {};
+        if (ex.exId === "hang20") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.90, sp.sec ?? 7);
+        else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
+        else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
+        else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
+        else dynamicLoadText = db.calcLoad(latestT);
+      }
+      return `
+        <div class="ex-block" onclick="openExerciseModal(${state.currentWeekIndex}, ${idx}, ${exIdx}, event)">
+          <div class="ex-top">
+            <div class="ex-name">${ex.name}</div>
+            <span class="ex-info-pill">Scheda &amp; Video ›</span>
+          </div>
+          <div class="ex-dose">${ex.dose}</div>
+          ${dynamicLoadText ? `<div class="ex-load-pill">⚖️ ${dynamicLoadText}</div>` : ""}
+          <p class="ex-cue">${ex.cue}</p>
+        </div>
+      `;
+    }).join("");
 
     return `
       <div class="day-card collapsible ${isOpen ? 'open' : ''}" onclick="togglePlanDay('${key}')">
@@ -1947,6 +2455,7 @@ function deleteTest(id, ev) {
   saveState();
   populateTestInputs();
   renderTestHistory();
+  renderWeekView();
 }
 
 function toggleTestDetails(id) {
@@ -1985,6 +2494,7 @@ function saveTestSnapshot() {
   populateTestInputs();
   resetTestForm();
   renderTestHistory();
+  renderWeekView();
   alert("Rilevazione salvata! Radar e grafici sono aggiornati.");
 }
 
