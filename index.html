@@ -2,1393 +2,1378 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f172a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Boulder Lab Mobile — Logbook & Radar</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<title>Boulder Lab Mobile — Logbook &amp; Analisi</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
   :root {
     --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1c2842;
-    --border: #2a3a5c;
+    --bg-card: #131c31;
+    --bg-card-2: #19243e;
+    --border: #253352;
     --text: #f1f5f9;
-    --muted: #94a3b8;
-    --amber: #f59e0b;
-    --amber-soft: rgba(245, 158, 11, 0.16);
-    --sage: #34d399;
-    --sage-soft: rgba(52, 211, 153, 0.16);
-    --rose: #fb7185;
-    --rose-soft: rgba(251, 113, 133, 0.16);
-    --sky: #38bdf8;
-    --sky-soft: rgba(56, 189, 248, 0.16);
+    --text-muted: #94a3b8;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56, 189, 248, 0.16);
+    --purple: #a855f7;
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.16);
+    --radius: 14px;
     --nav-h: 66px;
   }
-
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  body {
-    margin: 0;
-    padding: 0;
+  html, body {
+    margin: 0; padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     font-size: 14px;
     line-height: 1.45;
-    padding-bottom: calc(var(--nav-h) + 20px);
+    overscroll-behavior-y: none;
   }
-
-  .app-shell {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100vh;
-    background: var(--bg);
-    position: relative;
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
   }
-
-  header.top-bar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
+  header {
+    position: sticky; top: 0; z-index: 30;
     background: rgba(11, 17, 32, 0.92);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-
-  .brand-title {
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pill-badge {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--amber-soft);
-    color: var(--amber);
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+  .pill-bw {
+    background: var(--accent-soft); color: var(--accent);
     border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
   }
-
-  .btn {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: transform 0.08s ease, background 0.15s ease;
+  .btn-top {
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
   }
-
-  .btn:active { transform: scale(0.97); }
-  .btn-primary {
-    background: var(--amber);
-    color: #0b1120;
-    border-color: var(--amber);
-  }
-  .btn-sage {
-    background: var(--sage-soft);
-    color: var(--sage);
-    border-color: rgba(52, 211, 153, 0.35);
-  }
-  .btn-danger {
-    background: var(--rose-soft);
-    color: var(--rose);
-    border-color: rgba(251, 113, 133, 0.35);
-  }
-  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
-  .btn-block { width: 100%; }
-
-  main { padding: 14px 16px; }
-
-  .tab-pane { display: none; animation: fadeIn 0.18s ease; }
-  .tab-pane.active { display: block; }
+  main { padding: 12px 14px; max-width: 720px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.16s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-  }
-  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-  .kpi-value { font-size: 18px; font-weight: 700; }
-  .kpi-sub { font-size: 11px; margin-top: 2px; }
-
   .card {
-    background: var(--surface);
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius);
     padding: 14px;
-    margin-bottom: 14px;
-  }
-
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .card-title { font-size: 14px; font-weight: 700; margin: 0; }
-  .card-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0 0; }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
-  .form-group.full { grid-column: 1 / -1; }
-  label { font-size: 12px; color: var(--muted); font-weight: 600; }
-
-  input, select, textarea {
-    width: 100%;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 10px;
-    font-size: 14px;
-    font-family: inherit;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--amber);
-  }
-  textarea { min-height: 62px; resize: vertical; }
-
-  .live-ua-box {
-    background: var(--surface-2);
-    border: 1px dashed var(--border);
-    border-radius: 10px;
-    padding: 9px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 10px 0;
-  }
-
-  .filter-row {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 10px;
-  }
-  .chip {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .chip.active {
-    background: var(--amber-soft);
-    color: var(--amber);
-    border-color: rgba(245, 158, 11, 0.45);
-  }
-
-  .session-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  .session-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .session-date { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .session-title { font-size: 14px; font-weight: 700; margin: 2px 0; }
-  .session-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-    font-size: 12px;
-  }
-  .tag {
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 600;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-  }
-  .tag-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
-  .tag-sage { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
-  .tag-rose { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
-  .tag-sky { background: var(--sky-soft); color: var(--sky); border-color: transparent; }
-
-  .chart-box {
-    position: relative;
-    height: 270px;
-    width: 100%;
-    margin: 6px 0;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-    min-width: 440px;
-  }
-  th, td {
-    padding: 8px 8px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-  }
-  th {
-    background: var(--surface-2);
-    color: var(--muted);
-    font-weight: 700;
-    position: sticky;
-    top: 0;
-  }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  tr:last-child td { border-bottom: none; }
-
-  .inline-inp {
-    width: 68px;
-    padding: 5px 6px;
-    font-size: 12px;
-    text-align: right;
-    border-radius: 7px;
-  }
-
-  .sub-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
     margin-bottom: 12px;
   }
-  .sub-tab {
-    padding: 7px 6px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    cursor: pointer;
+  .card-title {
+    font-size: 15px; font-weight: 700; margin: 0 0 8px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .sub-tab.active {
-    background: var(--surface-2);
-    color: var(--text);
-    border-color: var(--amber);
+  .sub-muted { color: var(--text-muted); font-size: 12px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 8px; text-align: center;
   }
+  .kpi-label { font-size: 11px; color: var(--text-muted); }
+  .kpi-val { font-size: 18px; font-weight: 800; margin: 3px 0 1px; }
+  .kpi-sub { font-size: 10px; color: var(--text-muted); }
+  .ok { color: var(--green); }
+  .warn { color: var(--accent); }
+  .bad { color: var(--red); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--bg-card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; font-size: 13.5px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { min-height: 62px; resize: vertical; }
+
+  .auto-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge.amber { background: var(--accent-soft); color: var(--accent); border-color: rgba(245, 158, 11, 0.3); }
+  .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+  .badge.red { background: var(--red-soft); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #0b1120;
+    border: none; border-radius: 11px; padding: 11px; font-weight: 800; font-size: 14px;
+    cursor: pointer; margin-top: 8px;
+  }
+  .btn-secondary {
+    background: var(--bg-card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+    font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+
+  .seg-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--bg-card); padding: 5px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .seg-btn {
+    background: transparent; color: var(--text-muted); border: none;
+    padding: 8px 4px; border-radius: 9px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--bg-card-2); color: var(--accent); border: 1px solid rgba(245, 158, 11, 0.45); }
+
+  .week-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-card-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .week-nav button {
+    background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; width: 34px; height: 34px; font-weight: 800; font-size: 16px; cursor: pointer;
+  }
+  .week-title { text-align: center; }
+  .week-title strong { display: block; font-size: 14px; color: var(--accent); }
+  .week-title span { font-size: 11.5px; color: var(--text-muted); }
+
+  .day-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .day-tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 2px 8px; border-radius: 6px; margin-bottom: 5px;
+  }
+  .day-card h4 { margin: 2px 0 7px; font-size: 14.5px; }
+  .day-card ul { margin: 0; padding-left: 17px; color: #cbd5e1; font-size: 13px; }
+  .day-card li { margin-bottom: 4px; }
+
+  .log-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 9px;
+  }
+  .log-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+  .log-title { font-weight: 700; font-size: 13.5px; }
+  .log-meta { font-size: 11.5px; color: var(--text-muted); }
+  .del-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    font-size: 15px; cursor: pointer; padding: 2px 6px;
+  }
+
+  .chart-wrap { position: relative; height: 245px; width: 100%; }
+  .chart-wrap.tall { height: 270px; }
+
+  .angle-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .angle-table th, .angle-table td {
+    border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left;
+  }
+  .angle-table th { color: var(--text-muted); font-weight: 600; font-size: 11px; }
 
   nav.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 520px;
-    height: var(--nav-h);
-    background: rgba(19, 28, 49, 0.96);
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(11, 17, 32, 0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr);
   }
-
   .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 4px 2px;
+    background: transparent; border: none; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
-  .nav-btn svg { width: 20px; height: 20px; }
-  .nav-btn.active { color: var(--amber); }
-
-  .toast {
-    position: fixed;
-    bottom: calc(var(--nav-h) + 12px);
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--amber);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.2s ease;
-    z-index: 50;
-    white-space: nowrap;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .nav-btn.active { color: var(--accent); }
+  .nav-ico { font-size: 18px; line-height: 1; }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <header class="top-bar">
-    <div class="brand-title">
-      <span>Boulder Lab</span>
-      <span class="pill-badge" id="hdr-bw">67.0 kg</span>
+
+<header>
+  <div class="brand">
+    <span>Boulder Lab</span>
+    <span class="pill-bw" id="hdrBw">67.0 kg</span>
+  </div>
+  <button class="btn-top" onclick="switchTab('log'); document.getElementById('logDate').focus();">+ Seduta</button>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: LOGBOOK ==================== -->
+  <section id="view-log" class="view active">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Carico Ult. 7gg</div>
+        <div class="kpi-val" id="kpi7d">0</div>
+        <div class="kpi-sub">UA (min×sRPE)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">ACWR (7/28gg)</div>
+        <div class="kpi-val" id="kpiAcwr">—</div>
+        <div class="kpi-sub" id="kpiAcwrSub">Bilanciato</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gomito / Epicondilo</div>
+        <div class="kpi-val" id="kpiElbow">0/10</div>
+        <div class="kpi-sub">Ultimo / Media</div>
+      </div>
     </div>
-    <button class="btn btn-sm btn-sage" onclick="switchTab('log'); document.getElementById('inp-durata').focus();">+ Seduta</button>
-  </header>
 
-  <main>
-    <!-- TAB 1: LOGBOOK -->
-    <section id="pane-log" class="tab-pane active">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Carico Ult. 7gg</div>
-          <div class="kpi-value" id="kpi-load7">0</div>
-          <div class="kpi-sub" style="color:var(--muted)">UA (min×RPE)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">ACWR (7/28gg)</div>
-          <div class="kpi-value" id="kpi-acwr">-</div>
-          <div class="kpi-sub" id="kpi-acwr-st">-</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Gomito / Dita</div>
-          <div class="kpi-value" id="kpi-elbow">-</div>
-          <div class="kpi-sub" style="color:var(--muted)">Media / Ultima</div>
-        </div>
+    <div class="card">
+      <div class="card-title">
+        <span>Registra Seduta</span>
+        <span class="sub-muted">Salvataggio locale</span>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Nuova Seduta</h2>
-            <p class="card-sub">Salvataggio automatico sul dispositivo</p>
-          </div>
-          <button class="btn btn-sm" onclick="fillPresetSession()">Preset Casa</button>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="logDate">Data</label>
+          <input type="date" id="logDate">
         </div>
-
-        <form id="log-form" onsubmit="addSession(event)">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="inp-data">Data</label>
-              <input type="date" id="inp-data" required>
-            </div>
-            <div class="form-group">
-              <label for="inp-sett">Sett. (1–16)</label>
-              <input type="number" id="inp-sett" min="1" max="16" value="1" required>
-            </div>
-            <div class="form-group">
-              <label for="inp-sede">Sede / Parete</label>
-              <select id="inp-sede">
-                <option value="Casa">Casa</option>
-                <option value="Manga Climbing">Manga Climbing</option>
-                <option value="MoonBoard">MoonBoard</option>
-                <option value="Roccia">Roccia</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="inp-focus">Focus Principale</label>
-              <select id="inp-focus">
-                <option value="Forza">Forza (Dita/Tirata/Rack)</option>
-                <option value="Potenza">Potenza / RFD</option>
-                <option value="Resistenza">Resistenza / Densità</option>
-                <option value="Tecnica">Tecnica / Angolo Critico</option>
-                <option value="Mobilita">Mobilità / Core</option>
-              </select>
-            </div>
-            <div class="form-group full">
-              <label for="inp-tipo">Tipo Seduta</label>
-              <input type="text" id="inp-tipo" placeholder="Es. BM1000 20mm + Mini Bar Pinch + Front Lever" required>
-            </div>
-            <div class="form-group">
-              <label for="inp-durata">Durata (min)</label>
-              <input type="number" id="inp-durata" min="5" max="300" value="65" oninput="updateLiveUA()" required>
-            </div>
-            <div class="form-group">
-              <label for="inp-rpe">sRPE (1–10)</label>
-              <input type="number" id="inp-rpe" min="1" max="10" step="0.5" value="7.5" oninput="updateLiveUA()" required>
-            </div>
-            <div class="form-group">
-              <label for="inp-carichi">Carichi / Dita / Pesi</label>
-              <input type="text" id="inp-carichi" placeholder="Es. +20kg 20mm, Sq 85x5">
-            </div>
-            <div class="form-group">
-              <label for="inp-grado">Grado Max / Blocchi</label>
-              <input type="text" id="inp-grado" placeholder="Es. 6C+ Moon / Giallo">
-            </div>
-            <div class="form-group">
-              <label for="inp-gomito">Stato Gomito/Dita (1–5)</label>
-              <select id="inp-gomito">
-                <option value="5">5 — Zero fastidio / Ottimo</option>
-                <option value="4">4 — Lieve sensazione normale</option>
-                <option value="3">3 — Fastidio lieve (monitora 24h)</option>
-                <option value="2">2 — Dolore moderato (riduci carico)</option>
-                <option value="1">1 — Stop / Allarme tendineo</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="inp-zone">Zona / Inclinazione</label>
-              <select id="inp-zone">
-                <option value="Dita">Dita (Trave / Mini Bar)</option>
-                <option value="Spalle/Tirata">Spalle / Tirata / Core</option>
-                <option value="Gambe/Anca">Gambe / Anca / Mobilità</option>
-                <option value="0-25°">Parete 0°–25° (Flash/Lav)</option>
-                <option value="30-35°">Angolo Critico 30°–35°</option>
-                <option value="40°+">MoonBoard 40° / Tetto</option>
-              </select>
-            </div>
-            <div class="form-group full">
-              <label for="inp-note">Note Tecniche & Risposta 24–48h</label>
-              <textarea id="inp-note" placeholder="Qualità appoggio piedi, esitazioni, sensazione epicondilo..."></textarea>
-            </div>
-          </div>
-
-          <div class="live-ua-box">
-            <span style="font-size:12px; color:var(--muted)">Carico Seduta Stimato</span>
-            <span style="font-size:16px; font-weight:700; color:var(--amber)" id="live-ua">488 UA</span>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-block">Salva Seduta nel Logbook</button>
-        </form>
-      </div>
-
-      <div class="filter-row" id="sede-filters">
-        <button class="chip active" data-sede="Tutte" onclick="setSedeFilter('Tutte', this)">Tutte</button>
-        <button class="chip" data-sede="Casa" onclick="setSedeFilter('Casa', this)">Casa</button>
-        <button class="chip" data-sede="Manga Climbing" onclick="setSedeFilter('Manga Climbing', this)">Manga</button>
-        <button class="chip" data-sede="MoonBoard" onclick="setSedeFilter('MoonBoard', this)">MoonBoard</button>
-        <button class="chip" data-sede="Roccia" onclick="setSedeFilter('Roccia', this)">Roccia</button>
-      </div>
-
-      <div id="sessions-list"></div>
-    </section>
-
-    <!-- TAB 2: RADAR (CARICO VS PERFORMANCE) -->
-    <section id="pane-radar" class="tab-pane">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Radar Capacità: Performance vs Carico</h2>
-            <p class="card-sub">Scala 0–100 · <span style="color:var(--amber);font-weight:700">Ambra</span> = Performance Reale · <span style="color:var(--sage);font-weight:700">Verde</span> = Carico Allenante</p>
-          </div>
-          <select id="radar-window" style="width:auto; padding:6px 8px; font-size:12px;" onchange="renderRadars()">
-            <option value="28">Ultimi 28gg</option>
-            <option value="14">Ultimi 14gg</option>
-            <option value="7">Ultimi 7gg</option>
+        <div class="form-group">
+          <label for="logGym">Sede</label>
+          <select id="logGym">
+            <option value="Manga">Manga</option>
+            <option value="Casa / Cantina">Casa / Cantina</option>
+            <option value="Palestra Boulder">Palestra Boulder</option>
+            <option value="Roccia / Outdoor">Roccia / Outdoor</option>
           </select>
         </div>
-        <div class="chart-box">
-          <canvas id="radarCapacitaChart"></canvas>
+
+        <div class="form-group full">
+          <label for="logSessionType">Tipo Seduta (da Programma o Extra)</label>
+          <select id="logSessionType" onchange="onSessionSelect()">
+            <optgroup label="Settimana 1 · Base &amp; Angolo Critico">
+              <option value="S1-LUN">Sett. 1 · Lun — Gambe, Catena Post. &amp; Mobilità</option>
+              <option value="S1-MAR" selected>Sett. 1 · Mar — Angolo Critico 30°–35° &amp; Moon 40°</option>
+              <option value="S1-GIO">Sett. 1 · Gio — Dita (Trave 20mm) &amp; Tirata Zavorrata</option>
+              <option value="S1-SAB">Sett. 1 · Sab — Volume Tecnico &amp; Densità 0°–25°</option>
+            </optgroup>
+            <optgroup label="Settimana 2 · Progressione Carico &amp; Limite">
+              <option value="S2-LUN">Sett. 2 · Lun — Forza Gambe &amp; Core Anti-Estensione</option>
+              <option value="S2-MAR">Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35°</option>
+              <option value="S2-GIO">Sett. 2 · Gio — Dita Max Hang + Pinch &amp; Trazioni</option>
+              <option value="S2-SAB">Sett. 2 · Sab — Continuità Tecnica &amp; Blocchi Flash</option>
+            </optgroup>
+            <optgroup label="Settimana 3 · Picco Intensità / RFD">
+              <option value="S3-LUN">Sett. 3 · Lun — Forza Esplosiva Lower &amp; Mobilità</option>
+              <option value="S3-MAR">Sett. 3 · Mar — Progetti Limite 35°–40° (7A Target)</option>
+              <option value="S3-GIO">Sett. 3 · Gio — Dita Sub-Max + RFD Tirata</option>
+              <option value="S3-SAB">Sett. 3 · Sab — Simulazione Chiusura Blocchi</option>
+            </optgroup>
+            <optgroup label="Settimana 4 · Scarico &amp; Test">
+              <option value="S4-LUN">Sett. 4 · Lun — Mobilità &amp; Richiamo Leggero</option>
+              <option value="S4-MAR">Sett. 4 · Mar — Blocchi Divertimento &amp; Test Angolo Critico</option>
+              <option value="S4-GIO">Sett. 4 · Gio — Test Massimali T1 (Dita / Tirata)</option>
+              <option value="S4-SAB">Sett. 4 · Sab — Uscita / Parete Libera</option>
+            </optgroup>
+            <optgroup label="Fuori Programma">
+              <option value="EXTRA-BOULDER">Seduta Extra / Libera — Boulder</option>
+              <option value="EXTRA-FORZA">Seduta Extra / Libera — Secco / Forza</option>
+            </optgroup>
+          </select>
+          <div class="auto-badges" id="autoDerivedBadges"></div>
         </div>
+
+        <div class="form-group">
+          <label for="logDuration">Durata effettiva (min)</label>
+          <input type="number" id="logDuration" value="75" min="10" max="240">
+        </div>
+        <div class="form-group">
+          <label for="logRpe">sRPE (1–10)</label>
+          <input type="number" id="logRpe" value="7.5" step="0.5" min="1" max="10">
+        </div>
+
+        <div class="form-group">
+          <label for="logLoads">Carichi / Dita / Pesi</label>
+          <input type="text" id="logLoads" placeholder="Es. 20mm +22kg, Squat 85kg">
+        </div>
+        <div class="form-group">
+          <label for="logElbow">Fastidio gomito (0–10)</label>
+          <input type="number" id="logElbow" value="1" min="0" max="10" step="0.5">
+        </div>
+
+        <div class="form-group">
+          <label for="logGradeFlash">Grado Max A Vista / Flash</label>
+          <select id="logGradeFlash">
+            <option value="">— Nessuno —</option>
+            <option value="6A">6A</option>
+            <option value="6A+">6A+</option>
+            <option value="6B">6B</option>
+            <option value="6B+" selected>6B+</option>
+            <option value="6C">6C</option>
+            <option value="6C+">6C+</option>
+            <option value="7A">7A</option>
+            <option value="7A+">7A+</option>
+            <option value="7B">7B</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="logGradeRedpoint">Grado Max Lavorato</label>
+          <select id="logGradeRedpoint">
+            <option value="">— Nessuno —</option>
+            <option value="6B">6B</option>
+            <option value="6B+">6B+</option>
+            <option value="6C">6C</option>
+            <option value="6C+" selected>6C+</option>
+            <option value="7A">7A</option>
+            <option value="7A+">7A+</option>
+            <option value="7B">7B</option>
+            <option value="7B+">7B+</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label for="logNotes">Note tecniche, blocchi / colori (es. Gialli Manga) &amp; risposta 24h</label>
+          <textarea id="logNotes" placeholder="Es. Moon 40° 3 blocchi limite + Gialli Manga 32° (~6C+), piedi solidi, gomito OK"></textarea>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="addLog()">Salva Seduta nel Logbook</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Storico Sedute</span>
+        <span class="sub-muted" id="logCountLabel">0 sedute</span>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: RADAR & GRAFICI NEL TEMPO ==================== -->
+  <section id="view-radar" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Profilo Qualità vs Obiettivo</span>
+        <select id="targetGradeSelect" onchange="renderAllCharts()" style="width:auto; padding:5px 9px; font-weight:700; color:var(--accent);">
+          <option value="6C+">Target: 6C+</option>
+          <option value="7A" selected>Target: 7A</option>
+          <option value="7A+">Target: 7A+</option>
+          <option value="7B">Target: 7B</option>
+          <option value="7B+">Target: 7B+</option>
+        </select>
+      </div>
+      <p class="sub-muted" style="margin:0 0 8px;">
+        Alzando il grado obiettivo, la richiesta (100%) aumenta e il poligono attuale si restringe evidenziando i gap prioritari.
+      </p>
+      <div class="chart-wrap tall">
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div id="radarGapSummary" class="auto-badges" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Progressione Grado Max nel Tempo</span>
+        <span class="sub-muted">A vista/Flash vs Lavorato</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="gradeTimeChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Monitoraggio Carichi Massimali nel Tempo</span>
+        <span class="sub-muted">Dita 20mm · Trazione · Squat</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="loadsTimeChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Angolo Critico nel Tempo (0°–15° vs 30°–35° vs 40°)</span>
+        <span class="sub-muted">Aggiornato dalle sedute</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="angleTimeChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: TEST T0 / MASSIMALI ==================== -->
+  <section id="view-tests" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Parametri &amp; Test Massimali (Aggiorna Radar e Curve)</span>
+      </div>
+      <p class="sub-muted" style="margin:0 0 10px;">
+        Quando registri un nuovo massimale o aggiorni il peso, salva qui: il sistema aggiunge un punto storico ai grafici nel tempo e ricalcola il Radar.
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="tDate">Data rilevazione</label>
+          <input type="date" id="tDate">
+        </div>
+        <div class="form-group">
+          <label for="tBw">Peso corporeo (kg)</label>
+          <input type="number" id="tBw" step="0.1" value="67.0">
+        </div>
+        <div class="form-group">
+          <label for="tHang20">Dita 20mm 7" Max (+kg)</label>
+          <input type="number" id="tHang20" step="0.5" value="22.0">
+        </div>
+        <div class="form-group">
+          <label for="tPull1rm">Trazione 1RM Zavorrata (+kg)</label>
+          <input type="number" id="tPull1rm" step="0.5" value="28.0">
+        </div>
+        <div class="form-group">
+          <label for="tPinch">Pinch Largo 7" (kg)</label>
+          <input type="number" id="tPinch" step="0.5" value="18.0">
+        </div>
+        <div class="form-group">
+          <label for="tSquat">Back Squat / RDL Ref (kg)</label>
+          <input type="number" id="tSquat" step="1" value="85">
+        </div>
+        <div class="form-group">
+          <label for="tTechScore">Tecnica / Piedi 30°–35° (1–10)</label>
+          <input type="number" id="tTechScore" step="0.5" min="1" max="10" value="7.5">
+        </div>
+        <div class="form-group">
+          <label for="tEnduranceScore">Resistenza / Densità (1–10)</label>
+          <input type="number" id="tEnduranceScore" step="0.5" min="1" max="10" value="8.0">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveTestSnapshot()">Aggiorna Massimali &amp; Aggiungi Punto Storico</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Storico Rilevazioni Massimali</span></div>
+      <div id="testHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: PIANO & ANGOLO CRITICO ==================== -->
+  <section id="view-plan" class="view">
+    <div class="seg-tabs">
+      <button class="seg-btn active" id="subBtn-weeks" onclick="switchPlanSub('weeks')">Schede Sett.</button>
+      <button class="seg-btn" id="subBtn-macro" onclick="switchPlanSub('macro')">Macrociclo</button>
+      <button class="seg-btn" id="subBtn-angle" onclick="switchPlanSub('angle')">Angolo Critico</button>
+    </div>
+
+    <!-- Subview A: Schede Settimanali Navigabili -->
+    <div id="planSub-weeks">
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)" aria-label="Settimana precedente">‹</button>
+        <div class="week-title">
+          <strong id="weekNavTitle">Settimana 1 di 4</strong>
+          <span id="weekNavSub">Adattamento &amp; Angolo Critico</span>
+        </div>
+        <button onclick="changeWeek(1)" aria-label="Settimana successiva">›</button>
+      </div>
+      <div id="weekDaysContainer"></div>
+    </div>
+
+    <!-- Subview B: Macrociclo -->
+    <div id="planSub-macro" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Struttura Macrociclo 4 Settimane (Target 7A)</span></div>
+        <div class="day-card">
+          <div class="day-tag">Settimana 1 · Accumulo Controllato</div>
+          <h4>Volume tecnico &amp; tolleranza tendinea</h4>
+          <p class="sub-muted" style="margin:0;">Dita 80–82% max, MoonBoard 3–4 blocchi con 4' recupero, Manga 30°–35° su Gialli (~6C/6C+) con stop rigoroso se gomito &gt;2/10.</p>
+        </div>
+        <div class="day-card">
+          <div class="day-tag">Settimana 2 · Progressione Carico</div>
+          <h4>Incremento intensità su dita e strapiombo</h4>
+          <p class="sub-muted" style="margin:0;">Dita 85–87% max, aggiunta lavoro Pinch, MoonBoard 4–5 blocchi limite (6C+/7A), Squat/RDL progressione +2.5 kg.</p>
+        </div>
+        <div class="day-card">
+          <div class="day-tag">Settimana 3 · Picco RFD &amp; Progetti</div>
+          <h4>Massima qualità neurale &amp; chiusura 7A</h4>
+          <p class="sub-muted" style="margin:0;">Volume ridotto del 15%, intensità massima su progetti 35°–40° e trazioni esplosive.</p>
+        </div>
+        <div class="day-card">
+          <div class="day-tag">Settimana 4 · Scarico &amp; Test T1</div>
+          <h4>Supercompensazione e verifica progressi</h4>
+          <p class="sub-muted" style="margin:0;">Taglio volume 40%, test massimali trave/trazione e verifica sul campo su parete 30°–40°.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subview C: Angolo Critico Dinamico -->
+    <div id="planSub-angle" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>Analisi Angolo Critico (Aggiornata dal Logbook)</span>
+        </div>
+        <p class="sub-muted" style="margin:0 0 8px;">
+          Confronto automatico tra resa su placca/verticale (<strong>6C+</strong> di riferimento) e strapiombo 30°–40° in base alle sedute registrate.
+        </p>
+        <table class="angle-table">
+          <thead>
+            <tr>
+              <th>Inclinazione</th>
+              <th>Max A Vista</th>
+              <th>Max Lavorato</th>
+              <th>Sedute</th>
+              <th>Stato</th>
+            </tr>
+          </thead>
+          <tbody id="angleTableBody"></tbody>
+        </table>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Radar Zone & Inclinazioni</h2>
-            <p class="card-sub">Confronto equilibrio stimolo/risposta sulle aree chiave</p>
-          </div>
-        </div>
-        <div class="chart-box">
-          <canvas id="radarZoneChart"></canvas>
+        <div class="card-title"><span>Andamento Resa per Inclinazione nel Tempo</span></div>
+        <div class="chart-wrap">
+          <canvas id="angleTimeChartPlan"></canvas>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="card">
-        <h3 class="card-title" style="margin-bottom:8px;">Confronto Numerico & Diagnosi Rapida</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Capacità</th>
-                <th class="num">Perf.</th>
-                <th class="num">Carico</th>
-                <th class="num">Gap</th>
-                <th>Lettura</th>
-              </tr>
-            </thead>
-            <tbody id="radar-diag-body"></tbody>
-          </table>
-        </div>
+  <!-- ==================== TAB 5: DATI & BACKUP ==================== -->
+  <section id="view-data" class="view">
+    <div class="card">
+      <div class="card-title"><span>Backup &amp; Sincronizzazione JSON</span></div>
+      <p class="sub-muted" style="margin:0 0 10px;">
+        Esporta il file JSON per trasferire i tuoi allenamenti tra telefono e PC o per creare una copia di sicurezza.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="exportJson()">Esporta JSON</button>
+        <label class="btn-secondary" style="display:inline-block; cursor:pointer;">
+          Importa JSON
+          <input type="file" accept=".json" onchange="importJson(event)" style="display:none;">
+        </label>
+        <button class="btn-secondary" style="color:var(--red); border-color:rgba(239,68,68,0.4);" onclick="resetDefaultData()">Ripristina Dati Iniziali</button>
       </div>
-    </section>
+    </div>
+  </section>
+</main>
 
-    <!-- TAB 3: TEST T0 & EPLEY -->
-    <section id="pane-tests" class="tab-pane">
-      <div class="card">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="bw-input">Peso Corporeo (kg)</label>
-            <input type="number" id="bw-input" step="0.5" value="67.0" onchange="updateBW(this.value)">
-          </div>
-          <div class="form-group">
-            <label>Ape Index / Livello</label>
-            <input type="text" value="175cm / +7cm · ~6C+ Lav" readonly style="color:var(--muted)">
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Batteria Test T0 & Stima 1RM (Epley)</h2>
-            <p class="card-sub">Modifica "Nuovo T0" per aggiornare %BW, stime 1RM e tabelle carico</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Test / Esercizio</th>
-                <th class="num">Storico</th>
-                <th class="num">Nuovo T0</th>
-                <th class="num">%BW / 1RM</th>
-                <th class="num">Target T1</th>
-              </tr>
-            </thead>
-            <tbody id="tests-table-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Carichi Calcolati (60% – 92%)</h2>
-            <p class="card-sub">Per sospensioni/trazioni mostra la zavorra (+kg) sul peso corporeo</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Stimolo</th>
-                <th class="num">100%</th>
-                <th class="num">60%</th>
-                <th class="num">75%</th>
-                <th class="num">82%</th>
-                <th class="num">88%</th>
-                <th class="num">92%</th>
-              </tr>
-            </thead>
-            <tbody id="pct-table-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: PIANO 16 SETT., SCHEDE & ANGOLO CRITICO -->
-    <section id="pane-plan" class="tab-pane">
-      <div class="sub-tabs">
-        <div class="sub-tab active" onclick="switchPlanSub('macro', this)">Macrociclo</div>
-        <div class="sub-tab" onclick="switchPlanSub('scheda', this)">Schede Sett.</div>
-        <div class="sub-tab" onclick="switchPlanSub('angolo', this)">Angolo Critico</div>
-      </div>
-
-      <div id="plan-macro" class="plan-sub-pane">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Macrociclo 16 Settimane (3:1)</h2>
-              <p class="card-sub">UA reali calcolate dal logbook + ACWR rolling 4 settimane</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Sett.</th>
-                  <th>Fase</th>
-                  <th class="num">Plan</th>
-                  <th class="num">Reale</th>
-                  <th class="num">ACWR</th>
-                  <th>Stato</th>
-                </tr>
-              </thead>
-              <tbody id="macro-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="plan-scheda" class="plan-sub-pane" style="display:none">
-        <div id="schedule-cards"></div>
-      </div>
-
-      <div id="plan-angolo" class="plan-sub-pane" style="display:none">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Mappa Angolo Critico</h2>
-              <p class="card-sub">Confronto Flash/A Vista (AV) vs Lavorato (Lav) per inclinazione</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Inclinazione</th>
-                  <th>AV</th>
-                  <th>Lav</th>
-                  <th class="num">Idx AV</th>
-                  <th class="num">Idx Lav</th>
-                  <th class="num">Gap</th>
-                </tr>
-              </thead>
-              <tbody id="angle-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: DATI & PWA -->
-    <section id="pane-data" class="tab-pane">
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:4px;">Backup, Excel & Portabilità</h2>
-        <p class="card-sub" style="margin-bottom:12px;">Esporta un file JSON per trasferire i dati tra telefono e PC o per fare backup periodici.</p>
-        <div class="form-grid">
-          <button class="btn btn-primary" onclick="exportJSON()">Esporta JSON</button>
-          <button class="btn" onclick="document.getElementById('import-file').click()">Importa JSON</button>
-          <button class="btn btn-sage" onclick="exportCSV()">Esporta Log CSV</button>
-          <button class="btn btn-danger" onclick="resetAllData()">Ripristina Default</button>
-        </div>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
-      </div>
-
-      <div class="card">
-        <h3 class="card-title" style="margin-bottom:6px;">Aggiungi alla Schermata Home (Mobile)</h3>
-        <p class="card-sub" style="margin-bottom:8px;">Puoi aprirla come app a schermo intero dal tuo smartphone:</p>
-        <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:6px;">
-          <li><strong style="color:var(--text)">Android (Chrome):</strong> apri il link della pagina, tocca i <strong>tre puntini in alto a destra</strong> e seleziona <em>"Aggiungi a schermata Home"</em>.</li>
-          <li><strong style="color:var(--text)">iPhone (Safari):</strong> apri il link in Safari, tocca il pulsante <strong>Condividi</strong> (quadrato con freccia) e scegli <em>"Aggiungi a Home"</em>.</li>
-          <li><strong style="color:var(--text)">PC / Desktop:</strong> funziona direttamente dal browser e puoi esportare/importare il JSON ogni volta che cambi dispositivo.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="log" onclick="switchTab('log')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      <span>Log</span>
-    </button>
-    <button class="nav-btn" data-tab="radar" onclick="switchTab('radar')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 20 7 17 17 7 17 4 7"/><circle cx="12" cy="12" r="3"/></svg>
-      <span>Radar</span>
-    </button>
-    <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>Test T0</span>
-    </button>
-    <button class="nav-btn" data-tab="plan" onclick="switchTab('plan')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      <span>Piano</span>
-    </button>
-    <button class="nav-btn" data-tab="data" onclick="switchTab('data')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>Dati</span>
-    </button>
-  </nav>
-
-  <div class="toast" id="toast"></div>
-</div>
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-log" onclick="switchTab('log')"><span class="nav-ico">✏️</span><span>Log</span></button>
+  <button class="nav-btn" id="nav-radar" onclick="switchTab('radar')"><span class="nav-ico">🕸️</span><span>Radar</span></button>
+  <button class="nav-btn" id="nav-tests" onclick="switchTab('tests')"><span class="nav-ico">☑️</span><span>Test T0</span></button>
+  <button class="nav-btn" id="nav-plan" onclick="switchTab('plan')"><span class="nav-ico">📅</span><span>Piano</span></button>
+  <button class="nav-btn" id="nav-data" onclick="switchTab('data')"><span class="nav-ico">💾</span><span>Dati</span></button>
+</nav>
 
 <script>
-const STORAGE_KEY = "boulder_lab_mobile_v1";
+const GRADE_SCALE = {
+  "6A": 1, "6A+": 2, "6B": 3, "6B+": 4,
+  "6C": 5, "6C+": 6, "7A": 7, "7A+": 8, "7B": 9, "7B+": 10
+};
+const NUM_TO_GRADE = Object.fromEntries(Object.entries(GRADE_SCALE).map(([k, v]) => [v, k]));
+
+// Benchmark 100% per grado obiettivo (67 kg)
+const TARGET_BENCHMARKS = {
+  "6C+": { hang20Pct: 0.34, pullPct: 0.42, pinchKg: 17.5, tech: 7.5, endurance: 7.5, angle40Grade: 6 },
+  "7A":  { hang20Pct: 0.40, pullPct: 0.50, pinchKg: 20.0, tech: 8.2, endurance: 8.0, angle40Grade: 7 },
+  "7A+": { hang20Pct: 0.46, pullPct: 0.56, pinchKg: 22.0, tech: 8.7, endurance: 8.5, angle40Grade: 8 },
+  "7B":  { hang20Pct: 0.53, pullPct: 0.63, pinchKg: 24.5, tech: 9.2, endurance: 9.0, angle40Grade: 9 },
+  "7B+": { hang20Pct: 0.60, pullPct: 0.70, pinchKg: 27.0, tech: 9.6, endurance: 9.4, angle40Grade: 10 }
+};
+
+// Mappatura automatica sessioni programma -> Stimolo + Zona/Inclinazione
+const SESSION_META = {
+  "S1-LUN": { label: "Sett. 1 · Lun — Gambe, Catena Post. & Mobilità", stimulus: "Forza / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
+  "S1-MAR": { label: "Sett. 1 · Mar — Angolo Critico 30°–35° & Moon 40°", stimulus: "Potenza / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
+  "S1-GIO": { label: "Sett. 1 · Gio — Dita (Trave 20mm) & Tirata Zavorrata", stimulus: "Forza Massima (Dita/Tirata)", zone: "Dita / Trave", angleBucket: "none" },
+  "S1-SAB": { label: "Sett. 1 · Sab — Volume Tecnico & Densità 0°–25°", stimulus: "Resistenza / Tecnica", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
+
+  "S2-LUN": { label: "Sett. 2 · Lun — Forza Gambe & Core Anti-Estensione", stimulus: "Forza / Core", zone: "Gambe / Core", angleBucket: "none" },
+  "S2-MAR": { label: "Sett. 2 · Mar — MoonBoard Limite 40° + Manga 35°", stimulus: "Potenza / RFD", zone: "MoonBoard 40° / Tetto", angleBucket: "40" },
+  "S2-GIO": { label: "Sett. 2 · Gio — Dita Max Hang + Pinch & Trazioni", stimulus: "Forza Massima (Dita/Pinch)", zone: "Dita / Trave", angleBucket: "none" },
+  "S2-SAB": { label: "Sett. 2 · Sab — Continuità Tecnica & Blocchi Flash", stimulus: "Resistenza / Densità", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
+
+  "S3-LUN": { label: "Sett. 3 · Lun — Forza Esplosiva Lower & Mobilità", stimulus: "Potenza / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
+  "S3-MAR": { label: "Sett. 3 · Mar — Progetti Limite 35°–40° (7A Target)", stimulus: "Potenza / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
+  "S3-GIO": { label: "Sett. 3 · Gio — Dita Sub-Max + RFD Tirata", stimulus: "Forza / RFD", zone: "Dita / Tirata", angleBucket: "none" },
+  "S3-SAB": { label: "Sett. 3 · Sab — Simulazione Chiusura Blocchi", stimulus: "Tecnica / Performance", zone: "Strapiombo 30°–35°", angleBucket: "30-35" },
+
+  "S4-LUN": { label: "Sett. 4 · Lun — Mobilità & Richiamo Leggero", stimulus: "Recupero / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
+  "S4-MAR": { label: "Sett. 4 · Mar — Blocchi Divertimento & Test Angolo Critico", stimulus: "Tecnica / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
+  "S4-GIO": { label: "Sett. 4 · Gio — Test Massimali T1 (Dita / Tirata)", stimulus: "Test Massimali", zone: "Dita / Tirata", angleBucket: "none" },
+  "S4-SAB": { label: "Sett. 4 · Sab — Uscita / Parete Libera", stimulus: "Tecnica / Performance", zone: "Placca / Verticale 0°–25°", angleBucket: "0-25" },
+
+  "EXTRA-BOULDER": { label: "Seduta Extra / Libera — Boulder", stimulus: "Boulder Libero", zone: "Misto / Parete", angleBucket: "30-35" },
+  "EXTRA-FORZA": { label: "Seduta Extra / Libera — Secco / Forza", stimulus: "Forza / Condizionamento", zone: "Secco / Palestra", angleBucket: "none" }
+};
+
+const WEEKLY_PLANS = [
+  {
+    week: 1,
+    title: "Settimana 1 di 4",
+    subtitle: "Adattamento, Angolo Critico & Controllo Tendineo",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Gambe, Catena Post. & Mobilità",
+        items: [
+          "Mobilità 90/90 + Cossack (2–3×6–8/lato lenti) + estensori avambraccio (3×15 leggero)",
+          "Back Squat 4×5 (~82.5–85 kg) o Bulgarian Split Squat 3×8 (~22.5 kg)",
+          "RDL 4×6–8 (~80–85 kg) o Single-Leg RDL 3×6",
+          "Panca Piana 3×5 + Calf 3×10 + Pancake / Catena post. 10'"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Angolo Critico & Limite 40°",
+        items: [
+          "Riscaldamento 25' su Verdi (<6B), piedi silenziosi e precisione d'appoggio",
+          "MoonBoard 40°: 3–4 blocchi limite (6C+/7A), max 4 tentativi/blocco, rec 3'30"–4'",
+          "Manga 30°–35°: 2–3 blocchi Gialli lavorati (~6C/6C+, stop se gomito >2/10)"
+        ]
+      },
+      {
+        tag: "Mercoledì · RIPOSO",
+        title: "Recupero Attivo & Mobilità Leggera",
+        items: [
+          "Camminata / mobilità spalle e flessori-estensori senza carico",
+          "Check epicondilo al mattino (target ≤1/10)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Forza Dita 20mm & Tirata Zavorrata",
+        items: [
+          "Max Hang lista 20mm: 5×7" al 82–85% (+15/+17 kg), rec 3'",
+          "Trazioni zavorrate: 4×4 (+18/+20 kg), rec 3'",
+          "Pinch largo: 3×8" sub-massimale + Core (Hanging Leg Raises 3×8)"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Volume Tecnico & Densità 0°–25°",
+        items: [
+          "Piramide tecnica 0°–25°: 6 blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
+          "4×4 su blocchi 6B/6B+ con 2' recupero tra serie per densità resistente"
+        ]
+      }
+    ]
+  },
+  {
+    week: 2,
+    title: "Settimana 2 di 4",
+    subtitle: "Progressione Carico Dita, Pinch & Strapiombo",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Forza Gambe & Core Anti-Estensione",
+        items: [
+          "90/90 + Cossack (2–3×8/lato) + estensori avambraccio (3×15 leggero)",
+          "Back Squat 4×5 (~85–87.5 kg) o Bulgarian 3×8 (~24 kg)",
+          "RDL 4×6 (~82.5–87.5 kg) + Ab-Wheel / Plank RKC 3×30"",
+          "Panca Piana 3×5 + Calf 3×12 + Mobilità anca 10'"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "MoonBoard Limite 40° + Manga 35°",
+        items: [
+          "Riscaldamento progressivo 25' fino a 6B+",
+          "MoonBoard 40°: 4–5 blocchi limite (6C+/7A), rec 4' completi",
+          "Manga 35°: 3 blocchi Gialli/Neri lavorati focus tensione piedi su appoggi piccoli"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Dita Max Hang + Pinch & Trazioni",
+        items: [
+          "Max Hang lista 20mm: 5×7" al 85–88% (+17/+19 kg), rec 3'",
+          "Trazioni zavorrate: 4×3 (+21/+23 kg), rec 3'",
+          "Pinch largo: 4×7" carico progressivo + Face Pull / Extrarotatori 3×15"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Continuità Tecnica & Blocchi Flash",
+        items: [
+          "Tentativi Flash su 5–6 blocchi 6B+/6C+ (placca e strapiombo leggero 15°–25°)",
+          "Lavoro di rifinitura su 2 blocchi 6C+ in placca (obiettivo chiusura pulita)"
+        ]
+      }
+    ]
+  },
+  {
+    week: 3,
+    title: "Settimana 3 di 4",
+    subtitle: "Picco Neurale, RFD & Progetti 7A",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Forza Esplosiva Lower & Mobilità",
+        items: [
+          "90/90 + Cossack + estensori avambraccio (3×15 leggero)",
+          "Back Squat 3×4 (~87.5–90 kg, fase concentrica veloce)",
+          "RDL 3×5 (~85–90 kg) + Trazioni esplosive a corpo libero 4×3"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Progetti Limite 35°–40° (Target 7A)",
+        items: [
+          "Riscaldamento 25' mirato alle prese del progetto",
+          "2–3 tentativi reali di chiusura su progetto 7A (MoonBoard 40° o Manga 35°), rec 4'–5'",
+          "Stop immediato appena cala la velocità di esecuzione (RFD)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Dita Sub-Max + RFD Tirata",
+        items: [
+          "Max Hang 20mm: 4×6" al 88–90% (+19/+20.5 kg), rec 3'30"",
+          "Trazioni zavorrate esplosive: 4×2 (+24/+25 kg), rec 3'",
+          "Core in sospensione 3×8"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Simulazione Chiusura Blocchi",
+        items: [
+          "3 blocchi target (6C+ placca / 7A strapiombo) gestiti come in gara/uscita: max 3 tentativi per blocco con 4' recupero"
+        ]
+      }
+    ]
+  },
+  {
+    week: 4,
+    title: "Settimana 4 di 4",
+    subtitle: "Scarico (-40% volume) & Test Massimali T1",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Mobilità & Richiamo Leggero",
+        items: [
+          "Mobilità completa 90/90, Cossack, Pancake 20'",
+          "Squat 2×5 (70 kg) + RDL 2×6 (65 kg) + estensori 3×15"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA",
+        title: "Blocchi Divertimento & Check Angolo Critico",
+        items: [
+          "Arrampicata fluida su 6A–6C senza andare a cedimento",
+          "1–2 tentativi su blocco riferimento 30°–35° per verificare freschezza"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Test Massimali T1 (Aggiorna scheda Test T0)",
+        items: [
+          "Test Dita 20mm 7" Max (+kg) dopo riscaldamento completo",
+          "Test Trazione 1RM zavorrata (+kg) & Pinch 7" Max",
+          "Inserisci i nuovi valori nella scheda Test T0 per aggiornare i grafici"
+        ]
+      },
+      {
+        tag: "Sabato · PARETE / ROCCIA",
+        title: "Giornata Libera / Chiusura Progetti",
+        items: [
+          "Sessione libera ad alta qualità con recuperi ampi e zero vincoli di volume"
+        ]
+      }
+    ]
+  }
+];
 
 const DEFAULT_STATE = {
-  bw: 67.0,
-  sedeFilter: "Tutte",
-  sessions: [
+  currentWeekIndex: 0,
+  targetGrade: "7A",
+  logs: [
     {
-      id: "s1", date: "2026-12-07", week: 1, sede: "Casa",
-      focus: "Forza", zone: "Dita",
-      tipo: "Giorno 1 Test T0: BM1000 (20/15mm, Svasi) + Pinch + 1RM Traz.",
-      durata: 60, rpe: 7.5, carichi: "BM1000 / Mini Bar / Sfere",
-      grado: "-", gomito: 5,
-      note: "Test massimali neurali da fresco; verifica gomito 24h"
+      id: "init-1",
+      date: "2026-11-24",
+      gym: "Palestra Boulder",
+      sessionCode: "S1-SAB",
+      duration: 80,
+      rpe: 7.0,
+      loads: "Corpo libero / Placca",
+      elbow: 0.5,
+      gradeFlash: "6B+",
+      gradeRedpoint: "6C+",
+      notes: "Buona precisione piedi su placca verticale 0°–15°, chiuso 6C+ lavorato."
     },
     {
-      id: "s2", date: "2026-12-09", week: 1, sede: "Manga Climbing",
-      focus: "Tecnica", zone: "30-35°",
-      tipo: "Giorno 3 Test T0: Angolo Critico (0°, 15°, 35°, Moon 40°)",
-      durata: 85, rpe: 8.0, carichi: "-",
-      grado: "6C+ (Moon) / Giallo", gomito: 5,
-      note: "Mappatura gradi A Vista vs Lavorato per inclinazione"
+      id: "init-2",
+      date: "2026-11-28",
+      gym: "Manga",
+      sessionCode: "S1-MAR",
+      duration: 75,
+      rpe: 8.0,
+      loads: "Moon 40° 3 blocchi + Manga 32°",
+      elbow: 1.5,
+      gradeFlash: "6B",
+      gradeRedpoint: "6C",
+      notes: "Gialli Manga a 32° (~6C), buon controllo bacino, lieve fatica epicondilo rientrata in 24h."
     },
     {
-      id: "s3", date: "2026-12-11", week: 1, sede: "Casa",
-      focus: "Mobilita", zone: "Gambe/Anca",
-      tipo: "Giorno 5 Test T0: Rack (5/10RM) + Max Traz. + Core + Critical Force",
-      durata: 70, rpe: 7.5, carichi: "Sq 87.5x5 / RDL 80x10 / Hollow + FL",
-      grado: "-", gomito: 5,
-      note: "Hollow BW (confronto 50'') + Front Lever + Mobilità"
+      id: "init-3",
+      date: "2026-12-01",
+      gym: "Casa / Cantina",
+      sessionCode: "S1-GIO",
+      duration: 65,
+      rpe: 7.5,
+      loads: "20mm +16kg (5x7"), Trazioni +19kg",
+      elbow: 1.0,
+      gradeFlash: "",
+      gradeRedpoint: "",
+      notes: "Ottima tenuta su lista 20mm senza fastidio al gomito."
+    },
+    {
+      id: "init-4",
+      date: "2026-12-04",
+      gym: "Manga",
+      sessionCode: "S2-MAR",
+      duration: 80,
+      rpe: 8.0,
+      loads: "MoonBoard 40° + Manga 35°",
+      elbow: 1.0,
+      gradeFlash: "6B+",
+      gradeRedpoint: "6C+",
+      notes: "Chiuso 6C+ lavorato a 35° (Giallo Manga), primi movimenti sul 7A MoonBoard."
     }
   ],
-  tests: [
-    { id: "hang20", name: "Max Hang 20mm (+kg)", unit: "kg", hist: 30.0, val: 30.0, target1: 31.0, target2: 32.5, cap: "Forza", isAddedBW: true, epleyReps: 0, maxScale: 45 },
-    { id: "hang15", name: "Tenuta 15mm BW (s)", unit: "s", hist: 39.6, val: 39.6, target1: 42.0, target2: 45.0, cap: "Resistenza", isAddedBW: false, epleyReps: 0, maxScale: 55 },
-    { id: "sloper", name: "Presa Svasa / Sfera (kg)", unit: "kg", hist: 0.0, val: 24.0, target1: 26.0, target2: 28.0, cap: "Forza", isAddedBW: false, epleyReps: 0, maxScale: 40 },
-    { id: "pinch", name: "Pinch Mini Bar 90° (kg)", unit: "kg", hist: 0.0, val: 22.0, target1: 24.0, target2: 26.0, cap: "Forza", isAddedBW: false, epleyReps: 0, maxScale: 36 },
-    { id: "critforce", name: "Critical Force 7/3 (rip)", unit: "rip", hist: 0, val: 16, target1: 19, target2: 22, cap: "Resistenza", isAddedBW: false, epleyReps: 0, maxScale: 28 },
-    { id: "pull1rm", name: "Trazione 1RM (+kg)", unit: "kg", hist: 37.5, val: 37.5, target1: 38.5, target2: 40.0, cap: "Potenza", isAddedBW: true, epleyReps: 0, maxScale: 50 },
-    { id: "pullmax", name: "Max Trazioni BW (rip)", unit: "rip", hist: 19, val: 19, target1: 20, target2: 22, cap: "Resistenza", isAddedBW: false, epleyReps: 0, maxScale: 26 },
-    { id: "hollow", name: "Hollow Body Hold BW (s)", unit: "s", hist: 50, val: 50, target1: 55, target2: 60, cap: "Mobilita", isAddedBW: false, epleyReps: 0, maxScale: 70 },
-    { id: "frontlever", name: "Front Lever Prog. (s)", unit: "s", hist: 0, val: 8, target1: 11, target2: 14, cap: "Potenza", isAddedBW: false, epleyReps: 0, maxScale: 20 },
-    { id: "squat5", name: "Back Squat (5RM kg)", unit: "kg", hist: 87.5, val: 87.5, target1: 92.5, target2: 97.5, cap: "Forza", isAddedBW: false, epleyReps: 5, maxScale: 120 },
-    { id: "rdl10", name: "RDL (10RM kg)", unit: "kg", hist: 80.0, val: 80.0, target1: 85.0, target2: 90.0, cap: "Mobilita", isAddedBW: false, epleyReps: 10, maxScale: 120 },
-    { id: "bench5", name: "Panca Piana (5RM kg)", unit: "kg", hist: 65.0, val: 65.0, target1: 67.5, target2: 70.0, cap: "Forza", isAddedBW: false, epleyReps: 5, maxScale: 90 },
-    { id: "bulg10", name: "Bulgarian Split (10RM kg)", unit: "kg", hist: 22.5, val: 22.5, target1: 25.0, target2: 27.5, cap: "Potenza", isAddedBW: false, epleyReps: 10, maxScale: 38 },
-    { id: "calf10", name: "Calf Raise (10RM kg)", unit: "kg", hist: 18.5, val: 18.5, target1: 21.0, target2: 23.5, cap: "Resistenza", isAddedBW: false, epleyReps: 10, maxScale: 32 },
-    { id: "postchain", name: "Catena Post. (cm)", unit: "cm", hist: 21.0, val: 21.0, target1: 23.0, target2: 25.0, cap: "Mobilita", isAddedBW: false, epleyReps: 0, maxScale: 30 },
-    { id: "pancake", name: "Pancake (cm)", unit: "cm", hist: 101.0, val: 101.0, target1: 106.0, target2: 110.0, cap: "Mobilita", isAddedBW: false, epleyReps: 0, maxScale: 125 }
-  ],
-  macro: [
-    { w: 1, fase: "M0 · Test T0 (3gg)", plan: 1050 },
-    { w: 2, fase: "M1 · Carico 1", plan: 1500 },
-    { w: 3, fase: "M1 · Carico 2", plan: 1650 },
-    { w: 4, fase: "M1 · Picco M1", plan: 1750 },
-    { w: 5, fase: "M1 · SCARICO 1", plan: 880 },
-    { w: 6, fase: "M2 · Carico 1", plan: 1520 },
-    { w: 7, fase: "M2 · Carico 2", plan: 1650 },
-    { w: 8, fase: "M2 · Picco M2", plan: 1720 },
-    { w: 9, fase: "M2 · SCARICO 2", plan: 860 },
-    { w: 10, fase: "M3 · Carico 1", plan: 1480 },
-    { w: 11, fase: "M3 · Carico 2", plan: 1600 },
-    { w: 12, fase: "M3 · Picco M3", plan: 1660 },
-    { w: 13, fase: "M3 · SCARICO 3", plan: 840 },
-    { w: 14, fase: "M4 · Trasf. 1", plan: 1320 },
-    { w: 15, fase: "M4 · Trasf. 2", plan: 1180 },
-    { w: 16, fase: "M4 · TAPER 7A", plan: 700 }
-  ],
-  angles: [
-    { slope: "0°–10° Placca/Vert.", av: "6B+", lav: "7A", idxAv: 6.8, idxLav: 7.5 },
-    { slope: "15°–25° Strapiombo", av: "6B", lav: "6C+", idxAv: 6.5, idxLav: 7.3 },
-    { slope: "30°–35° Critico 1", av: "6A+", lav: "6C", idxAv: 6.3, idxLav: 7.0 },
-    { slope: "40° MoonBoard", av: "6A/6B", lav: "6C+", idxAv: 6.4, idxLav: 7.3 },
-    { slope: "45°+ Tetto/Manga", av: "6A", lav: "6B+", idxAv: 6.0, idxLav: 6.8 }
+  testHistory: [
+    { date: "2026-10-15", bw: 67.2, hang20: 19.5, pull1rm: 25.0, pinch: 16.5, squat: 80, tech: 7.0, endurance: 7.5 },
+    { date: "2026-11-10", bw: 67.0, hang20: 21.0, pull1rm: 26.5, pinch: 17.5, squat: 82.5, tech: 7.3, endurance: 7.8 },
+    { date: "2026-12-05", bw: 67.0, hang20: 22.0, pull1rm: 28.0, pinch: 18.0, squat: 85, tech: 7.5, endurance: 8.0 }
   ]
 };
 
-const SCHEDULE = [
-  { day: "Lunedì · CASA", title: "Gambe, Catena Post. & Mobilità", items: ["90/90 + Cossack + estensori avambraccio (3x15 leggero)", "Back Squat 4×5 (~82–85kg) o Bulgarian 3×8 (~22.5kg)", "RDL 4×6–8 (~80–85kg) o Single-Leg RDL 3×6", "Panca Piana 3×5 + Calf 3×10 + Pancake/Catena post. 10'"] },
-  { day: "Martedì · MANGA / MOON", title: "Angolo Critico & Limite 40°", items: ["Riscaldamento 25' su Verdi (<6B), piedi silenziosi", "MoonBoard 40°: 3–4 blocchi limite (6C+/7A), max 4 tentativi/blocco, rec 3'30''–4'", "Manga 30°–35°: 2–3 blocchi Gialli lavorati (stop se gomito >2/10)"] },
-  { day: "Mercoledì · RIPOSO", title: "Recupero SNC & Tendini", items: ["Riposo attivo/passivo + 10' mobilità dolce per tutela epicondilo"] },
-  { day: "Giovedì · CASA", title: "Forza Dita, Pinch, Tirata & Core", items: ["Riscaldamento Mini Bar + elastici (15–20')", "Max/No-Hang 20mm 4–5×7'' (84–88% totale, rec 3'30'')", "Svasa 35°/20° o Sfere 3–4×7'' + Pinch Mini Bar 90° 3×7''/braccio", "Trazioni esplosive 4×3 + Front Lever 4×6–8''"] },
-  { day: "Venerdì · RIPOSO", title: "Recupero Pre-Weekend", items: ["Riposo completo per freschezza dita, gomiti e sistema nervoso"] },
-  { day: "Sab/Dom · MANGA", title: "Lettura A Vista & Densità", items: ["6–8 blocchi nuovi (Verdi duri / Gialli), lettura 30'' da terra", "2 serie × 4 blocchi in sequenza (pausa 45'' tra blocchi, 6' tra serie)"] }
-];
-
 let state = loadState();
-let chartCap = null;
-let chartZone = null;
+let charts = {};
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    return { ...structuredClone(DEFAULT_STATE), ...parsed };
-  } catch (e) {
-    return structuredClone(DEFAULT_STATE);
-  }
+    const raw = localStorage.getItem("boulder_lab_v2");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_STATE, ...parsed };
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem("boulder_lab_v2", JSON.stringify(state));
 }
 
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2000);
-}
-
-function switchTab(tabId) {
-  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+function switchTab(tab) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("pane-" + tabId).classList.add("active");
-  document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add("active");
-  if (tabId === "radar") renderRadars();
-  if (tabId === "tests") renderTests();
-  if (tabId === "plan") renderPlan();
+  document.getElementById("view-" + tab).classList.add("active");
+  document.getElementById("nav-" + tab).classList.add("active");
+  if (tab === "radar") renderAllCharts();
+  if (tab === "plan") {
+    renderWeekView();
+    renderCriticalAngle();
+  }
 }
 
-function switchPlanSub(sub, el) {
-  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
-  el.classList.add("active");
-  document.querySelectorAll(".plan-sub-pane").forEach(p => p.style.display = "none");
-  document.getElementById("plan-" + sub).style.display = "block";
-}
-
-function updateLiveUA() {
-  const d = parseFloat(document.getElementById("inp-durata").value) || 0;
-  const r = parseFloat(document.getElementById("inp-rpe").value) || 0;
-  document.getElementById("live-ua").textContent = Math.round(d * r) + " UA";
-}
-
-function fillPresetSession() {
-  document.getElementById("inp-sede").value = "Casa";
-  document.getElementById("inp-focus").value = "Forza";
-  document.getElementById("inp-zone").value = "Dita";
-  document.getElementById("inp-tipo").value = "BM1000 20mm + Mini Bar Pinch + Front Lever";
-  document.getElementById("inp-durata").value = 65;
-  document.getElementById("inp-rpe").value = 7.5;
-  document.getElementById("inp-carichi").value = "+18kg 20mm, Pinch 18kg, FL Adv Tuck";
-  document.getElementById("inp-grado").value = "-";
-  document.getElementById("inp-gomito").value = "5";
-  document.getElementById("inp-note").value = "Gomito ok, zero fastidio su pinch";
-  updateLiveUA();
-}
-
-function addSession(e) {
-  e.preventDefault();
-  const s = {
-    id: "s_" + Date.now(),
-    date: document.getElementById("inp-data").value,
-    week: parseInt(document.getElementById("inp-sett").value, 10) || 1,
-    sede: document.getElementById("inp-sede").value,
-    focus: document.getElementById("inp-focus").value,
-    zone: document.getElementById("inp-zone").value,
-    tipo: document.getElementById("inp-tipo").value.trim(),
-    durata: parseFloat(document.getElementById("inp-durata").value) || 0,
-    rpe: parseFloat(document.getElementById("inp-rpe").value) || 0,
-    carichi: document.getElementById("inp-carichi").value.trim() || "-",
-    grado: document.getElementById("inp-grado").value.trim() || "-",
-    gomito: parseInt(document.getElementById("inp-gomito").value, 10) || 5,
-    note: document.getElementById("inp-note").value.trim()
-  };
-  state.sessions.unshift(s);
-  saveState();
-  renderLog();
-  showToast("Seduta salvata (" + Math.round(s.durata * s.rpe) + " UA)");
-}
-
-function deleteSession(id) {
-  state.sessions = state.sessions.filter(x => x.id !== id);
-  saveState();
-  renderLog();
-  showToast("Seduta rimossa");
-}
-
-function setSedeFilter(sede, el) {
-  state.sedeFilter = sede;
-  document.querySelectorAll("#sede-filters .chip").forEach(c => c.classList.remove("active"));
-  el.classList.add("active");
-  renderSessionsList();
-}
-
-function computeACWR() {
-  const sorted = [...state.sessions].sort((a, b) => a.date.localeCompare(b.date));
-  if (!sorted.length) return { load7: 0, acwr: null };
-  const lastDate = new Date(sorted[sorted.length - 1].date + "T12:00:00");
-  const msDay = 86400000;
-  let load7 = 0;
-  let load28 = 0;
-  sorted.forEach(s => {
-    const dt = new Date(s.date + "T12:00:00");
-    const diffDays = (lastDate - dt) / msDay;
-    const ua = (s.durata || 0) * (s.rpe || 0);
-    if (diffDays >= 0 && diffDays < 7) load7 += ua;
-    if (diffDays >= 0 && diffDays < 28) load28 += ua;
+function switchPlanSub(sub) {
+  ["weeks", "macro", "angle"].forEach(s => {
+    document.getElementById("planSub-" + s).style.display = (s === sub) ? "block" : "none";
+    document.getElementById("subBtn-" + s).classList.toggle("active", s === sub);
   });
-  const weeklyAvg = load28 / 4;
-  const acwr = weeklyAvg > 0 ? load7 / weeklyAvg : null;
-  return { load7: Math.round(load7), acwr };
+  if (sub === "angle") renderCriticalAngle();
 }
 
-function renderLog() {
-  document.getElementById("hdr-bw").textContent = state.bw.toFixed(1) + " kg";
-  const { load7, acwr } = computeACWR();
-  document.getElementById("kpi-load7").textContent = load7;
-  const acwrEl = document.getElementById("kpi-acwr");
-  const acwrSt = document.getElementById("kpi-acwr-st");
-  if (acwr === null) {
-    acwrEl.textContent = "-";
-    acwrSt.textContent = "In attesa dati";
-  } else {
-    acwrEl.textContent = acwr.toFixed(2);
-    if (acwr > 1.35) {
-      acwrEl.style.color = "var(--rose)";
-      acwrSt.style.color = "var(--rose)";
-      acwrSt.textContent = "Sovraccarico (>1.35)";
-    } else if (acwr < 0.80) {
-      acwrEl.style.color = "var(--sage)";
-      acwrSt.style.color = "var(--sage)";
-      acwrSt.textContent = "Scarico / Taper";
-    } else {
-      acwrEl.style.color = "var(--amber)";
-      acwrSt.style.color = "var(--sage)";
-      acwrSt.textContent = "Zona Ottimale";
-    }
-  }
-
-  const elbowEl = document.getElementById("kpi-elbow");
-  if (state.sessions.length) {
-    const avgElbow = (state.sessions.reduce((acc, x) => acc + (x.gomito || 5), 0) / state.sessions.length).toFixed(1);
-    elbowEl.textContent = avgElbow + "/5";
-    elbowEl.style.color = parseFloat(avgElbow) >= 4 ? "var(--sage)" : "var(--amber)";
-  } else {
-    elbowEl.textContent = "-";
-  }
-
-  renderSessionsList();
+function onSessionSelect() {
+  const code = document.getElementById("logSessionType").value;
+  const meta = SESSION_META[code] || SESSION_META["EXTRA-BOULDER"];
+  document.getElementById("autoDerivedBadges").innerHTML = `
+    <span class="badge">Stimolo: ${meta.stimulus}</span>
+    <span class="badge amber">Zona: ${meta.zone}</span>
+  `;
 }
 
-function renderSessionsList() {
-  const container = document.getElementById("sessions-list");
-  const filtered = state.sessions
-    .filter(s => state.sedeFilter === "Tutte" || s.sede === state.sedeFilter)
-    .sort((a, b) => b.date.localeCompare(a.date));
+function addLog() {
+  const date = document.getElementById("logDate").value || new Date().toISOString().slice(0, 10);
+  const gym = document.getElementById("logGym").value;
+  const sessionCode = document.getElementById("logSessionType").value;
+  const duration = parseFloat(document.getElementById("logDuration").value) || 60;
+  const rpe = parseFloat(document.getElementById("logRpe").value) || 7;
+  const loads = document.getElementById("logLoads").value.trim();
+  const elbow = parseFloat(document.getElementById("logElbow").value) || 0;
+  const gradeFlash = document.getElementById("logGradeFlash").value;
+  const gradeRedpoint = document.getElementById("logGradeRedpoint").value;
+  const notes = document.getElementById("logNotes").value.trim();
 
-  if (!filtered.length) {
-    container.innerHTML = `<div class="card"><p class="card-sub">Nessuna seduta per il filtro selezionato.</p></div>`;
-    return;
+  state.logs.unshift({
+    id: "log-" + Date.now(),
+    date, gym, sessionCode, duration, rpe, loads, elbow, gradeFlash, gradeRedpoint, notes
+  });
+  state.logs.sort((a, b) => b.date.localeCompare(a.date));
+  saveState();
+  renderLogs();
+  renderCriticalAngle();
+  alert("Seduta salvata nel Logbook!");
+}
+
+function deleteLog(id) {
+  if (!confirm("Eliminare questa seduta dal logbook?")) return;
+  state.logs = state.logs.filter(l => l.id !== id);
+  saveState();
+  renderLogs();
+  renderCriticalAngle();
+}
+
+function renderLogs() {
+  const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+  const refDate = sorted.length ? new Date(sorted[0].date) : new Date();
+  let ua7 = 0, ua28 = 0;
+
+  sorted.forEach(l => {
+    const d = new Date(l.date);
+    const diffDays = (refDate - d) / (1000 * 3600 * 24);
+    const ua = (l.duration || 0) * (l.rpe || 0);
+    if (diffDays >= 0 && diffDays <= 7) ua7 += ua;
+    if (diffDays >= 0 && diffDays <= 28) ua28 += ua;
+  });
+
+  document.getElementById("kpi7d").textContent = Math.round(ua7);
+  const chronicWeekly = ua28 / 4;
+  const acwr = chronicWeekly > 0 ? (ua7 / chronicWeekly) : 1.0;
+  const acwrEl = document.getElementById("kpiAcwr");
+  const acwrSub = document.getElementById("kpiAcwrSub");
+  acwrEl.textContent = acwr.toFixed(2);
+  acwrEl.className = "kpi-val " + (acwr > 1.35 ? "bad" : (acwr > 1.15 ? "warn" : "ok"));
+  acwrSub.textContent = acwr > 1.35 ? "Sovraccarico (>1.35)" : (acwr < 0.8 ? "Carico basso" : "Zona ottimale");
+
+  if (sorted.length) {
+    const lastElbow = sorted[0].elbow ?? 0;
+    const avgElbow = sorted.slice(0, 5).reduce((s, x) => s + (x.elbow || 0), 0) / Math.min(5, sorted.length);
+    const elEl = document.getElementById("kpiElbow");
+    elEl.textContent = `${lastElbow}/10`;
+    elEl.className = "kpi-val " + (lastElbow > 3 ? "bad" : (lastElbow > 2 ? "warn" : "ok"));
+    elEl.nextElementSibling.textContent = `Media 5 sed: ${avgElbow.toFixed(1)}`;
   }
 
-  container.innerHTML = filtered.map(s => {
-    const ua = Math.round((s.durata || 0) * (s.rpe || 0));
-    const elbowCls = s.gomito >= 4 ? "tag-sage" : (s.gomito === 3 ? "tag-amber" : "tag-rose");
+  document.getElementById("logCountLabel").textContent = `${sorted.length} sedute`;
+  const container = document.getElementById("logList");
+  container.innerHTML = sorted.map(l => {
+    const meta = SESSION_META[l.sessionCode] || { label: l.sessionCode, stimulus: "Allenamento", zone: "" };
+    const ua = Math.round((l.duration || 0) * (l.rpe || 0));
+    const grades = [
+      l.gradeFlash ? `Flash: ${l.gradeFlash}` : "",
+      l.gradeRedpoint ? `Lav: ${l.gradeRedpoint}` : ""
+    ].filter(Boolean).join(" · ");
     return `
-      <div class="session-item">
-        <div class="session-top">
+      <div class="log-item">
+        <div class="log-head">
           <div>
-            <div class="session-date">${s.date} · Sett. ${s.week} · ${s.sede}</div>
-            <div class="session-title">${escapeHtml(s.tipo)}</div>
+            <div class="log-title">${meta.label}</div>
+            <div class="log-meta">${l.date} · <strong>${l.gym}</strong> · ${l.duration}' × sRPE ${l.rpe} = <strong>${ua} UA</strong></div>
           </div>
-          <button class="btn btn-sm btn-danger" onclick="deleteSession('${s.id}')">×</button>
+          <button class="del-btn" onclick="deleteLog('${l.id}')" title="Elimina">✕</button>
         </div>
-        <div class="session-meta">
-          <span class="tag tag-amber">${ua} UA (${s.durata}' × RPE ${s.rpe})</span>
-          <span class="tag tag-sky">${s.focus}</span>
-          <span class="tag ${elbowCls}">Gomito ${s.gomito}/5</span>
-          ${s.carichi && s.carichi !== "-" ? `<span class="tag">${escapeHtml(s.carichi)}</span>` : ""}
-          ${s.grado && s.grado !== "-" ? `<span class="tag">${escapeHtml(s.grado)}</span>` : ""}
+        <div class="auto-badges" style="margin-bottom:5px;">
+          <span class="badge">${meta.stimulus}</span>
+          ${grades ? `<span class="badge green">${grades}</span>` : ""}
+          <span class="badge ${l.elbow > 2 ? 'red' : 'amber'}">Gomito: ${l.elbow}/10</span>
         </div>
-        ${s.note ? `<p class="card-sub" style="margin-top:8px;">${escapeHtml(s.note)}</p>` : ""}
+        ${l.loads ? `<div style="font-size:12.5px; color:#e2e8f0; margin-bottom:3px;"><strong>Carichi:</strong> ${l.loads}</div>` : ""}
+        ${l.notes ? `<div class="sub-muted">${l.notes}</div>` : ""}
       </div>
     `;
   }).join("");
 }
 
-function getRadarScores(daysWindow) {
-  const caps = ["Forza", "Potenza", "Resistenza", "Tecnica", "Mobilita"];
-  const zones = ["Dita", "Spalle/Tirata", "Gambe/Anca", "0-25°", "30-35°", "40°+"];
-
-  const perfByCap = { Forza: [], Potenza: [], Resistenza: [], Tecnica: [], Mobilita: [] };
-  state.tests.forEach(t => {
-    const eff = t.isAddedBW ? (state.bw + t.val) : t.val;
-    const maxRef = t.isAddedBW ? (state.bw + t.maxScale) : t.maxScale;
-    const score = Math.max(0, Math.min(100, Math.round((eff / maxRef) * 100)));
-    if (perfByCap[t.cap]) perfByCap[t.cap].push(score);
-  });
-  const avgAngle = state.angles.reduce((acc, a) => acc + ((a.idxLav - 5.5) / 2.5) * 100, 0) / state.angles.length;
-  perfByCap["Tecnica"].push(Math.max(0, Math.min(100, Math.round(avgAngle))));
-
-  const perfCapArr = caps.map(c => {
-    const arr = perfByCap[c];
-    return arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 50;
-  });
-
-  const sorted = [...state.sessions].sort((a, b) => a.date.localeCompare(b.date));
-  const refDate = sorted.length ? new Date(sorted[sorted.length - 1].date + "T12:00:00") : new Date();
-  const msDay = 86400000;
-
-  const loadCapRaw = { Forza: 0, Potenza: 0, Resistenza: 0, Tecnica: 0, Mobilita: 0 };
-  const loadZoneRaw = { "Dita": 0, "Spalle/Tirata": 0, "Gambe/Anca": 0, "0-25°": 0, "30-35°": 0, "40°+": 0 };
-
-  state.sessions.forEach(s => {
-    const dt = new Date(s.date + "T12:00:00");
-    const diff = (refDate - dt) / msDay;
-    if (diff >= 0 && diff < daysWindow) {
-      const ua = (s.durata || 0) * (s.rpe || 0);
-      if (loadCapRaw[s.focus] !== undefined) loadCapRaw[s.focus] += ua;
-      if (loadZoneRaw[s.zone] !== undefined) loadZoneRaw[s.zone] += ua;
-    }
-  });
-
-  const maxCapUA = Math.max(100, ...Object.values(loadCapRaw));
-  const loadCapArr = caps.map(c => Math.round((loadCapRaw[c] / maxCapUA) * 100));
-
-  const maxZoneUA = Math.max(100, ...Object.values(loadZoneRaw));
-  const loadZoneArr = zones.map(z => Math.round((loadZoneRaw[z] / maxZoneUA) * 100));
-
-  const perfZoneArr = [
-    perfCapArr[0],
-    perfCapArr[1],
-    perfCapArr[4],
-    Math.min(100, perfCapArr[3] + 5),
-    Math.max(0, perfCapArr[3] - 4),
-    Math.round((perfCapArr[0] + perfCapArr[1]) / 2)
-  ];
-
-  return { caps, perfCapArr, loadCapArr, zones, perfZoneArr, loadZoneArr };
+function changeWeek(delta) {
+  state.currentWeekIndex = (state.currentWeekIndex + delta + WEEKLY_PLANS.length) % WEEKLY_PLANS.length;
+  saveState();
+  renderWeekView();
 }
 
-function renderRadars() {
-  const daysWindow = parseInt(document.getElementById("radar-window").value, 10) || 28;
-  const { caps, perfCapArr, loadCapArr, zones, perfZoneArr, loadZoneArr } = getRadarScores(daysWindow);
-
-  const radarOpts = {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      r: {
-        min: 0,
-        max: 100,
-        ticks: { stepSize: 25, color: "#94a3b8", backdropColor: "transparent", font: { size: 10 } },
-        grid: { color: "#2a3a5c" },
-        angleLines: { color: "#2a3a5c" },
-        pointLabels: { color: "#f1f5f9", font: { size: 11, weight: "600" } }
-      }
-    },
-    plugins: {
-      legend: { labels: { color: "#f1f5f9", boxWidth: 12, font: { size: 11 } } }
-    }
-  };
-
-  if (chartCap) chartCap.destroy();
-  chartCap = new Chart(document.getElementById("radarCapacitaChart"), {
-    type: "radar",
-    data: {
-      labels: caps,
-      datasets: [
-        {
-          label: "Performance Reale",
-          data: perfCapArr,
-          borderColor: "#f59e0b",
-          backgroundColor: "rgba(245, 158, 11, 0.24)",
-          borderWidth: 2,
-          pointBackgroundColor: "#f59e0b"
-        },
-        {
-          label: "Carico Allenante",
-          data: loadCapArr,
-          borderColor: "#34d399",
-          backgroundColor: "rgba(52, 211, 153, 0.18)",
-          borderWidth: 2,
-          borderDash: [4, 3],
-          pointBackgroundColor: "#34d399"
-        }
-      ]
-    },
-    options: radarOpts
-  });
-
-  if (chartZone) chartZone.destroy();
-  chartZone = new Chart(document.getElementById("radarZoneChart"), {
-    type: "radar",
-    data: {
-      labels: zones,
-      datasets: [
-        {
-          label: "Performance Reale",
-          data: perfZoneArr,
-          borderColor: "#f59e0b",
-          backgroundColor: "rgba(245, 158, 11, 0.22)",
-          borderWidth: 2,
-          pointBackgroundColor: "#f59e0b"
-        },
-        {
-          label: "Carico Allenante",
-          data: loadZoneArr,
-          borderColor: "#38bdf8",
-          backgroundColor: "rgba(56, 189, 248, 0.18)",
-          borderWidth: 2,
-          borderDash: [4, 3],
-          pointBackgroundColor: "#38bdf8"
-        }
-      ]
-    },
-    options: radarOpts
-  });
-
-  const diagBody = document.getElementById("radar-diag-body");
-  diagBody.innerHTML = caps.map((c, i) => {
-    const p = perfCapArr[i];
-    const l = loadCapArr[i];
-    const gap = p - l;
-    let label = "Allineato";
-    let cls = "tag-sage";
-    if (gap > 25) { label = "Poco stimolo"; cls = "tag-amber"; }
-    else if (gap < -25) { label = "Alto carico"; cls = "tag-rose"; }
-    return `
-      <tr>
-        <td><strong>${c}</strong></td>
-        <td class="num">${p}</td>
-        <td class="num">${l}</td>
-        <td class="num">${gap > 0 ? "+" + gap : gap}</td>
-        <td><span class="tag ${cls}">${label}</span></td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function epley1RM(weight, reps) {
-  if (!reps || reps <= 1) return weight;
-  return weight * (1 + reps / 30);
-}
-
-function updateBW(val) {
-  const num = parseFloat(val);
-  if (!isNaN(num) && num > 30 && num < 150) {
-    state.bw = num;
-    saveState();
-    renderLog();
-    renderTests();
-    showToast("Peso corporeo aggiornato: " + num.toFixed(1) + " kg");
-  }
-}
-
-function updateTestVal(id, newVal) {
-  const t = state.tests.find(x => x.id === id);
-  const num = parseFloat(newVal);
-  if (t && !isNaN(num)) {
-    t.val = num;
-    saveState();
-    renderTests();
-  }
-}
-
-function renderTests() {
-  const tbody = document.getElementById("tests-table-body");
-  tbody.innerHTML = state.tests.map(t => {
-    let metricStr = "";
-    if (t.isAddedBW) {
-      const pct = (((state.bw + t.val) / state.bw) * 100).toFixed(0);
-      metricStr = pct + "% BW";
-    } else if (t.epleyReps > 0) {
-      metricStr = epley1RM(t.val, t.epleyReps).toFixed(1) + " kg";
-    } else {
-      metricStr = t.val + " " + t.unit;
-    }
-    return `
-      <tr>
-        <td><strong>${escapeHtml(t.name)}</strong></td>
-        <td class="num" style="color:var(--muted)">${t.hist}</td>
-        <td class="num"><input class="inline-inp" type="number" step="0.5" value="${t.val}" onchange="updateTestVal('${t.id}', this.value)"></td>
-        <td class="num" style="color:var(--amber); font-weight:700">${metricStr}</td>
-        <td class="num">${t.target1}</td>
-      </tr>
-    `;
-  }).join("");
-
-  const pctBody = document.getElementById("pct-table-body");
-  const getVal = id => (state.tests.find(x => x.id === id)?.val) || 0;
-  const pctRows = [
-    { label: "Max Hang 20mm (+kg)", base: state.bw + getVal("hang20"), subBW: true },
-    { label: "Svasa / Sfera (kg)", base: getVal("sloper"), subBW: false },
-    { label: "Pinch 90° (kg)", base: getVal("pinch"), subBW: false },
-    { label: "Trazioni (+kg)", base: state.bw + getVal("pull1rm"), subBW: true },
-    { label: "Squat (1RM est.)", base: epley1RM(getVal("squat5"), 5), subBW: false },
-    { label: "RDL (1RM est.)", base: epley1RM(getVal("rdl10"), 10), subBW: false },
-    { label: "Panca (1RM est.)", base: epley1RM(getVal("bench5"), 5), subBW: false }
-  ];
-  const pcts = [0.60, 0.75, 0.82, 0.88, 0.92];
-  pctBody.innerHTML = pctRows.map(r => {
-    const fmt = v => {
-      const raw = r.subBW ? (v * r.base - state.bw) : (v * r.base);
-      const rounded = (Math.round(raw * 2) / 2).toFixed(1);
-      return (r.subBW && parseFloat(rounded) > 0) ? "+" + rounded : rounded;
-    };
-    return `
-      <tr>
-        <td><strong>${r.label}</strong></td>
-        <td class="num">${r.base.toFixed(1)}</td>
-        ${pcts.map(p => `<td class="num">${fmt(p)}</td>`).join("")}
-      </tr>
-    `;
-  }).join("");
-}
-
-function renderPlan() {
-  const realByWeek = {};
-  state.sessions.forEach(s => {
-    const w = parseInt(s.week, 10) || 1;
-    realByWeek[w] = (realByWeek[w] || 0) + (s.durata || 0) * (s.rpe || 0);
-  });
-
-  const macroBody = document.getElementById("macro-table-body");
-  macroBody.innerHTML = state.macro.map((m, idx) => {
-    const real = Math.round(realByWeek[m.w] || 0);
-    const startIdx = Math.max(0, idx - 3);
-    let sum4 = 0;
-    for (let k = startIdx; k <= idx; k++) {
-      sum4 += Math.round(realByWeek[state.macro[k].w] || 0);
-    }
-    const avg4 = sum4 / (idx - startIdx + 1);
-    const acwr = (real > 0 && avg4 > 0) ? (real / avg4) : null;
-    let stText = "In attesa";
-    let cls = "tag";
-    if (acwr !== null) {
-      if (acwr > 1.35) { stText = "Sovraccarico"; cls = "tag tag-rose"; }
-      else if (acwr < 0.80) { stText = "Scarico/Taper"; cls = "tag tag-sage"; }
-      else { stText = "Ottimale"; cls = "tag tag-amber"; }
-    }
-    return `
-      <tr>
-        <td><strong>S${m.w}</strong></td>
-        <td>${m.fase}</td>
-        <td class="num">${m.plan}</td>
-        <td class="num">${real > 0 ? real : "-"}</td>
-        <td class="num">${acwr !== null ? acwr.toFixed(2) : "-"}</td>
-        <td><span class="${cls}">${stText}</span></td>
-      </tr>
-    `;
-  }).join("");
-
-  document.getElementById("schedule-cards").innerHTML = SCHEDULE.map(sc => `
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <span class="tag tag-amber">${sc.day}</span>
-          <h3 class="card-title" style="margin-top:6px;">${sc.title}</h3>
-        </div>
-      </div>
-      <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:13px; display:flex; flex-direction:column; gap:5px;">
-        ${sc.items.map(it => `<li>${escapeHtml(it)}</li>`).join("")}
-      </ul>
+function renderWeekView() {
+  const wk = WEEKLY_PLANS[state.currentWeekIndex] || WEEKLY_PLANS[0];
+  document.getElementById("weekNavTitle").textContent = wk.title;
+  document.getElementById("weekNavSub").textContent = wk.subtitle;
+  document.getElementById("weekDaysContainer").innerHTML = wk.days.map(d => `
+    <div class="day-card">
+      <div class="day-tag">${d.tag}</div>
+      <h4>${d.title}</h4>
+      <ul>${d.items.map(i => `<li>${i}</li>`).join("")}</ul>
     </div>
   `).join("");
+}
 
-  document.getElementById("angle-table-body").innerHTML = state.angles.map(a => {
-    const gap = (a.idxAv - a.idxLav).toFixed(1);
+function saveTestSnapshot() {
+  const latest = getLatestTest();
+  const snap = {
+    date: document.getElementById("tDate").value || new Date().toISOString().slice(0, 10),
+    bw: parseFloat(document.getElementById("tBw").value) || latest.bw,
+    hang20: parseFloat(document.getElementById("tHang20").value) || latest.hang20,
+    pull1rm: parseFloat(document.getElementById("tPull1rm").value) || latest.pull1rm,
+    pinch: parseFloat(document.getElementById("tPinch").value) || latest.pinch,
+    squat: parseFloat(document.getElementById("tSquat").value) || latest.squat,
+    tech: parseFloat(document.getElementById("tTechScore").value) || latest.tech,
+    endurance: parseFloat(document.getElementById("tEnduranceScore").value) || latest.endurance
+  };
+  state.testHistory.push(snap);
+  state.testHistory.sort((a, b) => a.date.localeCompare(b.date));
+  saveState();
+  populateTestInputs();
+  renderTestHistory();
+  alert("Massimali aggiornati! I grafici Radar e nel tempo sono stati ricalcolati.");
+}
+
+function getLatestTest() {
+  const arr = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
+  return arr[arr.length - 1] || DEFAULT_STATE.testHistory[2];
+}
+
+function populateTestInputs() {
+  const t = getLatestTest();
+  document.getElementById("hdrBw").textContent = `${t.bw.toFixed(1)} kg`;
+  document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("tBw").value = t.bw;
+  document.getElementById("tHang20").value = t.hang20;
+  document.getElementById("tPull1rm").value = t.pull1rm;
+  document.getElementById("tPinch").value = t.pinch;
+  document.getElementById("tSquat").value = t.squat;
+  document.getElementById("tTechScore").value = t.tech;
+  document.getElementById("tEnduranceScore").value = t.endurance;
+}
+
+function renderTestHistory() {
+  const arr = [...state.testHistory].sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById("testHistoryList").innerHTML = arr.map(t => `
+    <div class="log-item">
+      <div class="log-title">${t.date} · Peso ${t.bw} kg</div>
+      <div class="log-meta">20mm: <strong>+${t.hang20} kg</strong> (${((t.hang20/t.bw)*100).toFixed(0)}%) · Trazione: <strong>+${t.pull1rm} kg</strong> · Pinch: <strong>${t.pinch} kg</strong> · Squat: <strong>${t.squat} kg</strong></div>
+    </div>
+  `).join("");
+}
+
+function computeCriticalAngleStats() {
+  // Baseline iniziale (placca 6C+, 30-35° 6C+, 40° 6C) poi aggiornata dinamicamente dai log
+  const stats = {
+    "0-25":  { label: "Placca / Verticale (0°–25°)", maxFlash: 4, maxRp: 6, count: 0, series: [] },
+    "30-35": { label: "Strapiombo Medio (30°–35°)", maxFlash: 3, maxRp: 6, count: 0, series: [] },
+    "40":    { label: "MoonBoard / Tetto (40°)",    maxFlash: 3, maxRp: 5, count: 0, series: [] }
+  };
+
+  const sorted = [...state.logs].sort((a, b) => a.date.localeCompare(b.date));
+  sorted.forEach(l => {
+    const meta = SESSION_META[l.sessionCode] || {};
+    const fVal = GRADE_SCALE[l.gradeFlash] || 0;
+    const rVal = GRADE_SCALE[l.gradeRedpoint] || 0;
+    const best = Math.max(fVal, rVal);
+    if (!best) return;
+
+    let buckets = [];
+    if (meta.angleBucket === "0-25") buckets = ["0-25"];
+    else if (meta.angleBucket === "30-35") buckets = ["30-35"];
+    else if (meta.angleBucket === "40") buckets = ["40"];
+    else if (meta.angleBucket === "30-40") buckets = ["30-35", "40"];
+
+    buckets.forEach(b => {
+      stats[b].count += 1;
+      if (fVal > stats[b].maxFlash) stats[b].maxFlash = fVal;
+      if (rVal > stats[b].maxRp) stats[b].maxRp = rVal;
+      stats[b].series.push({ date: l.date, val: best });
+    });
+  });
+
+  return stats;
+}
+
+function renderCriticalAngle() {
+  const stats = computeCriticalAngleStats();
+  const tbody = document.getElementById("angleTableBody");
+  if (!tbody) return;
+
+  tbody.innerHTML = Object.entries(stats).map(([key, s]) => {
+    const gap = s.maxRp - 7; // rispetto al 7A
+    const badge = gap >= 0
+      ? `<span class="badge green">Target 7A OK</span>`
+      : `<span class="badge amber">Gap ${Math.abs(gap)} gradi</span>`;
     return `
       <tr>
-        <td><strong>${a.slope}</strong></td>
-        <td>${a.av}</td>
-        <td>${a.lav}</td>
-        <td class="num">${a.idxAv.toFixed(1)}</td>
-        <td class="num">${a.idxLav.toFixed(1)}</td>
-        <td class="num" style="color:${parseFloat(gap) <= -0.8 ? "var(--rose)" : "var(--muted)"}; font-weight:700">${gap}</td>
+        <td><strong>${s.label}</strong></td>
+        <td>${NUM_TO_GRADE[s.maxFlash] || "—"}</td>
+        <td><strong>${NUM_TO_GRADE[s.maxRp] || "—"}</strong></td>
+        <td>${s.count} sed.</td>
+        <td>${badge}</td>
       </tr>
     `;
   }).join("");
+
+  renderAngleTimeChart("angleTimeChartPlan", stats);
 }
 
-function exportJSON() {
+function destroyChart(id) {
+  if (charts[id]) {
+    charts[id].destroy();
+    delete charts[id];
+  }
+}
+
+function renderAllCharts() {
+  const target = document.getElementById("targetGradeSelect").value || state.targetGrade || "7A";
+  state.targetGrade = target;
+  saveState();
+
+  const bench = TARGET_BENCHMARKS[target];
+  const latest = getLatestTest();
+  const angleStats = computeCriticalAngleStats();
+
+  const targetHangKg = latest.bw * bench.hang20Pct;
+  const targetPullKg = latest.bw * bench.pullPct;
+
+  const pctDita = Math.min(115, Math.round((latest.hang20 / targetHangKg) * 100));
+  const pctTirata = Math.min(115, Math.round((latest.pull1rm / targetPullKg) * 100));
+  const pctPinch = Math.min(115, Math.round((latest.pinch / bench.pinchKg) * 100));
+  const pctTech = Math.min(115, Math.round((latest.tech / bench.tech) * 100));
+  const pctEnd = Math.min(115, Math.round((latest.endurance / bench.endurance) * 100));
+  const bestOverhang = Math.max(angleStats["30-35"].maxRp, angleStats["40"].maxRp);
+  const pctRfdAngle = Math.min(115, Math.round((bestOverhang / bench.angle40Grade) * 100));
+
+  const labels = [
+    "Forza Dita 20mm",
+    "Tirata Zavorrata",
+    "Pinch / Pollice",
+    "Angolo Critico 35°–40°",
+    "Tecnica Piedi",
+    "Resistenza / Densità"
+  ];
+  const values = [pctDita, pctTirata, pctPinch, pctRfdAngle, pctTech, pctEnd];
+
+  document.getElementById("radarGapSummary").innerHTML = labels.map((lbl, idx) => {
+    const v = values[idx];
+    const cls = v >= 95 ? "green" : (v >= 82 ? "amber" : "red");
+    return `<span class="badge ${cls}">${lbl}: ${v}%</span>`;
+  }).join("");
+
+  destroyChart("radarChart");
+  charts["radarChart"] = new Chart(document.getElementById("radarChart"), {
+    type: "radar",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: `Attuale vs ${target}`,
+          data: values,
+          backgroundColor: "rgba(245, 158, 11, 0.24)",
+          borderColor: "#f59e0b",
+          pointBackgroundColor: "#f59e0b",
+          borderWidth: 2
+        },
+        {
+          label: `Richiesta Target ${target} (100%)`,
+          data: [100, 100, 100, 100, 100, 100],
+          backgroundColor: "rgba(56, 189, 248, 0.06)",
+          borderColor: "#38bdf8",
+          borderDash: [5, 5],
+          pointRadius: 0,
+          borderWidth: 1.5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0,
+          max: 110,
+          ticks: { stepSize: 25, color: "#94a3b8", backdropColor: "transparent", font: { size: 10 } },
+          grid: { color: "rgba(148, 163, 184, 0.2)" },
+          angleLines: { color: "rgba(148, 163, 184, 0.2)" },
+          pointLabels: { color: "#e2e8f0", font: { size: 11, weight: "600" } }
+        }
+      },
+      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } }
+    }
+  });
+
+  // Grafico 2: Grado Max nel tempo (A vista/Flash vs Lavorato)
+  const sortedLogs = [...state.logs].sort((a, b) => a.date.localeCompare(b.date));
+  const gradeLogs = sortedLogs.filter(l => l.gradeFlash || l.gradeRedpoint);
+  destroyChart("gradeTimeChart");
+  charts["gradeTimeChart"] = new Chart(document.getElementById("gradeTimeChart"), {
+    type: "line",
+    data: {
+      labels: gradeLogs.map(l => l.date.slice(5)),
+      datasets: [
+        {
+          label: "Lavorato Max",
+          data: gradeLogs.map(l => GRADE_SCALE[l.gradeRedpoint] || null),
+          borderColor: "#f59e0b",
+          backgroundColor: "#f59e0b",
+          tension: 0.25,
+          spanGaps: true
+        },
+        {
+          label: "A Vista / Flash Max",
+          data: gradeLogs.map(l => GRADE_SCALE[l.gradeFlash] || null),
+          borderColor: "#10b981",
+          backgroundColor: "#10b981",
+          tension: 0.25,
+          spanGaps: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 2, max: 10,
+          ticks: {
+            stepSize: 1,
+            color: "#94a3b8",
+            callback: v => NUM_TO_GRADE[v] || ""
+          },
+          grid: { color: "rgba(148, 163, 184, 0.15)" }
+        },
+        x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
+      },
+      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } }
+    }
+  });
+
+  // Grafico 3: Massimali nel tempo
+  const tests = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
+  destroyChart("loadsTimeChart");
+  charts["loadsTimeChart"] = new Chart(document.getElementById("loadsTimeChart"), {
+    type: "line",
+    data: {
+      labels: tests.map(t => t.date.slice(5)),
+      datasets: [
+        { label: "Dita 20mm (+kg)", data: tests.map(t => t.hang20), borderColor: "#f59e0b", tension: 0.25 },
+        { label: "Trazione (+kg)", data: tests.map(t => t.pull1rm), borderColor: "#38bdf8", tension: 0.25 },
+        { label: "Pinch (kg)", data: tests.map(t => t.pinch), borderColor: "#a855f7", tension: 0.25 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148, 163, 184, 0.15)" } },
+        x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
+      },
+      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } }
+    }
+  });
+
+  // Grafico 4: Angolo Critico nel tempo
+  renderAngleTimeChart("angleTimeChart", angleStats);
+}
+
+function renderAngleTimeChart(canvasId, angleStats) {
+  const el = document.getElementById(canvasId);
+  if (!el) return;
+
+  const allDates = Array.from(new Set([
+    ...angleStats["0-25"].series.map(s => s.date),
+    ...angleStats["30-35"].series.map(s => s.date),
+    ...angleStats["40"].series.map(s => s.date)
+  ])).sort();
+
+  const mapSeries = (arr) => allDates.map(d => {
+    const found = arr.filter(x => x.date === d);
+    return found.length ? Math.max(...found.map(f => f.val)) : null;
+  });
+
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(el, {
+    type: "line",
+    data: {
+      labels: allDates.length ? allDates.map(d => d.slice(5)) : ["Baseline"],
+      datasets: [
+        {
+          label: "Placca / Vert. 0°–25°",
+          data: allDates.length ? mapSeries(angleStats["0-25"].series) : [angleStats["0-25"].maxRp],
+          borderColor: "#10b981",
+          tension: 0.25,
+          spanGaps: true
+        },
+        {
+          label: "Strapiombo 30°–35°",
+          data: allDates.length ? mapSeries(angleStats["30-35"].series) : [angleStats["30-35"].maxRp],
+          borderColor: "#f59e0b",
+          tension: 0.25,
+          spanGaps: true
+        },
+        {
+          label: "MoonBoard / 40°",
+          data: allDates.length ? mapSeries(angleStats["40"].series) : [angleStats["40"].maxRp],
+          borderColor: "#ef4444",
+          tension: 0.25,
+          spanGaps: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 2, max: 10,
+          ticks: { stepSize: 1, color: "#94a3b8", callback: v => NUM_TO_GRADE[v] || "" },
+          grid: { color: "rgba(148, 163, 184, 0.15)" }
+        },
+        x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
+      },
+      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } }
+    }
+  });
+}
+
+function exportJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  downloadBlob(blob, "boulder_lab_backup_" + new Date().toISOString().slice(0, 10) + ".json");
-  showToast("Backup JSON esportato");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `boulder_lab_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
 }
 
-function importJSON(event) {
-  const file = event.target.files[0];
+function importJson(ev) {
+  const file = ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      const data = JSON.parse(e.target.result);
-      state = { ...structuredClone(DEFAULT_STATE), ...data };
+      const imported = JSON.parse(e.target.result);
+      state = { ...DEFAULT_STATE, ...imported };
       saveState();
-      renderLog();
-      renderTests();
-      renderPlan();
-      renderRadars();
-      showToast("Dati importati con successo");
+      initApp();
+      alert("Dati importati correttamente!");
     } catch (err) {
-      showToast("File JSON non valido");
+      alert("File JSON non valido.");
     }
   };
   reader.readAsText(file);
-  event.target.value = "";
 }
 
-function exportCSV() {
-  const headers = ["Data", "Settimana", "Sede", "Focus", "Zona", "Tipo", "Minuti", "sRPE", "UA", "Carichi", "Grado", "Gomito_1_5", "Note"];
-  const lines = [headers.join(";")];
-  state.sessions.forEach(s => {
-    const ua = Math.round((s.durata || 0) * (s.rpe || 0));
-    const row = [
-      s.date, s.week, s.sede, s.focus, s.zone,
-      `"${(s.tipo || "").replace(/"/g, '""')}"`,
-      s.durata, s.rpe, ua,
-      `"${(s.carichi || "").replace(/"/g, '""')}"`,
-      `"${(s.grado || "").replace(/"/g, '""')}"`,
-      s.gomito,
-      `"${(s.note || "").replace(/"/g, '""')}"`
-    ];
-    lines.push(row.join(";"));
-  });
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  downloadBlob(blob, "logbook_allenamenti_" + new Date().toISOString().slice(0, 10) + ".csv");
-  showToast("Logbook CSV esportato");
+function resetDefaultData() {
+  if (!confirm("Ripristinare i dati iniziali (con 6C+ in placca)?")) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  initApp();
 }
 
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+function initApp() {
+  document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("targetGradeSelect").value = state.targetGrade || "7A";
+  onSessionSelect();
+  populateTestInputs();
+  renderTestHistory();
+  renderLogs();
+  renderWeekView();
+  renderCriticalAngle();
 }
 
-function resetAllData() {
-  if (confirm("Ripristinare tutti i dati ai valori iniziali?")) {
-    state = structuredClone(DEFAULT_STATE);
-    saveState();
-    renderLog();
-    renderTests();
-    renderPlan();
-    renderRadars();
-    showToast("Dati ripristinati");
-  }
-}
-
-function escapeHtml(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-}
-
-document.getElementById("inp-data").value = new Date().toISOString().slice(0, 10);
-updateLiveUA();
-renderLog();
-renderTests();
-renderPlan();
+initApp();
 </script>
 </body>
 </html>
