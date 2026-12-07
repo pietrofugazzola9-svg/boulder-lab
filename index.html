@@ -154,6 +154,36 @@
   .week-title strong { display: block; font-size: 14px; color: var(--accent); }
   .week-title span { font-size: 11.5px; color: var(--text-muted); }
 
+
+  .day-card.collapsible .day-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; user-select: none;
+  }
+  .day-card.collapsible .day-chevron {
+    color: var(--accent); font-weight: 800; font-size: 16px;
+    transition: transform 0.16s ease; flex-shrink: 0;
+  }
+  .day-card.collapsible.open .day-chevron { transform: rotate(90deg); }
+  .day-detail {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .day-card.collapsible.open .day-detail { display: block; }
+  .ex-block {
+    background: var(--bg-card-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
+  }
+  .ex-name { font-weight: 700; font-size: 13px; color: var(--text); }
+  .ex-dose { font-size: 11.5px; color: var(--accent); font-weight: 700; margin: 2px 0 4px; }
+  .ex-cue { font-size: 12px; color: #cbd5e1; margin: 0; }
+  .btn-add-log {
+    width: 100%; margin-top: 6px;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 10px; padding: 9px 12px;
+    font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+
   .day-card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 13px; padding: 12px 14px; margin-bottom: 10px;
@@ -503,6 +533,16 @@
 
   <!-- ==================== TAB 4: PIANO & ANGOLO CRITICO ==================== -->
   <section id="view-plan" class="view">
+    <div class="card">
+      <div class="card-title"><span>Cosa sono i Cossack Squat (e perché servono sul 30°–40°)</span></div>
+      <p class="sub-muted" style="margin:0 0 6px;">
+        È uno <strong>squat laterale profondo</strong>: parti in piedi con gambe divaricate larghe, sposti il bacino su un lato piegando quel ginocchio (tallone a terra) e tieni l'altra gamba distesa col piede a martello (punta verso l'alto), poi risali.
+      </p>
+      <p class="sub-muted" style="margin:0;">
+        <strong>A cosa ti serve sul 7A:</strong> apre adduttori e anche per portare il bacino vicino alla parete strapiombante, caricare l'appoggio alto/laterale e prevenire fastidi su adduttori e ginocchio.
+      </p>
+    </div>
+
     <div class="seg-tabs">
       <button class="seg-btn active" id="subBtn-weeks" onclick="switchPlanSub('weeks')">Schede Sett.</button>
       <button class="seg-btn" id="subBtn-macro" onclick="switchPlanSub('macro')">Macrociclo</button>
@@ -649,44 +689,75 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Gambe, Catena Post. & Mobilità",
-        items: [
-          "Mobilità 90/90 + Cossack (2–3×6–8/lato lenti) + estensori avambraccio (3×15 leggero)",
-          "Back Squat o Bulgarian Split Squat + RDL / Single-Leg RDL",
-          "Hollow Hold (3×35–45s) + catena posteriore / pancake"
+        title: "Gambe, Catena Posteriore & Mobilità",
+        desc: "Forza inferiore, mobilità anche/catena posteriore e core anti-estensione a casa.",
+        sessionCode: "S1-LUN",
+        gym: "Casa / Cantina",
+        duration: 60,
+        rpe: 7.0,
+        loads: "Back Squat 4×5 ~82kg · RDL 4×6–8 ~80kg · Hollow Hold 3×40s",
+        exercises: [
+          { name: "90/90 Hip Rotations + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato (90/90) · 3×6/lato (Cossack) · 3×15", cue: "Cossack: affondo laterale profondo con tallone d'appoggio a terra, gamba opposta tesa e punta del piede verso l'alto. Estensori: polso in estensione con elastico leggero, zero dolore gomito." },
+          { name: "Back Squat (Bilanciere/Rack)", dose: "4 × 5 rip · rec 2m30s–3m", cue: "Discesa controllata in 3s fino al parallelo, risalita decisa mantenendo neutro lombare e ginocchia in linea con le punte." },
+          { name: "Romanian Deadlift (RDL)", dose: "4 × 6–8 rip · rec 2m30s", cue: "Spingi il bacino indietro con ginocchia appena sbloccate finché senti tensione sugli ischiocrurali, senza curvare la bassa schiena." },
+          { name: "Hollow Hold + Stretching Pancake / Catena Posteriore", dose: "3 × 35–45s Hollow · 10 min mobilità", cue: "Hollow: bassa schiena incollata a terra, spalle e gambe sollevate (20–30 cm), respiro corto e continuo." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Angolo Critico 30°–35° & Moon 40°",
-        items: [
-          "Riscaldamento 25 min su blocchi facili, piedi precisi e controllo assetto",
-          "MoonBoard 40°: 3–4 blocchi limite, max 4 tentativi/blocco, rec 3m30s–4m",
-          "Manga 30°–35°: 2–3 blocchi Gialli lavorati (~6C/6C+, stop se gomito >2/10)"
+        title: "Angolo Critico 30°–35° & MoonBoard 40°",
+        desc: "Riscaldamento progressivo, blocchi limite su MoonBoard 40° e lavoro mirato a 30°–35° al Manga.",
+        sessionCode: "S1-MAR",
+        gym: "Manga",
+        duration: 80,
+        rpe: 7.5,
+        loads: "MoonBoard 40° (3–4 blocchi) · Manga 30°–35° Gialli",
+        exercises: [
+          { name: "Riscaldamento Progressivo su Parete", dose: "25 min · fino a 6B", cue: "Movimenti fluidi, appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
+          { name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
+          { name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
         ]
       },
       {
         tag: "Mercoledì · RIPOSO",
-        title: "Recupero Attivo & Mobilità Leggera",
-        items: [
-          "Camminata / mobilità spalle e flessori-estensori senza carico",
-          "Check epicondilo al mattino (target ≤1/10)"
+        title: "Recupero Attivo & Check Gomito",
+        desc: "Scarico attivo e monitoraggio epicondilo a 24 ore dalla seduta su strapiombo.",
+        sessionCode: "S4-LUN",
+        gym: "Casa / Cantina",
+        duration: 20,
+        rpe: 3.0,
+        loads: "Mobilità leggera · Check gomito ≤1/10",
+        exercises: [
+          { name: "Mobilità Spalle, Polsi & Catena Posteriore", dose: "15–20 min · intensità bassa", cue: "Nessun carico massimale; verifica al mattino che il fastidio all'epicondilo sia ≤1/10." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Forza Dita 20mm / Lista 15mm & Tirata",
-        items: [
-          "Tacca 20mm e lista 15mm: serie controllate con recuperi completi (3 min)",
-          "Trazioni zavorrate e/o trazioni a corpo libero, focus qualità e zero fastidio gomito"
+        title: "Forza Dita (20mm / 15mm) & Tirata Zavorrata",
+        desc: "Sospensioni controllate su tacca/lista e tirata con recupero completo.",
+        sessionCode: "S1-GIO",
+        gym: "Casa / Cantina",
+        duration: 70,
+        rpe: 8.0,
+        loads: "Tacca 20mm + Lista 15mm · Trazioni zavorrate",
+        exercises: [
+          { name: "Riscaldamento Dita & Scapole", dose: "15 min (15s ON / 20s OFF su 20mm piedi a terra + scapular pull-up)", cue: "Presa semiarcuata (half-crimp) o trave controllata, spalle attive." },
+          { name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (20mm) + 3 × 12s (15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
+          { name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4–5 rip · rec 3 min + 3×12 extrarotatori", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Volume Tecnico & Densità 0°–25°",
-        items: [
-          "Piramide tecnica 0°–25°: blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
-          "Capacità aerobica locale / movimenti controllati con recuperi misurati"
+        desc: "Piramide tecnica su placca/verticale (6B–6C+) e continuità controllata.",
+        sessionCode: "S1-SAB",
+        gym: "Palestra Boulder",
+        duration: 85,
+        rpe: 7.5,
+        loads: "Piramide 0°–25° (6B–6C+) + circuito continuità",
+        exercises: [
+          { name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
+          { name: "Capacità Aerobica Locale / Movimenti Continui", dose: "2–3 giri · movimenti a ritmo costante", cue: "Mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
         ]
       }
     ]
@@ -699,34 +770,59 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Forza Gambe, Core & Mobilità",
-        items: [
-          "90/90 + Cossack + estensori avambraccio (3×15 leggero)",
-          "Gambe + Hollow Hold + mobilità catena posteriore / pancake"
+        desc: "Progressione su gambe, core e mobilità bacino/catena posteriore.",
+        sessionCode: "S2-LUN",
+        gym: "Casa / Cantina",
+        duration: 60,
+        rpe: 7.5,
+        loads: "Bulgarian Split Squat 3×8 · Single-Leg RDL 3×6 · Hollow 3×45s",
+        exercises: [
+          { name: "90/90 Hip Rotations + Cossack Squat + Estensori", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Controlla la profondità del Cossack senza far collassare il ginocchio verso l'interno." },
+          { name: "Bulgarian Split Squat + Single-Leg RDL", dose: "3 × 8/lato (Bulg.) + 3 × 6/lato (SL RDL) · rec 2 min", cue: "Busto leggermente inclinato in avanti per simulare la spinta su parete inclinata." },
+          { name: "Hollow Hold + Pancake / Catena Posteriore", dose: "3 × 45s Hollow · 10 min stretching", cue: "Mantieni il bacino retroverso e le costole chiuse durante tutta la tenuta." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "MoonBoard Limite 40° + Manga 35°",
-        items: [
-          "Riscaldamento progressivo 25 min fino a 6B+",
-          "MoonBoard 40°: 4–5 blocchi limite, rec 4 min completi",
-          "Manga 35°: 3 blocchi Gialli/Neri lavorati focus tensione piedi su appoggi piccoli"
+        desc: "Incremento qualità su MoonBoard 40° e tensione piedi a 35° al Manga.",
+        sessionCode: "S2-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.0,
+        loads: "MoonBoard 40° (4–5 blocchi) · Manga 35° Gialli/Neri",
+        exercises: [
+          { name: "Riscaldamento Progressivo", dose: "25 min fino a 6B+", cue: "Attivazione graduale dita, spalle e spinta di gamba." },
+          { name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
+          { name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · focus piedi su appoggi piccoli", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita 20mm / 15mm & Tirata",
-        items: [
-          "Sospensioni su 20mm / 15mm e trazioni con progressione graduale",
-          "Extrarotatori e prevenzione gomito a fine seduta"
+        title: "Forza Dita (20mm / 15mm) & Tirata",
+        desc: "Progressione controllata su sospensioni e trazioni con prevenzione gomito.",
+        sessionCode: "S2-GIO",
+        gym: "Casa / Cantina",
+        duration: 70,
+        rpe: 8.0,
+        loads: "20mm + 15mm · Trazioni zavorrate + extrarotatori",
+        exercises: [
+          { name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (20mm) + 3–4 × 12s (15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
+          { name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4 rip · rec 3 min + 3×12 extrarotatori", cue: "Controllo completo anche nella fase di discesa." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Continuità Tecnica & Blocchi Flash",
-        items: [
-          "Tentativi Flash su blocchi 6B+/6C+ (placca e strapiombo leggero 15°–25°)",
-          "Rifinitura su blocchi 6C+ in placca"
+        desc: "Chiusure flash su 6B+/6C+ e rifinitura su placca 6C+.",
+        sessionCode: "S2-SAB",
+        gym: "Palestra Boulder",
+        duration: 80,
+        rpe: 7.5,
+        loads: "Flash 6B+/6C+ · Rifinitura 6C+ placca",
+        exercises: [
+          { name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi", cue: "Leggi sequenza e appoggi da terra prima di partire." },
+          { name: "Rifinitura Blocco 6C+ Placca", dose: "3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
         ]
       }
     ]
@@ -738,31 +834,57 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Forza & Mobilità",
-        items: [
-          "90/90 + Cossack + estensori avambraccio",
-          "Forza gambe, Hollow Hold e mobilità"
+        title: "Forza Gambe, Core & Mobilità",
+        desc: "Picco di forza generale del 1° mesociclo prima dello scarico.",
+        sessionCode: "S1-LUN",
+        gym: "Casa / Cantina",
+        duration: 60,
+        rpe: 8.0,
+        loads: "Back Squat 4×4–5 · RDL 4×6 · Hollow 3×45–50s",
+        exercises: [
+          { name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "3×8/lato · 3×6/lato · 3×15", cue: "Mantieni bacino stabile e respiro fluido." },
+          { name: "Back Squat + RDL", dose: "4 × 4–5 (Squat) + 4 × 6 (RDL) · rec 2m30s–3m", cue: "Massima qualità tecnica sul carico di fine mesociclo." },
+          { name: "Hollow Hold + Mobilità Catena Posteriore / Pancake", dose: "3 × 45–50s + 10 min", cue: "Non forzare a rimbalzo nello stretching." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Progetti Limite 35°–40°",
-        items: [
-          "Riscaldamento mirato e tentativi reali di chiusura su progetti 35°–40°, rec 4–5 min"
+        desc: "Tentativi reali su passaggi e blocchi limite su 35°–40°.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Progetti 35°–40° · rec 4–5 min",
+        exercises: [
+          { name: "Riscaldamento Mirato", dose: "25 min progressivi", cue: "Prepara dita, spalle e movimenti simili al progetto." },
+          { name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita & Tirata",
-        items: [
-          "Sessione di forza dita e tirata ad alta qualità con recuperi completi"
+        title: "Forza Dita & Tirata (Picco M1)",
+        desc: "Sessione di forza dita e tirata ad alta qualità con recuperi completi.",
+        sessionCode: "S1-GIO",
+        gym: "Casa / Cantina",
+        duration: 70,
+        rpe: 8.0,
+        loads: "20mm / 15mm · Trazioni zavorrate",
+        exercises: [
+          { name: "Sospensioni 20mm / 15mm + Trazioni Zavorrate", dose: "4–5 serie dita + 4 serie trazioni · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Simulazione Chiusura Blocchi",
-        items: [
-          "Blocchi target (6C+ placca / progetti strapiombo) con recuperi ampi"
+        desc: "Tentativi concreti di chiusura su blocchi target (6C+ placca / strapiombo).",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 80,
+        rpe: 8.0,
+        loads: "Blocchi target 6C+ / primi 7A · rec 3–4 min",
+        exercises: [
+          { name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 giri ciascuno", cue: "Gestisci il riposo in magnesite/ghisa prima dei movimenti più esigenti." }
         ]
       }
     ]
@@ -774,30 +896,54 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Mobilità & Richiamo Leggero",
-        items: [
-          "Mobilità completa e richiamo leggero senza affaticamento"
+        title: "Mobilità & Richiamo Leggero (-40% Volume)",
+        desc: "Riduzione del carico per favorire supercompensazione e recupero articolare.",
+        sessionCode: "S4-LUN",
+        gym: "Casa / Cantina",
+        duration: 40,
+        rpe: 5.0,
+        loads: "Mobilità 90/90 + Cossack + richiamo leggero",
+        exercises: [
+          { name: "90/90 + Cossack Squat + Mobilità Catena Posteriore", dose: "2 serie leggere · 10 min mobilità", cue: "Nessuna ricerca del cedimento o del carico limite." }
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Blocchi Divertimento & Check Angolo Critico",
-        items: [
-          "Arrampicata fluida e test su blocco riferimento 30°–35°"
+        desc: "Arrampicata fluida e verifica sensazioni su 30°–35° a gomito riposato.",
+        sessionCode: "S4-MAR",
+        gym: "Manga",
+        duration: 60,
+        rpe: 6.0,
+        loads: "Blocchi fluidi fino a 6C · test sensazioni 30°–35°",
+        exercises: [
+          { name: "Sessione Fluida & Check 30°–35°", dose: "Volume ridotto · rec ampi", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Test Massimali Intermedio (Aggiorna Test T0)",
-        items: [
-          "Verifica carichi 20mm / 15mm / trazione e aggiorna la scheda Test T0"
+        desc: "Verifica dei parametri chiave e aggiornamento nella scheda Test T0.",
+        sessionCode: "S4-GIO",
+        gym: "Casa / Cantina",
+        duration: 50,
+        rpe: 7.5,
+        loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
+        exercises: [
+          { name: "Batteria Test Intermedia", dose: "Riscaldamento completo + test mirati · rec 3–4 min", cue: "Registra i risultati nella scheda Test T0 per aggiornare Radar e grafici." }
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
         title: "Giornata Libera",
-        items: [
-          "Sessione libera a piacere"
+        desc: "Sessione libera o uscita a piacere in chiusura del 1° mesociclo.",
+        sessionCode: "S4-SAB",
+        gym: "Palestra Boulder",
+        duration: 75,
+        rpe: 6.5,
+        loads: "Sessione libera",
+        exercises: [
+          { name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
         ]
       }
     ]
@@ -812,35 +958,58 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Forza Esplosiva Lower & Core Anti-Estensione",
-        items: [
-          "Mobilità 90/90 + Cossack (2×6/lato) + estensori avambraccio (3×15 leggero)",
-          "Jump Squat / Squat esplosivo (4×4 leggero-veloce) + RDL (3×6) per spinta piedi su strapiombo",
-          "Hollow Hold (3×45–55s) + Plank con leve lunghe (3×30s) per evitare lo scollamento piedi a 35°–40°"
+        desc: "Spinta esplosiva delle gambe e tenuta del bacino su strapiombo per il salto al 7A.",
+        sessionCode: "S3-LUN",
+        gym: "Casa / Cantina",
+        duration: 60,
+        rpe: 7.5,
+        loads: "Jump Squat 4×4 · RDL 3×6 · Hollow Hold 3×50s",
+        exercises: [
+          { name: "90/90 + Cossack Squat + Estensori Avambraccio", dose: "2×8/lato (90/90) · 2–3×6/lato (Cossack) · 3×15", cue: "Nel Cossack scendi fluido e controlla la spinta di risalita sull'anca." },
+          { name: "Jump Squat / Squat Esplosivo + RDL", dose: "4 × 4 esplosivi (rec 2m30s) + 3 × 6 RDL", cue: "Massima velocità di spinta in salita, atterraggio morbido sulle gambe." },
+          { name: "Hollow Hold + Plank a Leve Lunghe", dose: "3 × 45–55s Hollow + 3 × 25–30s Plank lungo", cue: "Previene lo scollamento dei piedi quando il bacino si allontana a 35°–40°." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Angolo Critico 35° & MoonBoard 40° (Primi 7A)",
-        items: [
-          "Riscaldamento 25 min fino a 6C con focus su caricamento dinamico dei piedi",
-          "MoonBoard 40°: 3 blocchi 6C+/7A selezionati (max 4 tentativi/blocco, rec 4 min completi)",
-          "Manga 35°: 2–3 blocchi Gialli/Neri (~6C+/7A) lavorati a sezioni chiave (stop se gomito >2/10)"
+        desc: "Lavoro specifico su MoonBoard 40° e sezioni chiave di blocchi 6C+/7A a 35°.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "MoonBoard 40° (3–4 blocchi 6C+/7A) · Manga 35° (~6C+/7A)",
+        exercises: [
+          { name: "Riscaldamento Progressivo fino a 6C", dose: "25 min", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività." },
+          { name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
+          { name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Reclutamento Rapido Dita (15mm/20mm) & Tirata RFD",
-        items: [
-          "Tacca 20mm (sub-max +24/26 kg, 4×6s presa esplosiva-controllata) + lista 15mm (3×12s, rec 3 min)",
-          "Trazioni zavorrate (+25/30 kg, 4×3 rip esplosive in concentrica) + extrarotatori"
+        title: "Reclutamento Rapido Dita (20mm/15mm) & Tirata RFD",
+        desc: "Velocità di reclutamento delle dita e trazioni esplosive per il passaggio al 7A.",
+        sessionCode: "S3-GIO",
+        gym: "Casa / Cantina",
+        duration: 70,
+        rpe: 8.0,
+        loads: "Tacca 20mm + Lista 15mm · Trazioni esplosive",
+        exercises: [
+          { name: "Tacca 20mm (Sub-Max) & Lista 15mm", dose: "4 × 6–7s (20mm) + 3 × 10–12s (15mm) · rec 3 min", cue: "Aggancio deciso e controllo scapolare senza strappi." },
+          { name: "Trazioni Zavorrate / Esplosive + Extrarotatori", dose: "4 × 3–4 rip esplosive · rec 3 min + 3×12 extrarotatori", cue: "Tira forte e rapido verso l'alto mantenendo il corpo compatto." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Piramide 6B → 7A & Gestione Tentativi Flash",
-        items: [
-          "Piramide tecnica su 20°–30°: 2×6B, 2×6B+, 2×6C, 1–2 tentativi mirati su 6C+/7A",
-          "Focus lettura sequenza prima di partire (obiettivo: chiudere 6C+ entro 2–3 giri)"
+        title: "Piramide 6B → 7A & Tentativi Mirati",
+        desc: "Costruzione piramidale fino ai primi tentativi su 7A.",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 85,
+        rpe: 8.0,
+        loads: "Piramide 6B → 6B+ → 6C → 6C+/7A",
+        exercises: [
+          { name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
         ]
       }
     ]
@@ -852,33 +1021,55 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Forza Gambe, Catena Post. & Mobilità Anca",
-        items: [
-          "Mobilità attiva anca (apertura bacino per tenere il baricentro vicino al muro strapiombante)",
-          "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold"
+        title: "Forza Gambe, Catena Posteriore & Mobilità Anca",
+        desc: "Apertura d'anca e forza unilaterale per tenere i piedi su strapiombi pronunciati.",
+        sessionCode: "S2-LUN",
+        gym: "Casa / Cantina",
+        duration: 60,
+        rpe: 7.5,
+        loads: "Bulgarian 3×8 · Single-Leg RDL 3×6 · Hollow 3×50s",
+        exercises: [
+          { name: "90/90 + Cossack Squat + Mobilità Anca", dose: "3×8/lato · 3×6–8/lato (Cossack)", cue: "Nel Cossack cerca il massimo controllo in basso per favorire rotazione interna/esterna dell'anca." },
+          { name: "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold", dose: "3 × 8/lato + 3 × 6/lato + 3 × 50s Hollow", cue: "Mantieni il bacino allineato senza ruotarlo durante il Single-Leg RDL." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "MoonBoard 40° Limite + Chiusura Singoli 7A",
-        items: [
-          "MoonBoard 40°: 4 blocchi benchmark 6C+/7A, rec 4 min, max 15 tentativi totali di qualità",
-          "Manga 35°: isolamento dei 2 movimenti più duri di un blocco 7A (3×2 tentativi per sezione)"
+        desc: "Focus su movimenti chiave di livello 7A su 35°–40°.",
+        sessionCode: "S2-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "MoonBoard 40° (max 15 tentativi qualità) · Manga 35°",
+        exercises: [
+          { name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita Pinch/Arcuata Aperta & Trazione Esplosiva",
-        items: [
-          "Lista 15mm (4×10s carico moderato) + pinza/tacco (3×8s) per prese svasate da 35°",
-          "Trazioni esplosive + lavoro eccentrico controllato (gomito sempre ≤1.5/10)"
+        title: "Dita (15mm/20mm) & Tirata Esplosiva",
+        desc: "Resistenza alla forza su tacca e tirata controllata.",
+        sessionCode: "S2-GIO",
+        gym: "Casa / Cantina",
+        duration: 70,
+        rpe: 8.0,
+        loads: "Lista 15mm + Tacca 20mm · Trazioni esplosive",
+        exercises: [
+          { name: "Sospensioni 15mm / 20mm + Trazioni Esplosive", dose: "4 serie dita + 4 serie trazioni · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Resistenza alla Forza su Strapiombo 25°–35°",
-        items: [
-          "4 blocchi 6C/6C+ da ripetere 2 volte ciascuno con 2 min di recupero (gestione ghisa su movimenti ampi)"
+        desc: "Ripetizioni brevi su blocchi 6C/6C+ per reggere la fatica nei tratti lunghi del 7A.",
+        sessionCode: "S2-SAB",
+        gym: "Palestra Boulder",
+        duration: 80,
+        rpe: 8.0,
+        loads: "3–4 blocchi 6C/6C+ · 2 giri ciascuno · rec 2 min",
+        exercises: [
+          { name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
         ]
       }
     ]
@@ -890,30 +1081,54 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Richiamo Esplosivo Lower & Mobilità",
-        items: [
-          "Volume ridotto: attivazione gambe/core + mobilità catena posteriore e pancake"
+        title: "Richiamo Esplosivo & Mobilità",
+        desc: "Attivazione mirata senza eccesso di volume in vista dei progetti del martedì.",
+        sessionCode: "S3-LUN",
+        gym: "Casa / Cantina",
+        duration: 45,
+        rpe: 7.0,
+        loads: "Cossack + Jump Squat leggero + Hollow 3×45s",
+        exercises: [
+          { name: "Cossack + Jump Squat + Hollow Hold", dose: "Volume contenuto · rec 2 min", cue: "Lascia freschezza muscolare e nervosa per la seduta su strapiombo." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Giornata Progetti 7A (35°–40°)",
-        items: [
-          "Riscaldamento mirato sui movimenti del progetto + 4–5 tentativi completi dal basso sul 7A scelto (rec 4–5 min)"
+        title: "Tentativi dal Basso su Progetti 7A (35°–40°)",
+        desc: "Prove complete dal basso su un blocco 7A con recuperi ampi.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Progetto 7A (35°–40°) · 4–5 giri dal basso · rec 4–5 min",
+        exercises: [
+          { name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita & Tirata Neurale (Basso Volume)",
-        items: [
-          "3 serie sub-massimali su 20mm/15mm + 3×2 trazioni zavorrate esplosive, rec ampio"
+        title: "Richiamo Dita & Tirata (Basso Volume)",
+        desc: "Mantenimento del tono neurale con volume ridotto.",
+        sessionCode: "S3-GIO",
+        gym: "Casa / Cantina",
+        duration: 55,
+        rpe: 7.5,
+        loads: "3 serie dita · 3×2 trazioni zavorrate",
+        exercises: [
+          { name: "Dita (20mm/15mm) + Trazioni Zavorrate", dose: "3 serie ciascuno · rec 3–4 min", cue: "Poche serie, molto curate, zero affaticamento residuo per il sabato." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Simulazione Chiusura 6C+/7A",
-        items: [
-          "Massimo 3 blocchi target dopo il warm-up: mentalità da chiusura entro 3–4 giri reali"
+        desc: "Sessione mirata su 2–3 blocchi chiave di livello 6C+/7A.",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 80,
+        rpe: 8.0,
+        loads: "2–3 blocchi target 6C+/7A · rec 3–4 min",
+        exercises: [
+          { name: "Tentativi di Chiusura Mirati", dose: "3–4 giri su ciascun blocco target", cue: "Curva respirazione e ingaggio del core nei passaggi di forza." }
         ]
       }
     ]
@@ -925,30 +1140,54 @@ const WEEKLY_PLANS = [
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Mobilità Completa & Decompressione",
-        items: [
-          "Mobilità articolare completa, estensori avambraccio e zero carichi pesanti"
+        title: "Mobilità & Decompressione (-40%)",
+        desc: "Scarico attivo dopo il blocco di lavoro intenso su 35°–40°.",
+        sessionCode: "S4-LUN",
+        gym: "Casa / Cantina",
+        duration: 40,
+        rpe: 5.0,
+        loads: "Mobilità 90/90 + Cossack leggero + stretching",
+        exercises: [
+          { name: "Mobilità Anche, Spalle & Catena Posteriore", dose: "2 serie leggere · 10 min", cue: "Ripristina mobilità e freschezza articolare." }
         ]
       },
       {
         tag: "Martedì · MANGA",
-        title: "Arrampicata Fluida & Test Angolo Critico 30°–35°",
-        items: [
-          "Blocchi fino a 6C+ in scioltezza per consolidare la tecnica e verificare il recupero"
+        title: "Arrampicata Fluida & Check Angolo Critico",
+        desc: "Blocchi fluidi fino a 6C+ e verifica delle sensazioni su strapiombo.",
+        sessionCode: "S4-MAR",
+        gym: "Manga",
+        duration: 60,
+        rpe: 6.0,
+        loads: "Blocchi fluidi fino a 6C+ · check 30°–35°",
+        exercises: [
+          { name: "Sessione Fluida su Parete", dose: "Volume ridotto · rec ampi", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Check Massimali M2 (Aggiorna Test T0)",
-        items: [
-          "Test rapido su 20mm / lista 15mm / trazione e aggiornamento in Test T0"
+        desc: "Verifica dei progressi e aggiornamento della scheda Test T0.",
+        sessionCode: "S4-GIO",
+        gym: "Casa / Cantina",
+        duration: 50,
+        rpe: 7.5,
+        loads: "Check 20mm · 15mm · Trazione · Hollow Hold",
+        exercises: [
+          { name: "Test di Verifica Mesociclo 2", dose: "Riscaldamento + test · rec 3–4 min", cue: "Salva i nuovi valori in Test T0." }
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
-        title: "Uscita Libera / Parete",
-        items: [
-          "Sessione libera ad alto divertimento"
+        title: "Uscita / Parete Libera",
+        desc: "Sessione libera ad alta qualità e divertimento.",
+        sessionCode: "S4-SAB",
+        gym: "Palestra Boulder",
+        duration: 75,
+        rpe: 6.5,
+        loads: "Sessione libera",
+        exercises: [
+          { name: "Arrampicata Libera", dose: "A piacere", cue: "Mantieni il focus sulla qualità del movimento." }
         ]
       }
     ]
@@ -963,29 +1202,53 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Potenza Lower & Core Specifico Strapiombo",
-        items: [
-          "Mobilità anca/spalle + richiamo esplosivo gambe + Hollow Hold (3×50s)"
+        desc: "Mantenimento esplosività gambe e tenuta di core senza accumulare fatica.",
+        sessionCode: "S3-LUN",
+        gym: "Casa / Cantina",
+        duration: 50,
+        rpe: 7.0,
+        loads: "Cossack + Jump Squat 3×4 · Hollow 3×50s",
+        exercises: [
+          { name: "Cossack Squat + Jump Squat + Hollow Hold", dose: "3 serie leggere-veloci · rec 2m30s", cue: "Cerca reattività e controllo senza affaticare le gambe per il martedì." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Progetti 7A su Manga 35° & MoonBoard 40°",
-        items: [
-          "Warm-up 25 min + tentativi dal basso sui 2 progetti 7A principali (rec 5 min tra i giri)"
+        desc: "Tentativi dal basso sui blocchi 7A principali con recuperi completi.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Progetti 7A su Manga 35° / MoonBoard 40° · rec 4–5 min",
+        exercises: [
+          { name: "Warm-up 25 min + Progetti 7A", dose: "4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Richiamo Brillantissimo Dita & Tirata",
-        items: [
-          "Volume ridotto del 30%: 3 serie su 15mm/20mm + 3×2 trazioni veloci per mantenere freschezza"
+        title: "Richiamo Brillantissimo Dita & Tirata (-30% Vol.)",
+        desc: "Volume ridotto per massimizzare la freschezza neurale in fase di chiusura.",
+        sessionCode: "S3-GIO",
+        gym: "Casa / Cantina",
+        duration: 50,
+        rpe: 7.5,
+        loads: "3 serie dita · 3×2 trazioni veloci",
+        exercises: [
+          { name: "Richiamo Dita & Trazioni Veloci", dose: "3 serie · rec 3–4 min", cue: "Qualità alta, pochissimo volume per non appesantire i flessori." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Consolidamento Flash 6C/6C+ & Secondo Progetto 7A",
-        items: [
-          "Salite flash/2° giro su 6C/6C+ strapiombanti + lavoro su un secondo stile di 7A (es. tallonaggi/svasi)"
+        title: "Flash 6C/6C+ & Secondo Progetto 7A",
+        desc: "Salite rapide su 6C/6C+ e lavoro su un secondo blocco 7A.",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 85,
+        rpe: 8.0,
+        loads: "Flash 6C/6C+ · Progetto 7A",
+        exercises: [
+          { name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
         ]
       }
     ]
@@ -998,29 +1261,53 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità & Attivazione Leggera",
-        items: [
-          "Mobilità catena posteriore, pancake e attivazione core senza fatica residua"
+        desc: "Mobilità catena posteriore/pancake e richiamo leggero.",
+        sessionCode: "S4-LUN",
+        gym: "Casa / Cantina",
+        duration: 40,
+        rpe: 5.5,
+        loads: "Mobilità 90/90 + Cossack + pancake",
+        exercises: [
+          { name: "Mobilità Articolare & Pancake", dose: "10–15 min · intensità bassa", cue: "Mantieni scioltezza senza stancare." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Chiusura Blocchi 7A (Focus Esecuzione)",
-        items: [
-          "Tentativi mirati sui blocchi 7A con focus su precisione piedi e respirazione nei passaggi chiave"
+        desc: "Tentativi mirati sui blocchi 7A con focus su precisione piedi e gestione fatica.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Blocchi 7A su 35°–40° · rec 4–5 min",
+        exercises: [
+          { name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Mantenimento Forza Massima",
-        items: [
-          "Poche serie pesanti ma fresche su 20mm e trazione zavorrata, rec 4 min"
+        desc: "Richiamo breve di forza massima con recuperi ampi.",
+        sessionCode: "S1-GIO",
+        gym: "Casa / Cantina",
+        duration: 50,
+        rpe: 7.5,
+        loads: "3 serie 20mm · 3×3 trazioni zavorrate",
+        exercises: [
+          { name: "Mantenimento 20mm & Trazione", dose: "3 serie · rec 4 min", cue: "Mantieni il livello di forza senza aggiungere fatica accumulata." }
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
-        title: "Sessione Piramide Alta (6C → 7A)",
-        items: [
-          "Chiusura rapida di 6C/6C+ e tentativi di chiusura su 7A"
+        title: "Piramide Alta (6C → 7A)",
+        desc: "Consolidamento su 6C/6C+ e tentativi di chiusura su 7A.",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 80,
+        rpe: 8.0,
+        loads: "6C/6C+ + tentativi 7A",
+        exercises: [
+          { name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
         ]
       }
     ]
@@ -1033,29 +1320,53 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità & Richiamo Neuromuscolare",
-        items: [
-          "Mobilità completa + 3 serie veloci gambe/core"
+        desc: "Richiamo leggero per arrivare brillante all'ultima settimana di picco.",
+        sessionCode: "S3-LUN",
+        gym: "Casa / Cantina",
+        duration: 45,
+        rpe: 6.5,
+        loads: "Cossack + Hollow 3×45s + mobilità",
+        exercises: [
+          { name: "Cossack + Hollow Hold + Mobilità", dose: "2–3 serie leggere · 10 min mobilità", cue: "Tieni il corpo reattivo ma riposato." }
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Ultimi Tentativi Progetti 7A",
-        items: [
-          "Massima qualità e recuperi completi (4–5 min) per chiudere i progetti del ciclo"
+        desc: "Massima qualità e recuperi completi per chiudere i progetti del ciclo.",
+        sessionCode: "S3-MAR",
+        gym: "Manga",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Progetti 7A (35°–40°) · rec 4–5 min",
+        exercises: [
+          { name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Attivazione Leggera Pre-Weekend",
-        items: [
-          "Serie brevi e brillanti senza affaticare i flessori"
+        desc: "Serie brevi e brillanti in vista della sessione del sabato.",
+        sessionCode: "S4-GIO",
+        gym: "Casa / Cantina",
+        duration: 40,
+        rpe: 6.5,
+        loads: "2–3 serie leggere su 20mm + trazioni",
+        exercises: [
+          { name: "Attivazione Leggera", dose: "2–3 serie · rec 3 min", cue: "Nessuna fatica residua." }
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
         title: "Giornata Obiettivo 7A (Palestra o Roccia)",
-        items: [
-          "Giornata dedicata al grado 7A in condizioni ottimali"
+        desc: "Sessione dedicata alla chiusura o consolidamento del 7A.",
+        sessionCode: "S3-SAB",
+        gym: "Palestra Boulder",
+        duration: 85,
+        rpe: 8.5,
+        loads: "Obiettivo 7A",
+        exercises: [
+          { name: "Sessione Obiettivo 7A", dose: "Warm-up completo + tentativi mirati con rec ampio", cue: "Gestisci bene i tempi di recupero e la pelle." }
         ]
       }
     ]
@@ -1068,34 +1379,58 @@ const WEEKLY_PLANS = [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità Completa",
-        items: [
-          "Mobilità 90/90, Cossack, catena posteriore (target <21 cm) e pancake (>101 cm)"
+        desc: "Scarico e mobilità completa a fine ciclo.",
+        sessionCode: "S4-LUN",
+        gym: "Casa / Cantina",
+        duration: 40,
+        rpe: 5.0,
+        loads: "90/90 + Cossack + catena posteriore + pancake",
+        exercises: [
+          { name: "Routine Mobilità Completa", dose: "2 serie leggere · 15 min", cue: "Verifica la mobilità rispetto all'inizio del ciclo." }
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Arrampicata Libera & Check Angolo Critico",
-        items: [
-          "Verifica dei progressi su 30°–40° rispetto alla Settimana 1"
+        desc: "Confronto delle sensazioni su 30°–40° rispetto alla Settimana 1.",
+        sessionCode: "S4-MAR",
+        gym: "Manga",
+        duration: 60,
+        rpe: 6.0,
+        loads: "Blocchi fluidi + check 30°–35°",
+        exercises: [
+          { name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
         title: "Test Massimali Finale (Aggiorna Test T0)",
-        items: [
-          "Esegui la batteria completa (20mm, 15mm, trazione 1RM, trazioni rip, hollow) e salva in Test T0"
+        desc: "Esegui la batteria completa e salva i risultati nella scheda Test T0.",
+        sessionCode: "S4-GIO",
+        gym: "Casa / Cantina",
+        duration: 55,
+        rpe: 8.0,
+        loads: "Test 20mm · 15mm · Trazione 1RM · Rip · Hollow",
+        exercises: [
+          { name: "Test Finale di Ciclo", dose: "Batteria test completa · rec 3–4 min", cue: "Salva il test nella tab Test T0 per aggiornare Radar e grafici nel tempo." }
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
         title: "Sessione Libera & Pianificazione Prossimo Ciclo",
-        items: [
-          "Giornata libera e definizione del nuovo target (7A+/7B)"
+        desc: "Giornata libera e definizione del prossimo obiettivo (7A+/7B).",
+        sessionCode: "S4-SAB",
+        gym: "Palestra Boulder",
+        duration: 75,
+        rpe: 6.5,
+        loads: "Sessione libera",
+        exercises: [
+          { name: "Sessione Libera", dose: "A piacere", cue: "Pianifica il prossimo ciclo in base ai risultati del test finale." }
         ]
       }
     ]
   }
-];
+];];
 
 // Dati iniziali allineati al foglio Excel (Test Preliminari 05/01 e Test Fine Terzo Ciclo 01/05)
 const DEFAULT_STATE = {
@@ -1388,17 +1723,74 @@ function changeWeek(delta) {
   renderWeekView();
 }
 
+let expandedDayKey = null;
+
+function togglePlanDay(key) {
+  expandedDayKey = (expandedDayKey === key) ? null : key;
+  renderWeekView();
+}
+
+function addPlanDayToLogbook(weekIdx, dayIdx, ev) {
+  if (ev) ev.stopPropagation();
+  const wk = WEEKLY_PLANS[weekIdx];
+  if (!wk || !wk.days[dayIdx]) return;
+  const d = wk.days[dayIdx];
+
+  switchTab("log");
+  document.getElementById("editLogId").value = "";
+  document.getElementById("logFormTitle").textContent = "Registra Seduta (da Piano)";
+  document.getElementById("saveLogBtn").textContent = "Salva Seduta nel Logbook";
+  document.getElementById("cancelEditLogBtn").style.display = "none";
+
+  document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+  if (d.gym) document.getElementById("logGym").value = d.gym;
+  if (d.sessionCode) {
+    const sel = document.getElementById("logSessionType");
+    if (Array.from(sel.options).some(o => o.value === d.sessionCode)) {
+      sel.value = d.sessionCode;
+    }
+  }
+  onSessionSelect();
+  document.getElementById("logDuration").value = d.duration || 75;
+  document.getElementById("logRpe").value = d.rpe || 7.5;
+  document.getElementById("logLoads").value = d.loads || "";
+  document.getElementById("logElbow").value = 1;
+  document.getElementById("logNotes").value = `${wk.title} · ${d.title}`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function renderWeekView() {
   const wk = WEEKLY_PLANS[state.currentWeekIndex] || WEEKLY_PLANS[0];
   document.getElementById("weekNavTitle").textContent = wk.title;
   document.getElementById("weekNavSub").textContent = wk.subtitle;
-  document.getElementById("weekDaysContainer").innerHTML = wk.days.map(d => `
-    <div class="day-card">
-      <div class="day-tag">${d.tag}</div>
-      <h4>${d.title}</h4>
-      <ul>${d.items.map(i => `<li>${i}</li>`).join("")}</ul>
-    </div>
-  `).join("");
+  document.getElementById("weekDaysContainer").innerHTML = wk.days.map((d, idx) => {
+    const key = `w${state.currentWeekIndex}-d${idx}`;
+    const isOpen = expandedDayKey === key;
+    const exHtml = (d.exercises || []).map(ex => `
+      <div class="ex-block">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-dose">${ex.dose}</div>
+        <p class="ex-cue">${ex.cue}</p>
+      </div>
+    `).join("");
+
+    return `
+      <div class="day-card collapsible ${isOpen ? 'open' : ''}" onclick="togglePlanDay('${key}')">
+        <div class="day-header">
+          <div>
+            <div class="day-tag">${d.tag}</div>
+            <h4 style="margin:2px 0 4px;">${d.title}</h4>
+            <p class="sub-muted" style="margin:0;">${d.desc || ""}</p>
+          </div>
+          <span class="day-chevron">›</span>
+        </div>
+        <div class="day-detail" onclick="event.stopPropagation()">
+          ${exHtml}
+          <button class="btn-add-log" onclick="addPlanDayToLogbook(${state.currentWeekIndex}, ${idx}, event)">+ Aggiungi al Logbook</button>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function resetTestForm() {
