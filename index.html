@@ -523,26 +523,21 @@
 
     <div id="planSub-macro" style="display:none;">
       <div class="card">
-        <div class="card-title"><span>Struttura Macrociclo 4 Settimane (Target 7A)</span></div>
+        <div class="card-title"><span>Macrociclo 12 Settimane (3 Mesocicli)</span></div>
         <div class="day-card">
-          <div class="day-tag">Settimana 1 · Accumulo Controllato</div>
-          <h4>Volume tecnico &amp; tolleranza tendinea</h4>
-          <p class="sub-muted" style="margin:0;">Gestione carichi su dita e tirata, MoonBoard 3–4 blocchi con 4 min recupero, Manga 30°–35° su Gialli (~6C/6C+) con stop se gomito &gt;2/10.</p>
+          <div class="day-tag">Mesociclo 1 · Sett. 1–4 · Base &amp; Tolleranza</div>
+          <h4>Adattamento tendineo, Angolo Critico 30°–35° &amp; Scarico Sett. 4</h4>
+          <p class="sub-muted" style="margin:0;">Costruzione del volume tecnico, MoonBoard 40° controllato, Manga 30°–35° con stop se gomito &gt;2/10 e scarico (-40%) nella 4ª settimana.</p>
         </div>
         <div class="day-card">
-          <div class="day-tag">Settimana 2 · Progressione Carico</div>
-          <h4>Incremento intensità su strapiombo e blocchi</h4>
-          <p class="sub-muted" style="margin:0;">MoonBoard 4–5 blocchi limite, lavoro su angolo critico 30°–35° e controllo tensione piedi/core.</p>
+          <div class="day-tag">Mesociclo 2 · Sett. 5–8 · Ponte 7A (RFD &amp; Angolo 35°–40°)</div>
+          <h4>Trasferimento forza su strapiombo, RFD &amp; Scarico Sett. 8</h4>
+          <p class="sub-muted" style="margin:0;">Avendo già massimali da 7A+ (20mm +30 kg, trazione +37.5 kg), il focus passa su esplosività (RFD), spinta piedi su 35°–40° e isolamento sezioni 7A, con scarico (-40%) all'8ª settimana.</p>
         </div>
         <div class="day-card">
-          <div class="day-tag">Settimana 3 · Picco RFD &amp; Progetti</div>
-          <h4>Massima qualità neurale &amp; chiusura 7A</h4>
-          <p class="sub-muted" style="margin:0;">Volume ridotto del 15%, intensità massima su progetti 35°–40° e trazioni esplosive.</p>
-        </div>
-        <div class="day-card">
-          <div class="day-tag">Settimana 4 · Scarico &amp; Test T1</div>
-          <h4>Supercompensazione e verifica progressi</h4>
-          <p class="sub-muted" style="margin:0;">Taglio volume 40%, test massimali e verifica sul campo su parete 30°–40°.</p>
+          <div class="day-tag">Mesociclo 3 · Sett. 9–12 · Chiusura &amp; Consolidamento 7A</div>
+          <h4>Progetti 7A (Manga 35° / MoonBoard 40°) &amp; Test Finale Sett. 12</h4>
+          <p class="sub-muted" style="margin:0;">Riduzione volume a secco per mantenere freschezza neurale, tentativi reali dal basso sui 7A e test finali nella 12ª settimana.</p>
         </div>
       </div>
     </div>
@@ -646,10 +641,11 @@ const SESSION_META = {
 };
 
 const WEEKLY_PLANS = [
+  // MESOCICLO 1 (Sett. 1-4): Adattamento, Angolo Critico 30-35 & Controllo Tendineo
   {
     week: 1,
-    title: "Settimana 1 di 4",
-    subtitle: "Adattamento, Angolo Critico & Controllo Tendineo",
+    title: "Settimana 1 di 12 · M1S1",
+    subtitle: "Mesociclo 1 (Base) · Adattamento & Angolo Critico",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -657,12 +653,12 @@ const WEEKLY_PLANS = [
         items: [
           "Mobilità 90/90 + Cossack (2–3×6–8/lato lenti) + estensori avambraccio (3×15 leggero)",
           "Back Squat o Bulgarian Split Squat + RDL / Single-Leg RDL",
-          "Hollow Hold e mobilità catena posteriore / pancake"
+          "Hollow Hold (3×35–45s) + catena posteriore / pancake"
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Angolo Critico & Limite 40°",
+        title: "Angolo Critico 30°–35° & Moon 40°",
         items: [
           "Riscaldamento 25 min su blocchi facili, piedi precisi e controllo assetto",
           "MoonBoard 40°: 3–4 blocchi limite, max 4 tentativi/blocco, rec 3m30s–4m",
@@ -690,15 +686,15 @@ const WEEKLY_PLANS = [
         title: "Volume Tecnico & Densità 0°–25°",
         items: [
           "Piramide tecnica 0°–25°: blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
-          "Capacità aerobica locale / ripetizioni controllate con recuperi misurati"
+          "Capacità aerobica locale / movimenti controllati con recuperi misurati"
         ]
       }
     ]
   },
   {
     week: 2,
-    title: "Settimana 2 di 4",
-    subtitle: "Progressione Strapiombo, Dita & Controllo",
+    title: "Settimana 2 di 12 · M1S2",
+    subtitle: "Mesociclo 1 (Base) · Progressione Strapiombo & Dita",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -737,8 +733,8 @@ const WEEKLY_PLANS = [
   },
   {
     week: 3,
-    title: "Settimana 3 di 4",
-    subtitle: "Picco Intensità & Progetti",
+    title: "Settimana 3 di 12 · M1S3",
+    subtitle: "Mesociclo 1 (Base) · Picco Carico Mesociclo 1",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -773,8 +769,8 @@ const WEEKLY_PLANS = [
   },
   {
     week: 4,
-    title: "Settimana 4 di 4",
-    subtitle: "Scarico (-40% volume) & Aggiornamento Test",
+    title: "Settimana 4 di 12 · M1S4",
+    subtitle: "Mesociclo 1 (Scarico -40%) · Recupero & Check Test",
     days: [
       {
         tag: "Lunedì · CASA",
@@ -792,9 +788,9 @@ const WEEKLY_PLANS = [
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Test Massimali (Aggiorna scheda Test T0)",
+        title: "Test Massimali Intermedio (Aggiorna Test T0)",
         items: [
-          "Esegui i test e salva i nuovi valori nella scheda Test T0 per aggiornare i grafici"
+          "Verifica carichi 20mm / 15mm / trazione e aggiorna la scheda Test T0"
         ]
       },
       {
@@ -802,6 +798,299 @@ const WEEKLY_PLANS = [
         title: "Giornata Libera",
         items: [
           "Sessione libera a piacere"
+        ]
+      }
+    ]
+  },
+
+  // MESOCICLO 2 (Sett. 5-8): Trasferimento Forza -> Potenza & RFD su 30°-40° per il 7A
+  {
+    week: 5,
+    title: "Settimana 5 di 12 · M2S1",
+    subtitle: "Mesociclo 2 (Ponte 7A) · RFD, Tensione Piedi & Angolo 35°",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Forza Esplosiva Lower & Core Anti-Estensione",
+        items: [
+          "Mobilità 90/90 + Cossack (2×6/lato) + estensori avambraccio (3×15 leggero)",
+          "Jump Squat / Squat esplosivo (4×4 leggero-veloce) + RDL (3×6) per spinta piedi su strapiombo",
+          "Hollow Hold (3×45–55s) + Plank con leve lunghe (3×30s) per evitare lo scollamento piedi a 35°–40°"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Angolo Critico 35° & MoonBoard 40° (Primi 7A)",
+        items: [
+          "Riscaldamento 25 min fino a 6C con focus su caricamento dinamico dei piedi",
+          "MoonBoard 40°: 3 blocchi 6C+/7A selezionati (max 4 tentativi/blocco, rec 4 min completi)",
+          "Manga 35°: 2–3 blocchi Gialli/Neri (~6C+/7A) lavorati a sezioni chiave (stop se gomito >2/10)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Reclutamento Rapido Dita (15mm/20mm) & Tirata RFD",
+        items: [
+          "Tacca 20mm (sub-max +24/26 kg, 4×6s presa esplosiva-controllata) + lista 15mm (3×12s, rec 3 min)",
+          "Trazioni zavorrate (+25/30 kg, 4×3 rip esplosive in concentrica) + extrarotatori"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Piramide 6B → 7A & Gestione Tentativi Flash",
+        items: [
+          "Piramide tecnica su 20°–30°: 2×6B, 2×6B+, 2×6C, 1–2 tentativi mirati su 6C+/7A",
+          "Focus lettura sequenza prima di partire (obiettivo: chiudere 6C+ entro 2–3 giri)"
+        ]
+      }
+    ]
+  },
+  {
+    week: 6,
+    title: "Settimana 6 di 12 · M2S2",
+    subtitle: "Mesociclo 2 (Ponte 7A) · Progressione Movimenti Limite 35°–40°",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Forza Gambe, Catena Post. & Mobilità Anca",
+        items: [
+          "Mobilità attiva anca (apertura bacino per tenere il baricentro vicino al muro strapiombante)",
+          "Bulgarian Split Squat + Single-Leg RDL + Hollow Hold"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "MoonBoard 40° Limite + Chiusura Singoli 7A",
+        items: [
+          "MoonBoard 40°: 4 blocchi benchmark 6C+/7A, rec 4 min, max 15 tentativi totali di qualità",
+          "Manga 35°: isolamento dei 2 movimenti più duri di un blocco 7A (3×2 tentativi per sezione)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Dita Pinch/Arcuata Aperta & Trazione Esplosiva",
+        items: [
+          "Lista 15mm (4×10s carico moderato) + pinza/tacco (3×8s) per prese svasate da 35°",
+          "Trazioni esplosive + lavoro eccentrico controllato (gomito sempre ≤1.5/10)"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Resistenza alla Forza su Strapiombo 25°–35°",
+        items: [
+          "4 blocchi 6C/6C+ da ripetere 2 volte ciascuno con 2 min di recupero (gestione ghisa su movimenti ampi)"
+        ]
+      }
+    ]
+  },
+  {
+    week: 7,
+    title: "Settimana 7 di 12 · M2S3",
+    subtitle: "Mesociclo 2 (Ponte 7A) · Picco Intensità & Tentativi Reali 7A",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Richiamo Esplosivo Lower & Mobilità",
+        items: [
+          "Volume ridotto: attivazione gambe/core + mobilità catena posteriore e pancake"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Giornata Progetti 7A (35°–40°)",
+        items: [
+          "Riscaldamento mirato sui movimenti del progetto + 4–5 tentativi completi dal basso sul 7A scelto (rec 4–5 min)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Dita & Tirata Neurale (Basso Volume)",
+        items: [
+          "3 serie sub-massimali su 20mm/15mm + 3×2 trazioni zavorrate esplosive, rec ampio"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Simulazione Chiusura 6C+/7A",
+        items: [
+          "Massimo 3 blocchi target dopo il warm-up: mentalità da chiusura entro 3–4 giri reali"
+        ]
+      }
+    ]
+  },
+  {
+    week: 8,
+    title: "Settimana 8 di 12 · M2S4",
+    subtitle: "Mesociclo 2 (Scarico -40%) · Supercompensazione & Check 7A",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Mobilità Completa & Decompressione",
+        items: [
+          "Mobilità articolare completa, estensori avambraccio e zero carichi pesanti"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA",
+        title: "Arrampicata Fluida & Test Angolo Critico 30°–35°",
+        items: [
+          "Blocchi fino a 6C+ in scioltezza per consolidare la tecnica e verificare il recupero"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Check Massimali M2 (Aggiorna Test T0)",
+        items: [
+          "Test rapido su 20mm / lista 15mm / trazione e aggiornamento in Test T0"
+        ]
+      },
+      {
+        tag: "Sabato · PARETE / ROCCIA",
+        title: "Uscita Libera / Parete",
+        items: [
+          "Sessione libera ad alto divertimento"
+        ]
+      }
+    ]
+  },
+
+  // MESOCICLO 3 (Sett. 9-12): Performance, Chiusura & Consolidamento del 7A
+  {
+    week: 9,
+    title: "Settimana 9 di 12 · M3S1",
+    subtitle: "Mesociclo 3 (Performance 7A) · Chiusura Progetti Chiave",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Potenza Lower & Core Specifico Strapiombo",
+        items: [
+          "Mobilità anca/spalle + richiamo esplosivo gambe + Hollow Hold (3×50s)"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Progetti 7A su Manga 35° & MoonBoard 40°",
+        items: [
+          "Warm-up 25 min + tentativi dal basso sui 2 progetti 7A principali (rec 5 min tra i giri)"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Richiamo Brillantissimo Dita & Tirata",
+        items: [
+          "Volume ridotto del 30%: 3 serie su 15mm/20mm + 3×2 trazioni veloci per mantenere freschezza"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Consolidamento Flash 6C/6C+ & Secondo Progetto 7A",
+        items: [
+          "Salite flash/2° giro su 6C/6C+ strapiombanti + lavoro su un secondo stile di 7A (es. tallonaggi/svasi)"
+        ]
+      }
+    ]
+  },
+  {
+    week: 10,
+    title: "Settimana 10 di 12 · M3S2",
+    subtitle: "Mesociclo 3 (Performance 7A) · Alta Qualità & Pacing",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Mobilità & Attivazione Leggera",
+        items: [
+          "Mobilità catena posteriore, pancake e attivazione core senza fatica residua"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Chiusura Blocchi 7A (Focus Esecuzione)",
+        items: [
+          "Tentativi mirati sui blocchi 7A con focus su precisione piedi e respirazione nei passaggi chiave"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Mantenimento Forza Massima",
+        items: [
+          "Poche serie pesanti ma fresche su 20mm e trazione zavorrata, rec 4 min"
+        ]
+      },
+      {
+        tag: "Sabato · PALESTRA / MANGA",
+        title: "Sessione Piramide Alta (6C → 7A)",
+        items: [
+          "Chiusura rapida di 6C/6C+ e tentativi di chiusura su 7A"
+        ]
+      }
+    ]
+  },
+  {
+    week: 11,
+    title: "Settimana 11 di 12 · M3S3",
+    subtitle: "Mesociclo 3 (Performance 7A) · Picco Finale & Consolidamento",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Mobilità & Richiamo Neuromuscolare",
+        items: [
+          "Mobilità completa + 3 serie veloci gambe/core"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA / MOON",
+        title: "Ultimi Tentativi Progetti 7A",
+        items: [
+          "Massima qualità e recuperi completi (4–5 min) per chiudere i progetti del ciclo"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Attivazione Leggera Pre-Weekend",
+        items: [
+          "Serie brevi e brillanti senza affaticare i flessori"
+        ]
+      },
+      {
+        tag: "Sabato · PARETE / ROCCIA",
+        title: "Giornata Obiettivo 7A (Palestra o Roccia)",
+        items: [
+          "Giornata dedicata al grado 7A in condizioni ottimali"
+        ]
+      }
+    ]
+  },
+  {
+    week: 12,
+    title: "Settimana 12 di 12 · M3S4",
+    subtitle: "Mesociclo 3 (Scarico & Test Finale) · Bilancio Obiettivo 7A",
+    days: [
+      {
+        tag: "Lunedì · CASA",
+        title: "Mobilità Completa",
+        items: [
+          "Mobilità 90/90, Cossack, catena posteriore (target <21 cm) e pancake (>101 cm)"
+        ]
+      },
+      {
+        tag: "Martedì · MANGA",
+        title: "Arrampicata Libera & Check Angolo Critico",
+        items: [
+          "Verifica dei progressi su 30°–40° rispetto alla Settimana 1"
+        ]
+      },
+      {
+        tag: "Giovedì · TRAVE / CASA",
+        title: "Test Massimali Finale (Aggiorna Test T0)",
+        items: [
+          "Esegui la batteria completa (20mm, 15mm, trazione 1RM, trazioni rip, hollow) e salva in Test T0"
+        ]
+      },
+      {
+        tag: "Sabato · PARETE / ROCCIA",
+        title: "Sessione Libera & Pianificazione Prossimo Ciclo",
+        items: [
+          "Giornata libera e definizione del nuovo target (7A+/7B)"
         ]
       }
     ]
