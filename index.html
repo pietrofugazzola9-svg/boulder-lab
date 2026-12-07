@@ -387,7 +387,7 @@
     <div class="card">
       <div class="card-title">
         <span>Monitoraggio Carichi Massimali nel Tempo</span>
-        <span class="sub-muted">Dita 20mm · Trazione · Squat</span>
+        <span class="sub-muted">Dita 20mm · Trazione · Pinch</span>
       </div>
       <div class="chart-wrap">
         <canvas id="loadsTimeChart"></canvas>
@@ -396,7 +396,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Angolo Critico nel Tempo (0°–15° vs 30°–35° vs 40°)</span>
+        <span>Angolo Critico nel Tempo (0°–25° vs 30°–35° vs 40°)</span>
         <span class="sub-muted">Aggiornato dalle sedute</span>
       </div>
       <div class="chart-wrap">
@@ -571,7 +571,6 @@ const GRADE_SCALE = {
 };
 const NUM_TO_GRADE = Object.fromEntries(Object.entries(GRADE_SCALE).map(([k, v]) => [v, k]));
 
-// Benchmark 100% per grado obiettivo (67 kg)
 const TARGET_BENCHMARKS = {
   "6C+": { hang20Pct: 0.34, pullPct: 0.42, pinchKg: 17.5, tech: 7.5, endurance: 7.5, angle40Grade: 6 },
   "7A":  { hang20Pct: 0.40, pullPct: 0.50, pinchKg: 20.0, tech: 8.2, endurance: 8.0, angle40Grade: 7 },
@@ -580,7 +579,6 @@ const TARGET_BENCHMARKS = {
   "7B+": { hang20Pct: 0.60, pullPct: 0.70, pinchKg: 27.0, tech: 9.6, endurance: 9.4, angle40Grade: 10 }
 };
 
-// Mappatura automatica sessioni programma -> Stimolo + Zona/Inclinazione
 const SESSION_META = {
   "S1-LUN": { label: "Sett. 1 · Lun — Gambe, Catena Post. & Mobilità", stimulus: "Forza / Mobilità", zone: "Gambe / Anca", angleBucket: "none" },
   "S1-MAR": { label: "Sett. 1 · Mar — Angolo Critico 30°–35° & Moon 40°", stimulus: "Potenza / Angolo Critico", zone: "Strapiombo 30°–40°", angleBucket: "30-40" },
@@ -619,15 +617,15 @@ const WEEKLY_PLANS = [
           "Mobilità 90/90 + Cossack (2–3×6–8/lato lenti) + estensori avambraccio (3×15 leggero)",
           "Back Squat 4×5 (~82.5–85 kg) o Bulgarian Split Squat 3×8 (~22.5 kg)",
           "RDL 4×6–8 (~80–85 kg) o Single-Leg RDL 3×6",
-          "Panca Piana 3×5 + Calf 3×10 + Pancake / Catena post. 10'"
+          "Panca Piana 3×5 + Calf 3×10 + Pancake / Catena post. 10 min"
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Angolo Critico & Limite 40°",
         items: [
-          "Riscaldamento 25' su Verdi (<6B), piedi silenziosi e precisione d'appoggio",
-          "MoonBoard 40°: 3–4 blocchi limite (6C+/7A), max 4 tentativi/blocco, rec 3'30"–4'",
+          "Riscaldamento 25 min su Verdi (<6B), piedi silenziosi e precisione d'appoggio",
+          "MoonBoard 40°: 3–4 blocchi limite (6C+/7A), max 4 tentativi/blocco, rec 3m30s–4m",
           "Manga 30°–35°: 2–3 blocchi Gialli lavorati (~6C/6C+, stop se gomito >2/10)"
         ]
       },
@@ -643,9 +641,9 @@ const WEEKLY_PLANS = [
         tag: "Giovedì · TRAVE / CASA",
         title: "Forza Dita 20mm & Tirata Zavorrata",
         items: [
-          "Max Hang lista 20mm: 5×7" al 82–85% (+15/+17 kg), rec 3'",
-          "Trazioni zavorrate: 4×4 (+18/+20 kg), rec 3'",
-          "Pinch largo: 3×8" sub-massimale + Core (Hanging Leg Raises 3×8)"
+          "Max Hang lista 20mm: 5×7s al 82–85% (+15/+17 kg), rec 3 min",
+          "Trazioni zavorrate: 4×4 (+18/+20 kg), rec 3 min",
+          "Pinch largo: 3×8s sub-massimale + Core (Hanging Leg Raises 3×8)"
         ]
       },
       {
@@ -653,7 +651,7 @@ const WEEKLY_PLANS = [
         title: "Volume Tecnico & Densità 0°–25°",
         items: [
           "Piramide tecnica 0°–25°: 6 blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
-          "4×4 su blocchi 6B/6B+ con 2' recupero tra serie per densità resistente"
+          "4×4 su blocchi 6B/6B+ con 2 min recupero tra serie per densità resistente"
         ]
       }
     ]
@@ -669,16 +667,16 @@ const WEEKLY_PLANS = [
         items: [
           "90/90 + Cossack (2–3×8/lato) + estensori avambraccio (3×15 leggero)",
           "Back Squat 4×5 (~85–87.5 kg) o Bulgarian 3×8 (~24 kg)",
-          "RDL 4×6 (~82.5–87.5 kg) + Ab-Wheel / Plank RKC 3×30"",
-          "Panca Piana 3×5 + Calf 3×12 + Mobilità anca 10'"
+          "RDL 4×6 (~82.5–87.5 kg) + Ab-Wheel / Plank RKC 3×30s",
+          "Panca Piana 3×5 + Calf 3×12 + Mobilità anca 10 min"
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "MoonBoard Limite 40° + Manga 35°",
         items: [
-          "Riscaldamento progressivo 25' fino a 6B+",
-          "MoonBoard 40°: 4–5 blocchi limite (6C+/7A), rec 4' completi",
+          "Riscaldamento progressivo 25 min fino a 6B+",
+          "MoonBoard 40°: 4–5 blocchi limite (6C+/7A), rec 4 min completi",
           "Manga 35°: 3 blocchi Gialli/Neri lavorati focus tensione piedi su appoggi piccoli"
         ]
       },
@@ -686,9 +684,9 @@ const WEEKLY_PLANS = [
         tag: "Giovedì · TRAVE / CASA",
         title: "Dita Max Hang + Pinch & Trazioni",
         items: [
-          "Max Hang lista 20mm: 5×7" al 85–88% (+17/+19 kg), rec 3'",
-          "Trazioni zavorrate: 4×3 (+21/+23 kg), rec 3'",
-          "Pinch largo: 4×7" carico progressivo + Face Pull / Extrarotatori 3×15"
+          "Max Hang lista 20mm: 5×7s al 85–88% (+17/+19 kg), rec 3 min",
+          "Trazioni zavorrate: 4×3 (+21/+23 kg), rec 3 min",
+          "Pinch largo: 4×7s carico progressivo + Face Pull / Extrarotatori 3×15"
         ]
       },
       {
@@ -719,8 +717,8 @@ const WEEKLY_PLANS = [
         tag: "Martedì · MANGA / MOON",
         title: "Progetti Limite 35°–40° (Target 7A)",
         items: [
-          "Riscaldamento 25' mirato alle prese del progetto",
-          "2–3 tentativi reali di chiusura su progetto 7A (MoonBoard 40° o Manga 35°), rec 4'–5'",
+          "Riscaldamento 25 min mirato alle prese del progetto",
+          "2–3 tentativi reali di chiusura su progetto 7A (MoonBoard 40° o Manga 35°), rec 4–5 min",
           "Stop immediato appena cala la velocità di esecuzione (RFD)"
         ]
       },
@@ -728,8 +726,8 @@ const WEEKLY_PLANS = [
         tag: "Giovedì · TRAVE / CASA",
         title: "Dita Sub-Max + RFD Tirata",
         items: [
-          "Max Hang 20mm: 4×6" al 88–90% (+19/+20.5 kg), rec 3'30"",
-          "Trazioni zavorrate esplosive: 4×2 (+24/+25 kg), rec 3'",
+          "Max Hang 20mm: 4×6s al 88–90% (+19/+20.5 kg), rec 3m30s",
+          "Trazioni zavorrate esplosive: 4×2 (+24/+25 kg), rec 3 min",
           "Core in sospensione 3×8"
         ]
       },
@@ -737,7 +735,7 @@ const WEEKLY_PLANS = [
         tag: "Sabato · PALESTRA / MANGA",
         title: "Simulazione Chiusura Blocchi",
         items: [
-          "3 blocchi target (6C+ placca / 7A strapiombo) gestiti come in gara/uscita: max 3 tentativi per blocco con 4' recupero"
+          "3 blocchi target (6C+ placca / 7A strapiombo) gestiti come in gara/uscita: max 3 tentativi per blocco con 4 min recupero"
         ]
       }
     ]
@@ -751,7 +749,7 @@ const WEEKLY_PLANS = [
         tag: "Lunedì · CASA",
         title: "Mobilità & Richiamo Leggero",
         items: [
-          "Mobilità completa 90/90, Cossack, Pancake 20'",
+          "Mobilità completa 90/90, Cossack, Pancake 20 min",
           "Squat 2×5 (70 kg) + RDL 2×6 (65 kg) + estensori 3×15"
         ]
       },
@@ -767,8 +765,8 @@ const WEEKLY_PLANS = [
         tag: "Giovedì · TRAVE / CASA",
         title: "Test Massimali T1 (Aggiorna scheda Test T0)",
         items: [
-          "Test Dita 20mm 7" Max (+kg) dopo riscaldamento completo",
-          "Test Trazione 1RM zavorrata (+kg) & Pinch 7" Max",
+          "Test Dita 20mm 7s Max (+kg) dopo riscaldamento completo",
+          "Test Trazione 1RM zavorrata (+kg) & Pinch 7s Max",
           "Inserisci i nuovi valori nella scheda Test T0 per aggiornare i grafici"
         ]
       },
@@ -820,7 +818,7 @@ const DEFAULT_STATE = {
       sessionCode: "S1-GIO",
       duration: 65,
       rpe: 7.5,
-      loads: "20mm +16kg (5x7"), Trazioni +19kg",
+      loads: "20mm +16kg (5x7s), Trazioni +19kg",
       elbow: 1.0,
       gradeFlash: "",
       gradeRedpoint: "",
@@ -852,10 +850,13 @@ let charts = {};
 
 function loadState() {
   try {
-    const raw = localStorage.getItem("boulder_lab_v2");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_STATE, ...parsed };
+    const keys = ["boulder_lab_v2", "boulder_lab_v1", "boulder_lab_data", "boulderLabData"];
+    for (const k of keys) {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...parsed };
+      }
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1054,7 +1055,6 @@ function renderTestHistory() {
 }
 
 function computeCriticalAngleStats() {
-  // Baseline iniziale (placca 6C+, 30-35° 6C+, 40° 6C) poi aggiornata dinamicamente dai log
   const stats = {
     "0-25":  { label: "Placca / Verticale (0°–25°)", maxFlash: 4, maxRp: 6, count: 0, series: [] },
     "30-35": { label: "Strapiombo Medio (30°–35°)", maxFlash: 3, maxRp: 6, count: 0, series: [] },
@@ -1092,7 +1092,7 @@ function renderCriticalAngle() {
   if (!tbody) return;
 
   tbody.innerHTML = Object.entries(stats).map(([key, s]) => {
-    const gap = s.maxRp - 7; // rispetto al 7A
+    const gap = s.maxRp - 7;
     const badge = gap >= 0
       ? `<span class="badge green">Target 7A OK</span>`
       : `<span class="badge amber">Gap ${Math.abs(gap)} gradi</span>`;
@@ -1118,6 +1118,7 @@ function destroyChart(id) {
 }
 
 function renderAllCharts() {
+  if (typeof Chart === "undefined") return;
   const target = document.getElementById("targetGradeSelect").value || state.targetGrade || "7A";
   state.targetGrade = target;
   saveState();
@@ -1195,7 +1196,6 @@ function renderAllCharts() {
     }
   });
 
-  // Grafico 2: Grado Max nel tempo (A vista/Flash vs Lavorato)
   const sortedLogs = [...state.logs].sort((a, b) => a.date.localeCompare(b.date));
   const gradeLogs = sortedLogs.filter(l => l.gradeFlash || l.gradeRedpoint);
   destroyChart("gradeTimeChart");
@@ -1241,7 +1241,6 @@ function renderAllCharts() {
     }
   });
 
-  // Grafico 3: Massimali nel tempo
   const tests = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
   destroyChart("loadsTimeChart");
   charts["loadsTimeChart"] = new Chart(document.getElementById("loadsTimeChart"), {
@@ -1265,11 +1264,11 @@ function renderAllCharts() {
     }
   });
 
-  // Grafico 4: Angolo Critico nel tempo
   renderAngleTimeChart("angleTimeChart", angleStats);
 }
 
 function renderAngleTimeChart(canvasId, angleStats) {
+  if (typeof Chart === "undefined") return;
   const el = document.getElementById(canvasId);
   if (!el) return;
 
