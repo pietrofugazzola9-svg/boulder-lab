@@ -112,8 +112,9 @@
   .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
   .badge.red { background: var(--red-soft); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
 
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
   .btn-primary {
-    width: 100%; background: var(--accent); color: #0b1120;
+    flex: 1; width: 100%; background: var(--accent); color: #0b1120;
     border: none; border-radius: 11px; padding: 11px; font-weight: 800; font-size: 14px;
     cursor: pointer; margin-top: 8px;
   }
@@ -122,6 +123,12 @@
     border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
     font-weight: 600; font-size: 12.5px; cursor: pointer;
   }
+  .btn-mini {
+    background: var(--bg-card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-mini.del { color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
 
   .seg-tabs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -160,16 +167,21 @@
   .day-card ul { margin: 0; padding-left: 17px; color: #cbd5e1; font-size: 13px; }
   .day-card li { margin-bottom: 4px; }
 
-  .log-item {
+  .log-item, .test-item {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 12px; padding: 11px 13px; margin-bottom: 9px;
   }
+  .test-item { cursor: pointer; }
+  .test-item.expanded { border-color: var(--accent); background: var(--bg-card-2); }
   .log-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
   .log-title { font-weight: 700; font-size: 13.5px; }
   .log-meta { font-size: 11.5px; color: var(--text-muted); }
-  .del-btn {
-    background: transparent; border: none; color: var(--text-muted);
-    font-size: 15px; cursor: pointer; padding: 2px 6px;
+  .item-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .test-details {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px; color: #cbd5e1;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   }
 
   .chart-wrap { position: relative; height: 245px; width: 100%; }
@@ -206,7 +218,7 @@
     <span>Boulder Lab</span>
     <span class="pill-bw" id="hdrBw">67.0 kg</span>
   </div>
-  <button class="btn-top" onclick="switchTab('log'); document.getElementById('logDate').focus();">+ Seduta</button>
+  <button class="btn-top" onclick="switchTab('log'); resetLogForm(); document.getElementById('logDate').focus();">+ Seduta</button>
 </header>
 
 <main>
@@ -232,9 +244,10 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Registra Seduta</span>
-        <span class="sub-muted">Salvataggio locale</span>
+        <span id="logFormTitle">Registra Seduta</span>
+        <button class="btn-mini" id="cancelEditLogBtn" style="display:none;" onclick="resetLogForm()">Annulla Modifica</button>
       </div>
+      <input type="hidden" id="editLogId" value="">
 
       <div class="form-grid">
         <div class="form-group">
@@ -297,7 +310,7 @@
 
         <div class="form-group">
           <label for="logLoads">Carichi / Dita / Pesi</label>
-          <input type="text" id="logLoads" placeholder="Es. 20mm +22kg, Squat 85kg">
+          <input type="text" id="logLoads" placeholder="Es. 20mm +30kg, Trazioni +37.5kg">
         </div>
         <div class="form-group">
           <label for="logElbow">Fastidio gomito (0–10)</label>
@@ -340,7 +353,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" onclick="addLog()">Salva Seduta nel Logbook</button>
+      <button class="btn-primary" id="saveLogBtn" onclick="saveLog()">Salva Seduta nel Logbook</button>
     </div>
 
     <div class="card">
@@ -387,7 +400,7 @@
     <div class="card">
       <div class="card-title">
         <span>Monitoraggio Carichi Massimali nel Tempo</span>
-        <span class="sub-muted">Dita 20mm · Trazione · Pinch</span>
+        <span class="sub-muted">20mm · Trazione 1RM · Lista 15mm</span>
       </div>
       <div class="chart-wrap">
         <canvas id="loadsTimeChart"></canvas>
@@ -409,50 +422,81 @@
   <section id="view-tests" class="view">
     <div class="card">
       <div class="card-title">
-        <span>Parametri &amp; Test Massimali (Aggiorna Radar e Curve)</span>
+        <span id="testFormTitle">Nuova Rilevazione Test / Massimali</span>
+        <button class="btn-mini" id="cancelEditTestBtn" style="display:none;" onclick="resetTestForm()">Annulla Modifica</button>
       </div>
+      <input type="hidden" id="editTestId" value="">
       <p class="sub-muted" style="margin:0 0 10px;">
-        Quando registri un nuovo massimale o aggiorni il peso, salva qui: il sistema aggiunge un punto storico ai grafici nel tempo e ricalcola il Radar.
+        Salva o modifica i risultati dei test: il sistema aggiorna lo storico, i dettagli cliccabili e i grafici.
       </p>
       <div class="form-grid">
         <div class="form-group">
-          <label for="tDate">Data rilevazione</label>
+          <label for="tDate">Data svolgimento test</label>
           <input type="date" id="tDate">
         </div>
+        <div class="form-group">
+          <label for="tLabel">Etichetta / Fase test</label>
+          <input type="text" id="tLabel" placeholder="Es. Test Fine Terzo Ciclo">
+        </div>
+
         <div class="form-group">
           <label for="tBw">Peso corporeo (kg)</label>
           <input type="number" id="tBw" step="0.1" value="67.0">
         </div>
         <div class="form-group">
-          <label for="tHang20">Dita 20mm 7" Max (+kg)</label>
-          <input type="number" id="tHang20" step="0.5" value="22.0">
+          <label for="tHang20">St A — Tacca 20mm (kg)</label>
+          <input type="number" id="tHang20" step="0.5" value="30.0">
+        </div>
+
+        <div class="form-group">
+          <label for="tHang15Sec">St B — Lista 15mm (sec)</label>
+          <input type="number" id="tHang15Sec" step="0.1" value="39.6">
         </div>
         <div class="form-group">
-          <label for="tPull1rm">Trazione 1RM Zavorrata (+kg)</label>
-          <input type="number" id="tPull1rm" step="0.5" value="28.0">
+          <label for="tPull1rm">St C — Trazione 1RM / Max (+kg)</label>
+          <input type="number" id="tPull1rm" step="0.5" value="37.5">
+        </div>
+
+        <div class="form-group">
+          <label for="tPullReps">St D — Trazioni Corpo Libero (rip)</label>
+          <input type="number" id="tPullReps" step="1" value="19">
         </div>
         <div class="form-group">
-          <label for="tPinch">Pinch Largo 7" (kg)</label>
-          <input type="number" id="tPinch" step="0.5" value="18.0">
+          <label for="tAeroMoves">St E — Capacità Aerobica (mov. 5s)</label>
+          <input type="number" id="tAeroMoves" step="1" value="60">
+        </div>
+
+        <div class="form-group">
+          <label for="tHollowSec">St F — Hollow Hold (sec)</label>
+          <input type="number" id="tHollowSec" step="1" value="50">
         </div>
         <div class="form-group">
-          <label for="tSquat">Back Squat / RDL Ref (kg)</label>
-          <input type="number" id="tSquat" step="1" value="85">
+          <label for="tFlexPostCm">Flessibilità Catena Post. (cm)</label>
+          <input type="number" id="tFlexPostCm" step="0.5" value="21">
+        </div>
+
+        <div class="form-group">
+          <label for="tPancakeCm">Pancake (cm)</label>
+          <input type="number" id="tPancakeCm" step="1" value="101">
         </div>
         <div class="form-group">
           <label for="tTechScore">Tecnica / Piedi 30°–35° (1–10)</label>
           <input type="number" id="tTechScore" step="0.5" min="1" max="10" value="7.5">
         </div>
-        <div class="form-group">
-          <label for="tEnduranceScore">Resistenza / Densità (1–10)</label>
-          <input type="number" id="tEnduranceScore" step="0.5" min="1" max="10" value="8.0">
+
+        <div class="form-group full">
+          <label for="tNotes">Note sul test</label>
+          <input type="text" id="tNotes" placeholder="Es. 21 cm sotto il rialzo, buon controllo su lista 15mm">
         </div>
       </div>
-      <button class="btn-primary" onclick="saveTestSnapshot()">Aggiorna Massimali &amp; Aggiungi Punto Storico</button>
+      <button class="btn-primary" id="saveTestBtn" onclick="saveTestSnapshot()">Salva Rilevazione Test</button>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Storico Rilevazioni Massimali</span></div>
+      <div class="card-title">
+        <span>Storico Test (Clicca per Dettagli)</span>
+        <span class="sub-muted" id="testCountLabel">0 test</span>
+      </div>
       <div id="testHistoryList"></div>
     </div>
   </section>
@@ -465,7 +509,6 @@
       <button class="seg-btn" id="subBtn-angle" onclick="switchPlanSub('angle')">Angolo Critico</button>
     </div>
 
-    <!-- Subview A: Schede Settimanali Navigabili -->
     <div id="planSub-weeks">
       <div class="week-nav">
         <button onclick="changeWeek(-1)" aria-label="Settimana precedente">‹</button>
@@ -478,19 +521,18 @@
       <div id="weekDaysContainer"></div>
     </div>
 
-    <!-- Subview B: Macrociclo -->
     <div id="planSub-macro" style="display:none;">
       <div class="card">
         <div class="card-title"><span>Struttura Macrociclo 4 Settimane (Target 7A)</span></div>
         <div class="day-card">
           <div class="day-tag">Settimana 1 · Accumulo Controllato</div>
           <h4>Volume tecnico &amp; tolleranza tendinea</h4>
-          <p class="sub-muted" style="margin:0;">Dita 80–82% max, MoonBoard 3–4 blocchi con 4' recupero, Manga 30°–35° su Gialli (~6C/6C+) con stop rigoroso se gomito &gt;2/10.</p>
+          <p class="sub-muted" style="margin:0;">Gestione carichi su dita e tirata, MoonBoard 3–4 blocchi con 4 min recupero, Manga 30°–35° su Gialli (~6C/6C+) con stop se gomito &gt;2/10.</p>
         </div>
         <div class="day-card">
           <div class="day-tag">Settimana 2 · Progressione Carico</div>
-          <h4>Incremento intensità su dita e strapiombo</h4>
-          <p class="sub-muted" style="margin:0;">Dita 85–87% max, aggiunta lavoro Pinch, MoonBoard 4–5 blocchi limite (6C+/7A), Squat/RDL progressione +2.5 kg.</p>
+          <h4>Incremento intensità su strapiombo e blocchi</h4>
+          <p class="sub-muted" style="margin:0;">MoonBoard 4–5 blocchi limite, lavoro su angolo critico 30°–35° e controllo tensione piedi/core.</p>
         </div>
         <div class="day-card">
           <div class="day-tag">Settimana 3 · Picco RFD &amp; Progetti</div>
@@ -500,12 +542,11 @@
         <div class="day-card">
           <div class="day-tag">Settimana 4 · Scarico &amp; Test T1</div>
           <h4>Supercompensazione e verifica progressi</h4>
-          <p class="sub-muted" style="margin:0;">Taglio volume 40%, test massimali trave/trazione e verifica sul campo su parete 30°–40°.</p>
+          <p class="sub-muted" style="margin:0;">Taglio volume 40%, test massimali e verifica sul campo su parete 30°–40°.</p>
         </div>
       </div>
     </div>
 
-    <!-- Subview C: Angolo Critico Dinamico -->
     <div id="planSub-angle" style="display:none;">
       <div class="card">
         <div class="card-title">
@@ -572,11 +613,11 @@ const GRADE_SCALE = {
 const NUM_TO_GRADE = Object.fromEntries(Object.entries(GRADE_SCALE).map(([k, v]) => [v, k]));
 
 const TARGET_BENCHMARKS = {
-  "6C+": { hang20Pct: 0.34, pullPct: 0.42, pinchKg: 17.5, tech: 7.5, endurance: 7.5, angle40Grade: 6 },
-  "7A":  { hang20Pct: 0.40, pullPct: 0.50, pinchKg: 20.0, tech: 8.2, endurance: 8.0, angle40Grade: 7 },
-  "7A+": { hang20Pct: 0.46, pullPct: 0.56, pinchKg: 22.0, tech: 8.7, endurance: 8.5, angle40Grade: 8 },
-  "7B":  { hang20Pct: 0.53, pullPct: 0.63, pinchKg: 24.5, tech: 9.2, endurance: 9.0, angle40Grade: 9 },
-  "7B+": { hang20Pct: 0.60, pullPct: 0.70, pinchKg: 27.0, tech: 9.6, endurance: 9.4, angle40Grade: 10 }
+  "6C+": { hang20Kg: 24.0, pullKg: 28.0, hang15Sec: 32.0, tech: 7.5, endurance: 7.5, angle40Grade: 6 },
+  "7A":  { hang20Kg: 28.0, pullKg: 33.5, hang15Sec: 36.0, tech: 8.2, endurance: 8.0, angle40Grade: 7 },
+  "7A+": { hang20Kg: 31.0, pullKg: 37.5, hang15Sec: 40.0, tech: 8.7, endurance: 8.5, angle40Grade: 8 },
+  "7B":  { hang20Kg: 34.0, pullKg: 42.0, hang15Sec: 44.0, tech: 9.2, endurance: 9.0, angle40Grade: 9 },
+  "7B+": { hang20Kg: 38.0, pullKg: 46.0, hang15Sec: 48.0, tech: 9.6, endurance: 9.4, angle40Grade: 10 }
 };
 
 const SESSION_META = {
@@ -615,17 +656,16 @@ const WEEKLY_PLANS = [
         title: "Gambe, Catena Post. & Mobilità",
         items: [
           "Mobilità 90/90 + Cossack (2–3×6–8/lato lenti) + estensori avambraccio (3×15 leggero)",
-          "Back Squat 4×5 (~82.5–85 kg) o Bulgarian Split Squat 3×8 (~22.5 kg)",
-          "RDL 4×6–8 (~80–85 kg) o Single-Leg RDL 3×6",
-          "Panca Piana 3×5 + Calf 3×10 + Pancake / Catena post. 10 min"
+          "Back Squat o Bulgarian Split Squat + RDL / Single-Leg RDL",
+          "Hollow Hold e mobilità catena posteriore / pancake"
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
         title: "Angolo Critico & Limite 40°",
         items: [
-          "Riscaldamento 25 min su Verdi (<6B), piedi silenziosi e precisione d'appoggio",
-          "MoonBoard 40°: 3–4 blocchi limite (6C+/7A), max 4 tentativi/blocco, rec 3m30s–4m",
+          "Riscaldamento 25 min su blocchi facili, piedi precisi e controllo assetto",
+          "MoonBoard 40°: 3–4 blocchi limite, max 4 tentativi/blocco, rec 3m30s–4m",
           "Manga 30°–35°: 2–3 blocchi Gialli lavorati (~6C/6C+, stop se gomito >2/10)"
         ]
       },
@@ -639,19 +679,18 @@ const WEEKLY_PLANS = [
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Forza Dita 20mm & Tirata Zavorrata",
+        title: "Forza Dita 20mm / Lista 15mm & Tirata",
         items: [
-          "Max Hang lista 20mm: 5×7s al 82–85% (+15/+17 kg), rec 3 min",
-          "Trazioni zavorrate: 4×4 (+18/+20 kg), rec 3 min",
-          "Pinch largo: 3×8s sub-massimale + Core (Hanging Leg Raises 3×8)"
+          "Tacca 20mm e lista 15mm: serie controllate con recuperi completi (3 min)",
+          "Trazioni zavorrate e/o trazioni a corpo libero, focus qualità e zero fastidio gomito"
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Volume Tecnico & Densità 0°–25°",
         items: [
-          "Piramide tecnica 0°–25°: 6 blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
-          "4×4 su blocchi 6B/6B+ con 2 min recupero tra serie per densità resistente"
+          "Piramide tecnica 0°–25°: blocchi tra 6B e 6C+ (focus placca/verticale, piedi puliti)",
+          "Capacità aerobica locale / ripetizioni controllate con recuperi misurati"
         ]
       }
     ]
@@ -659,16 +698,14 @@ const WEEKLY_PLANS = [
   {
     week: 2,
     title: "Settimana 2 di 4",
-    subtitle: "Progressione Carico Dita, Pinch & Strapiombo",
+    subtitle: "Progressione Strapiombo, Dita & Controllo",
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Forza Gambe & Core Anti-Estensione",
+        title: "Forza Gambe, Core & Mobilità",
         items: [
-          "90/90 + Cossack (2–3×8/lato) + estensori avambraccio (3×15 leggero)",
-          "Back Squat 4×5 (~85–87.5 kg) o Bulgarian 3×8 (~24 kg)",
-          "RDL 4×6 (~82.5–87.5 kg) + Ab-Wheel / Plank RKC 3×30s",
-          "Panca Piana 3×5 + Calf 3×12 + Mobilità anca 10 min"
+          "90/90 + Cossack + estensori avambraccio (3×15 leggero)",
+          "Gambe + Hollow Hold + mobilità catena posteriore / pancake"
         ]
       },
       {
@@ -676,25 +713,24 @@ const WEEKLY_PLANS = [
         title: "MoonBoard Limite 40° + Manga 35°",
         items: [
           "Riscaldamento progressivo 25 min fino a 6B+",
-          "MoonBoard 40°: 4–5 blocchi limite (6C+/7A), rec 4 min completi",
+          "MoonBoard 40°: 4–5 blocchi limite, rec 4 min completi",
           "Manga 35°: 3 blocchi Gialli/Neri lavorati focus tensione piedi su appoggi piccoli"
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita Max Hang + Pinch & Trazioni",
+        title: "Dita 20mm / 15mm & Tirata",
         items: [
-          "Max Hang lista 20mm: 5×7s al 85–88% (+17/+19 kg), rec 3 min",
-          "Trazioni zavorrate: 4×3 (+21/+23 kg), rec 3 min",
-          "Pinch largo: 4×7s carico progressivo + Face Pull / Extrarotatori 3×15"
+          "Sospensioni su 20mm / 15mm e trazioni con progressione graduale",
+          "Extrarotatori e prevenzione gomito a fine seduta"
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Continuità Tecnica & Blocchi Flash",
         items: [
-          "Tentativi Flash su 5–6 blocchi 6B+/6C+ (placca e strapiombo leggero 15°–25°)",
-          "Lavoro di rifinitura su 2 blocchi 6C+ in placca (obiettivo chiusura pulita)"
+          "Tentativi Flash su blocchi 6B+/6C+ (placca e strapiombo leggero 15°–25°)",
+          "Rifinitura su blocchi 6C+ in placca"
         ]
       }
     ]
@@ -702,40 +738,35 @@ const WEEKLY_PLANS = [
   {
     week: 3,
     title: "Settimana 3 di 4",
-    subtitle: "Picco Neurale, RFD & Progetti 7A",
+    subtitle: "Picco Intensità & Progetti",
     days: [
       {
         tag: "Lunedì · CASA",
-        title: "Forza Esplosiva Lower & Mobilità",
+        title: "Forza & Mobilità",
         items: [
-          "90/90 + Cossack + estensori avambraccio (3×15 leggero)",
-          "Back Squat 3×4 (~87.5–90 kg, fase concentrica veloce)",
-          "RDL 3×5 (~85–90 kg) + Trazioni esplosive a corpo libero 4×3"
+          "90/90 + Cossack + estensori avambraccio",
+          "Forza gambe, Hollow Hold e mobilità"
         ]
       },
       {
         tag: "Martedì · MANGA / MOON",
-        title: "Progetti Limite 35°–40° (Target 7A)",
+        title: "Progetti Limite 35°–40°",
         items: [
-          "Riscaldamento 25 min mirato alle prese del progetto",
-          "2–3 tentativi reali di chiusura su progetto 7A (MoonBoard 40° o Manga 35°), rec 4–5 min",
-          "Stop immediato appena cala la velocità di esecuzione (RFD)"
+          "Riscaldamento mirato e tentativi reali di chiusura su progetti 35°–40°, rec 4–5 min"
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Dita Sub-Max + RFD Tirata",
+        title: "Dita & Tirata",
         items: [
-          "Max Hang 20mm: 4×6s al 88–90% (+19/+20.5 kg), rec 3m30s",
-          "Trazioni zavorrate esplosive: 4×2 (+24/+25 kg), rec 3 min",
-          "Core in sospensione 3×8"
+          "Sessione di forza dita e tirata ad alta qualità con recuperi completi"
         ]
       },
       {
         tag: "Sabato · PALESTRA / MANGA",
         title: "Simulazione Chiusura Blocchi",
         items: [
-          "3 blocchi target (6C+ placca / 7A strapiombo) gestiti come in gara/uscita: max 3 tentativi per blocco con 4 min recupero"
+          "Blocchi target (6C+ placca / progetti strapiombo) con recuperi ampi"
         ]
       }
     ]
@@ -743,89 +774,73 @@ const WEEKLY_PLANS = [
   {
     week: 4,
     title: "Settimana 4 di 4",
-    subtitle: "Scarico (-40% volume) & Test Massimali T1",
+    subtitle: "Scarico (-40% volume) & Aggiornamento Test",
     days: [
       {
         tag: "Lunedì · CASA",
         title: "Mobilità & Richiamo Leggero",
         items: [
-          "Mobilità completa 90/90, Cossack, Pancake 20 min",
-          "Squat 2×5 (70 kg) + RDL 2×6 (65 kg) + estensori 3×15"
+          "Mobilità completa e richiamo leggero senza affaticamento"
         ]
       },
       {
         tag: "Martedì · MANGA",
         title: "Blocchi Divertimento & Check Angolo Critico",
         items: [
-          "Arrampicata fluida su 6A–6C senza andare a cedimento",
-          "1–2 tentativi su blocco riferimento 30°–35° per verificare freschezza"
+          "Arrampicata fluida e test su blocco riferimento 30°–35°"
         ]
       },
       {
         tag: "Giovedì · TRAVE / CASA",
-        title: "Test Massimali T1 (Aggiorna scheda Test T0)",
+        title: "Test Massimali (Aggiorna scheda Test T0)",
         items: [
-          "Test Dita 20mm 7s Max (+kg) dopo riscaldamento completo",
-          "Test Trazione 1RM zavorrata (+kg) & Pinch 7s Max",
-          "Inserisci i nuovi valori nella scheda Test T0 per aggiornare i grafici"
+          "Esegui i test e salva i nuovi valori nella scheda Test T0 per aggiornare i grafici"
         ]
       },
       {
         tag: "Sabato · PARETE / ROCCIA",
-        title: "Giornata Libera / Chiusura Progetti",
+        title: "Giornata Libera",
         items: [
-          "Sessione libera ad alta qualità con recuperi ampi e zero vincoli di volume"
+          "Sessione libera a piacere"
         ]
       }
     ]
   }
 ];
 
+// Dati iniziali allineati al foglio Excel (Test Preliminari 05/01 e Test Fine Terzo Ciclo 01/05)
 const DEFAULT_STATE = {
   currentWeekIndex: 0,
   targetGrade: "7A",
   logs: [
     {
-      id: "init-1",
-      date: "2026-11-24",
+      id: "log-seed-1",
+      date: "2026-11-28",
       gym: "Palestra Boulder",
       sessionCode: "S1-SAB",
       duration: 80,
       rpe: 7.0,
-      loads: "Corpo libero / Placca",
+      loads: "Placca / Verticale",
       elbow: 0.5,
       gradeFlash: "6B+",
       gradeRedpoint: "6C+",
       notes: "Buona precisione piedi su placca verticale 0°–15°, chiuso 6C+ lavorato."
     },
     {
-      id: "init-2",
-      date: "2026-11-28",
+      id: "log-seed-2",
+      date: "2026-12-01",
       gym: "Manga",
       sessionCode: "S1-MAR",
       duration: 75,
-      rpe: 8.0,
-      loads: "Moon 40° 3 blocchi + Manga 32°",
-      elbow: 1.5,
+      rpe: 7.5,
+      loads: "Moon 40° + Manga 32°",
+      elbow: 1.0,
       gradeFlash: "6B",
       gradeRedpoint: "6C",
-      notes: "Gialli Manga a 32° (~6C), buon controllo bacino, lieve fatica epicondilo rientrata in 24h."
+      notes: "Gialli Manga a 32° (~6C), buon controllo bacino, gomito ok."
     },
     {
-      id: "init-3",
-      date: "2026-12-01",
-      gym: "Casa / Cantina",
-      sessionCode: "S1-GIO",
-      duration: 65,
-      rpe: 7.5,
-      loads: "20mm +16kg (5x7s), Trazioni +19kg",
-      elbow: 1.0,
-      gradeFlash: "",
-      gradeRedpoint: "",
-      notes: "Ottima tenuta su lista 20mm senza fastidio al gomito."
-    },
-    {
-      id: "init-4",
+      id: "log-seed-3",
       date: "2026-12-04",
       gym: "Manga",
       sessionCode: "S2-MAR",
@@ -835,35 +850,69 @@ const DEFAULT_STATE = {
       elbow: 1.0,
       gradeFlash: "6B+",
       gradeRedpoint: "6C+",
-      notes: "Chiuso 6C+ lavorato a 35° (Giallo Manga), primi movimenti sul 7A MoonBoard."
+      notes: "Chiuso 6C+ lavorato a 35° (Giallo Manga)."
     }
   ],
   testHistory: [
-    { date: "2026-10-15", bw: 67.2, hang20: 19.5, pull1rm: 25.0, pinch: 16.5, squat: 80, tech: 7.0, endurance: 7.5 },
-    { date: "2026-11-10", bw: 67.0, hang20: 21.0, pull1rm: 26.5, pinch: 17.5, squat: 82.5, tech: 7.3, endurance: 7.8 },
-    { date: "2026-12-05", bw: 67.0, hang20: 22.0, pull1rm: 28.0, pinch: 18.0, squat: 85, tech: 7.5, endurance: 8.0 }
+    {
+      id: "test-0501",
+      date: "2026-01-05",
+      label: "Test Preliminari",
+      bw: 67.0,
+      hang20: 30.0,
+      hang15Sec: 34.0,
+      pull1rm: 32.5,
+      pullReps: 16,
+      aeroMoves: 60,
+      hollowSec: 45,
+      flexPostCm: 21.0,
+      pancakeCm: 101.0,
+      tech: 7.0,
+      endurance: 7.5,
+      notes: "Catena post. 21 cm sotto il rialzo, pancake 101 cm."
+    },
+    {
+      id: "test-0105",
+      date: "2026-05-01",
+      label: "Test Fine Terzo Ciclo",
+      bw: 67.0,
+      hang20: 30.0,
+      hang15Sec: 39.6,
+      pull1rm: 37.5,
+      pullReps: 19,
+      aeroMoves: 60,
+      hollowSec: 50,
+      flexPostCm: 21.0,
+      pancakeCm: 101.0,
+      tech: 7.5,
+      endurance: 8.0,
+      notes: "Lista 15mm salita a 39.6s, trazione 1RM a 37.5 kg, trazioni 19 rip, hollow 50s."
+    }
   ]
 };
 
 let state = loadState();
 let charts = {};
+let expandedTestId = null;
 
 function loadState() {
   try {
-    const keys = ["boulder_lab_v2", "boulder_lab_v1", "boulder_lab_data", "boulderLabData"];
-    for (const k of keys) {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_STATE, ...parsed };
-      }
+    const raw = localStorage.getItem("boulder_lab_v3");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : DEFAULT_STATE.logs,
+        testHistory: Array.isArray(parsed.testHistory) ? parsed.testHistory : DEFAULT_STATE.testHistory
+      };
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 
 function saveState() {
-  localStorage.setItem("boulder_lab_v2", JSON.stringify(state));
+  localStorage.setItem("boulder_lab_v3", JSON.stringify(state));
 }
 
 function switchTab(tab) {
@@ -895,32 +944,71 @@ function onSessionSelect() {
   `;
 }
 
-function addLog() {
-  const date = document.getElementById("logDate").value || new Date().toISOString().slice(0, 10);
-  const gym = document.getElementById("logGym").value;
-  const sessionCode = document.getElementById("logSessionType").value;
-  const duration = parseFloat(document.getElementById("logDuration").value) || 60;
-  const rpe = parseFloat(document.getElementById("logRpe").value) || 7;
-  const loads = document.getElementById("logLoads").value.trim();
-  const elbow = parseFloat(document.getElementById("logElbow").value) || 0;
-  const gradeFlash = document.getElementById("logGradeFlash").value;
-  const gradeRedpoint = document.getElementById("logGradeRedpoint").value;
-  const notes = document.getElementById("logNotes").value.trim();
+function resetLogForm() {
+  document.getElementById("editLogId").value = "";
+  document.getElementById("logFormTitle").textContent = "Registra Seduta";
+  document.getElementById("saveLogBtn").textContent = "Salva Seduta nel Logbook";
+  document.getElementById("cancelEditLogBtn").style.display = "none";
+  document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("logLoads").value = "";
+  document.getElementById("logNotes").value = "";
+}
 
-  state.logs.unshift({
-    id: "log-" + Date.now(),
-    date, gym, sessionCode, duration, rpe, loads, elbow, gradeFlash, gradeRedpoint, notes
-  });
+function editLog(id) {
+  const item = state.logs.find(l => l.id === id);
+  if (!item) return;
+  switchTab("log");
+  document.getElementById("editLogId").value = item.id;
+  document.getElementById("logFormTitle").textContent = "Modifica Seduta";
+  document.getElementById("saveLogBtn").textContent = "Aggiorna Seduta";
+  document.getElementById("cancelEditLogBtn").style.display = "inline-block";
+
+  document.getElementById("logDate").value = item.date;
+  document.getElementById("logGym").value = item.gym;
+  document.getElementById("logSessionType").value = item.sessionCode;
+  document.getElementById("logDuration").value = item.duration;
+  document.getElementById("logRpe").value = item.rpe;
+  document.getElementById("logLoads").value = item.loads || "";
+  document.getElementById("logElbow").value = item.elbow ?? 0;
+  document.getElementById("logGradeFlash").value = item.gradeFlash || "";
+  document.getElementById("logGradeRedpoint").value = item.gradeRedpoint || "";
+  document.getElementById("logNotes").value = item.notes || "";
+  onSessionSelect();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function saveLog() {
+  const editId = document.getElementById("editLogId").value;
+  const entry = {
+    id: editId || ("log-" + Date.now()),
+    date: document.getElementById("logDate").value || new Date().toISOString().slice(0, 10),
+    gym: document.getElementById("logGym").value,
+    sessionCode: document.getElementById("logSessionType").value,
+    duration: parseFloat(document.getElementById("logDuration").value) || 60,
+    rpe: parseFloat(document.getElementById("logRpe").value) || 7,
+    loads: document.getElementById("logLoads").value.trim(),
+    elbow: parseFloat(document.getElementById("logElbow").value) || 0,
+    gradeFlash: document.getElementById("logGradeFlash").value,
+    gradeRedpoint: document.getElementById("logGradeRedpoint").value,
+    notes: document.getElementById("logNotes").value.trim()
+  };
+
+  if (editId) {
+    state.logs = state.logs.map(l => l.id === editId ? entry : l);
+  } else {
+    state.logs.unshift(entry);
+  }
   state.logs.sort((a, b) => b.date.localeCompare(a.date));
   saveState();
+  resetLogForm();
   renderLogs();
   renderCriticalAngle();
-  alert("Seduta salvata nel Logbook!");
 }
 
 function deleteLog(id) {
   if (!confirm("Eliminare questa seduta dal logbook?")) return;
   state.logs = state.logs.filter(l => l.id !== id);
+  if (document.getElementById("editLogId").value === id) resetLogForm();
   saveState();
   renderLogs();
   renderCriticalAngle();
@@ -928,11 +1016,15 @@ function deleteLog(id) {
 
 function renderLogs() {
   const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
-  const refDate = sorted.length ? new Date(sorted[0].date) : new Date();
-  let ua7 = 0, ua28 = 0;
+  // Calcolo basato sulla data odierna reale (o data massima se inserita futura)
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const maxLogDate = sorted.length ? sorted[0].date : todayStr;
+  const refStr = maxLogDate > todayStr ? maxLogDate : todayStr;
+  const refDate = new Date(refStr + "T12:00:00");
 
+  let ua7 = 0, ua28 = 0;
   sorted.forEach(l => {
-    const d = new Date(l.date);
+    const d = new Date(l.date + "T12:00:00");
     const diffDays = (refDate - d) / (1000 * 3600 * 24);
     const ua = (l.duration || 0) * (l.rpe || 0);
     if (diffDays >= 0 && diffDays <= 7) ua7 += ua;
@@ -940,13 +1032,24 @@ function renderLogs() {
   });
 
   document.getElementById("kpi7d").textContent = Math.round(ua7);
-  const chronicWeekly = ua28 / 4;
-  const acwr = chronicWeekly > 0 ? (ua7 / chronicWeekly) : 1.0;
+
+  // ACWR realistico: se ci sono meno di 14 giorni di storico totale, usa la media settimanale disponibile senza gonfiare artificialmente
   const acwrEl = document.getElementById("kpiAcwr");
   const acwrSub = document.getElementById("kpiAcwrSub");
-  acwrEl.textContent = acwr.toFixed(2);
-  acwrEl.className = "kpi-val " + (acwr > 1.35 ? "bad" : (acwr > 1.15 ? "warn" : "ok"));
-  acwrSub.textContent = acwr > 1.35 ? "Sovraccarico (>1.35)" : (acwr < 0.8 ? "Carico basso" : "Zona ottimale");
+  if (sorted.length < 2) {
+    acwrEl.textContent = "1.00";
+    acwrEl.className = "kpi-val ok";
+    acwrSub.textContent = "Baseline iniziale";
+  } else {
+    const oldestDate = new Date(sorted[sorted.length - 1].date + "T12:00:00");
+    const spanDays = Math.max(7, Math.min(28, (refDate - oldestDate) / (1000 * 3600 * 24)));
+    const weeksFactor = Math.max(1.5, spanDays / 7);
+    const chronicWeekly = ua28 / weeksFactor;
+    const acwr = chronicWeekly > 0 ? (ua7 / chronicWeekly) : 1.0;
+    acwrEl.textContent = acwr.toFixed(2);
+    acwrEl.className = "kpi-val " + (acwr > 1.35 ? "bad" : (acwr > 1.15 ? "warn" : "ok"));
+    acwrSub.textContent = acwr > 1.35 ? "Sovraccarico (>1.35)" : (acwr < 0.8 ? "Carico basso" : "Zona ottimale");
+  }
 
   if (sorted.length) {
     const lastElbow = sorted[0].elbow ?? 0;
@@ -973,7 +1076,10 @@ function renderLogs() {
             <div class="log-title">${meta.label}</div>
             <div class="log-meta">${l.date} · <strong>${l.gym}</strong> · ${l.duration}' × sRPE ${l.rpe} = <strong>${ua} UA</strong></div>
           </div>
-          <button class="del-btn" onclick="deleteLog('${l.id}')" title="Elimina">✕</button>
+          <div class="item-actions">
+            <button class="btn-mini" onclick="editLog('${l.id}')">Modifica</button>
+            <button class="btn-mini del" onclick="deleteLog('${l.id}')">✕</button>
+          </div>
         </div>
         <div class="auto-badges" style="margin-bottom:5px;">
           <span class="badge">${meta.stimulus}</span>
@@ -1006,52 +1112,167 @@ function renderWeekView() {
   `).join("");
 }
 
-function saveTestSnapshot() {
+function resetTestForm() {
   const latest = getLatestTest();
-  const snap = {
-    date: document.getElementById("tDate").value || new Date().toISOString().slice(0, 10),
-    bw: parseFloat(document.getElementById("tBw").value) || latest.bw,
-    hang20: parseFloat(document.getElementById("tHang20").value) || latest.hang20,
-    pull1rm: parseFloat(document.getElementById("tPull1rm").value) || latest.pull1rm,
-    pinch: parseFloat(document.getElementById("tPinch").value) || latest.pinch,
-    squat: parseFloat(document.getElementById("tSquat").value) || latest.squat,
-    tech: parseFloat(document.getElementById("tTechScore").value) || latest.tech,
-    endurance: parseFloat(document.getElementById("tEnduranceScore").value) || latest.endurance
-  };
-  state.testHistory.push(snap);
-  state.testHistory.sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById("editTestId").value = "";
+  document.getElementById("testFormTitle").textContent = "Nuova Rilevazione Test / Massimali";
+  document.getElementById("saveTestBtn").textContent = "Salva Rilevazione Test";
+  document.getElementById("cancelEditTestBtn").style.display = "none";
+
+  document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("tLabel").value = "";
+  document.getElementById("tBw").value = latest.bw;
+  document.getElementById("tHang20").value = latest.hang20;
+  document.getElementById("tHang15Sec").value = latest.hang15Sec ?? 39.6;
+  document.getElementById("tPull1rm").value = latest.pull1rm;
+  document.getElementById("tPullReps").value = latest.pullReps ?? 19;
+  document.getElementById("tAeroMoves").value = latest.aeroMoves ?? 60;
+  document.getElementById("tHollowSec").value = latest.hollowSec ?? 50;
+  document.getElementById("tFlexPostCm").value = latest.flexPostCm ?? 21;
+  document.getElementById("tPancakeCm").value = latest.pancakeCm ?? 101;
+  document.getElementById("tTechScore").value = latest.tech ?? 7.5;
+  document.getElementById("tNotes").value = "";
+}
+
+function editTest(id, ev) {
+  if (ev) ev.stopPropagation();
+  const t = state.testHistory.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById("editTestId").value = t.id;
+  document.getElementById("testFormTitle").textContent = "Modifica Rilevazione Test";
+  document.getElementById("saveTestBtn").textContent = "Aggiorna Rilevazione";
+  document.getElementById("cancelEditTestBtn").style.display = "inline-block";
+
+  document.getElementById("tDate").value = t.date;
+  document.getElementById("tLabel").value = t.label || "";
+  document.getElementById("tBw").value = t.bw;
+  document.getElementById("tHang20").value = t.hang20;
+  document.getElementById("tHang15Sec").value = t.hang15Sec ?? "";
+  document.getElementById("tPull1rm").value = t.pull1rm;
+  document.getElementById("tPullReps").value = t.pullReps ?? "";
+  document.getElementById("tAeroMoves").value = t.aeroMoves ?? "";
+  document.getElementById("tHollowSec").value = t.hollowSec ?? "";
+  document.getElementById("tFlexPostCm").value = t.flexPostCm ?? "";
+  document.getElementById("tPancakeCm").value = t.pancakeCm ?? "";
+  document.getElementById("tTechScore").value = t.tech ?? 7.5;
+  document.getElementById("tNotes").value = t.notes || "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteTest(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (state.testHistory.length <= 1) {
+    alert("Deve rimanere almeno una rilevazione di riferimento.");
+    return;
+  }
+  if (!confirm("Eliminare questa rilevazione dai massimali?")) return;
+  state.testHistory = state.testHistory.filter(t => t.id !== id);
+  if (expandedTestId === id) expandedTestId = null;
+  if (document.getElementById("editTestId").value === id) resetTestForm();
   saveState();
   populateTestInputs();
   renderTestHistory();
-  alert("Massimali aggiornati! I grafici Radar e nel tempo sono stati ricalcolati.");
+}
+
+function toggleTestDetails(id) {
+  expandedTestId = (expandedTestId === id) ? null : id;
+  renderTestHistory();
+}
+
+function saveTestSnapshot() {
+  const editId = document.getElementById("editTestId").value;
+  const latest = getLatestTest();
+  const snap = {
+    id: editId || ("test-" + Date.now()),
+    date: document.getElementById("tDate").value || new Date().toISOString().slice(0, 10),
+    label: document.getElementById("tLabel").value.trim() || "Rilevazione Test",
+    bw: parseFloat(document.getElementById("tBw").value) || latest.bw,
+    hang20: parseFloat(document.getElementById("tHang20").value) ?? latest.hang20,
+    hang15Sec: parseFloat(document.getElementById("tHang15Sec").value) || 0,
+    pull1rm: parseFloat(document.getElementById("tPull1rm").value) ?? latest.pull1rm,
+    pullReps: parseFloat(document.getElementById("tPullReps").value) || 0,
+    aeroMoves: parseFloat(document.getElementById("tAeroMoves").value) || 0,
+    hollowSec: parseFloat(document.getElementById("tHollowSec").value) || 0,
+    flexPostCm: parseFloat(document.getElementById("tFlexPostCm").value) || 0,
+    pancakeCm: parseFloat(document.getElementById("tPancakeCm").value) || 0,
+    tech: parseFloat(document.getElementById("tTechScore").value) || 7.5,
+    endurance: latest.endurance || 8.0,
+    notes: document.getElementById("tNotes").value.trim()
+  };
+
+  if (editId) {
+    state.testHistory = state.testHistory.map(t => t.id === editId ? snap : t);
+  } else {
+    state.testHistory.push(snap);
+  }
+  state.testHistory.sort((a, b) => a.date.localeCompare(b.date));
+  saveState();
+  populateTestInputs();
+  resetTestForm();
+  renderTestHistory();
+  alert("Rilevazione salvata! Radar e grafici sono aggiornati.");
 }
 
 function getLatestTest() {
   const arr = [...state.testHistory].sort((a, b) => a.date.localeCompare(b.date));
-  return arr[arr.length - 1] || DEFAULT_STATE.testHistory[2];
+  return arr[arr.length - 1] || DEFAULT_STATE.testHistory[1];
 }
 
 function populateTestInputs() {
   const t = getLatestTest();
-  document.getElementById("hdrBw").textContent = `${t.bw.toFixed(1)} kg`;
-  document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
-  document.getElementById("tBw").value = t.bw;
-  document.getElementById("tHang20").value = t.hang20;
-  document.getElementById("tPull1rm").value = t.pull1rm;
-  document.getElementById("tPinch").value = t.pinch;
-  document.getElementById("tSquat").value = t.squat;
-  document.getElementById("tTechScore").value = t.tech;
-  document.getElementById("tEnduranceScore").value = t.endurance;
+  document.getElementById("hdrBw").textContent = `${(t.bw || 67).toFixed(1)} kg`;
+  if (!document.getElementById("tDate").value) {
+    document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
+  }
+  if (!document.getElementById("editTestId").value) {
+    document.getElementById("tBw").value = t.bw;
+    document.getElementById("tHang20").value = t.hang20;
+    document.getElementById("tHang15Sec").value = t.hang15Sec ?? "";
+    document.getElementById("tPull1rm").value = t.pull1rm;
+    document.getElementById("tPullReps").value = t.pullReps ?? "";
+    document.getElementById("tAeroMoves").value = t.aeroMoves ?? "";
+    document.getElementById("tHollowSec").value = t.hollowSec ?? "";
+    document.getElementById("tFlexPostCm").value = t.flexPostCm ?? "";
+    document.getElementById("tPancakeCm").value = t.pancakeCm ?? "";
+    document.getElementById("tTechScore").value = t.tech ?? 7.5;
+  }
 }
 
 function renderTestHistory() {
   const arr = [...state.testHistory].sort((a, b) => b.date.localeCompare(a.date));
-  document.getElementById("testHistoryList").innerHTML = arr.map(t => `
-    <div class="log-item">
-      <div class="log-title">${t.date} · Peso ${t.bw} kg</div>
-      <div class="log-meta">20mm: <strong>+${t.hang20} kg</strong> (${((t.hang20/t.bw)*100).toFixed(0)}%) · Trazione: <strong>+${t.pull1rm} kg</strong> · Pinch: <strong>${t.pinch} kg</strong> · Squat: <strong>${t.squat} kg</strong></div>
-    </div>
-  `).join("");
+  document.getElementById("testCountLabel").textContent = `${arr.length} test`;
+  document.getElementById("testHistoryList").innerHTML = arr.map(t => {
+    const isExp = expandedTestId === t.id;
+    return `
+      <div class="test-item ${isExp ? 'expanded' : ''}" onclick="toggleTestDetails('${t.id}')">
+        <div class="log-head">
+          <div>
+            <div class="log-title">${t.label || "Test"} · ${t.date}</div>
+            <div class="log-meta">20mm: <strong>${t.hang20} kg</strong> · 15mm: <strong>${t.hang15Sec || "—"}s</strong> · Trazione 1RM: <strong>${t.pull1rm} kg</strong></div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-mini" onclick="editTest('${t.id}', event)">Modifica</button>
+            <button class="btn-mini del" onclick="deleteTest('${t.id}', event)">✕</button>
+          </div>
+        </div>
+        ${isExp ? `
+          <div class="test-details">
+            <div><strong>Peso:</strong> ${t.bw} kg</div>
+            <div><strong>St A (20mm):</strong> ${t.hang20} kg</div>
+            <div><strong>St B (15mm):</strong> ${t.hang15Sec || "—"} sec</div>
+            <div><strong>St C (Trazione 1RM):</strong> ${t.pull1rm} kg</div>
+            <div><strong>St D (Trazioni rip):</strong> ${t.pullReps || "—"}</div>
+            <div><strong>St E (Aerobica 5s):</strong> ${t.aeroMoves || "—"} mov.</div>
+            <div><strong>St F (Hollow Hold):</strong> ${t.hollowSec || "—"} sec</div>
+            <div><strong>Catena Post.:</strong> ${t.flexPostCm || "—"} cm</div>
+            <div><strong>Pancake:</strong> ${t.pancakeCm || "—"} cm</div>
+            <div><strong>Tecnica 30°–35°:</strong> ${t.tech || "—"}/10</div>
+            ${t.notes ? `<div style="grid-column:1/-1; color:var(--accent);"><strong>Note:</strong> ${t.notes}</div>` : ""}
+          </div>
+        ` : `<div class="sub-muted">Tocca per vedere tutti i dettagli</div>`}
+      </div>
+    `;
+  }).join("");
 }
 
 function computeCriticalAngleStats() {
@@ -1127,26 +1348,23 @@ function renderAllCharts() {
   const latest = getLatestTest();
   const angleStats = computeCriticalAngleStats();
 
-  const targetHangKg = latest.bw * bench.hang20Pct;
-  const targetPullKg = latest.bw * bench.pullPct;
-
-  const pctDita = Math.min(115, Math.round((latest.hang20 / targetHangKg) * 100));
-  const pctTirata = Math.min(115, Math.round((latest.pull1rm / targetPullKg) * 100));
-  const pctPinch = Math.min(115, Math.round((latest.pinch / bench.pinchKg) * 100));
-  const pctTech = Math.min(115, Math.round((latest.tech / bench.tech) * 100));
-  const pctEnd = Math.min(115, Math.round((latest.endurance / bench.endurance) * 100));
+  const pctDita = Math.min(115, Math.round((latest.hang20 / bench.hang20Kg) * 100));
+  const pctTirata = Math.min(115, Math.round((latest.pull1rm / bench.pullKg) * 100));
+  const pctLista15 = Math.min(115, Math.round(((latest.hang15Sec || 35) / bench.hang15Sec) * 100));
+  const pctTech = Math.min(115, Math.round(((latest.tech || 7.5) / bench.tech) * 100));
+  const pctAero = Math.min(115, Math.round((((latest.aeroMoves || 50) / 60) * 8.0 / bench.endurance) * 100));
   const bestOverhang = Math.max(angleStats["30-35"].maxRp, angleStats["40"].maxRp);
-  const pctRfdAngle = Math.min(115, Math.round((bestOverhang / bench.angle40Grade) * 100));
+  const pctAngle = Math.min(115, Math.round((bestOverhang / bench.angle40Grade) * 100));
 
   const labels = [
-    "Forza Dita 20mm",
-    "Tirata Zavorrata",
-    "Pinch / Pollice",
+    "Dita 20mm (kg)",
+    "Trazione 1RM (kg)",
+    "Lista 15mm (sec)",
     "Angolo Critico 35°–40°",
     "Tecnica Piedi",
     "Resistenza / Densità"
   ];
-  const values = [pctDita, pctTirata, pctPinch, pctRfdAngle, pctTech, pctEnd];
+  const values = [pctDita, pctTirata, pctLista15, pctAngle, pctTech, pctAero];
 
   document.getElementById("radarGapSummary").innerHTML = labels.map((lbl, idx) => {
     const v = values[idx];
@@ -1185,7 +1403,7 @@ function renderAllCharts() {
       scales: {
         r: {
           min: 0,
-          max: 110,
+          max: 115,
           ticks: { stepSize: 25, color: "#94a3b8", backdropColor: "transparent", font: { size: 10 } },
           grid: { color: "rgba(148, 163, 184, 0.2)" },
           angleLines: { color: "rgba(148, 163, 184, 0.2)" },
@@ -1228,11 +1446,7 @@ function renderAllCharts() {
       scales: {
         y: {
           min: 2, max: 10,
-          ticks: {
-            stepSize: 1,
-            color: "#94a3b8",
-            callback: v => NUM_TO_GRADE[v] || ""
-          },
+          ticks: { stepSize: 1, color: "#94a3b8", callback: v => NUM_TO_GRADE[v] || "" },
           grid: { color: "rgba(148, 163, 184, 0.15)" }
         },
         x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
@@ -1248,9 +1462,9 @@ function renderAllCharts() {
     data: {
       labels: tests.map(t => t.date.slice(5)),
       datasets: [
-        { label: "Dita 20mm (+kg)", data: tests.map(t => t.hang20), borderColor: "#f59e0b", tension: 0.25 },
-        { label: "Trazione (+kg)", data: tests.map(t => t.pull1rm), borderColor: "#38bdf8", tension: 0.25 },
-        { label: "Pinch (kg)", data: tests.map(t => t.pinch), borderColor: "#a855f7", tension: 0.25 }
+        { label: "Dita 20mm (kg)", data: tests.map(t => t.hang20), borderColor: "#f59e0b", tension: 0.25 },
+        { label: "Trazione 1RM (kg)", data: tests.map(t => t.pull1rm), borderColor: "#38bdf8", tension: 0.25 },
+        { label: "Lista 15mm (sec)", data: tests.map(t => t.hang15Sec || null), borderColor: "#a855f7", tension: 0.25, spanGaps: true }
       ]
     },
     options: {
@@ -1355,9 +1569,10 @@ function importJson(ev) {
 }
 
 function resetDefaultData() {
-  if (!confirm("Ripristinare i dati iniziali (con 6C+ in placca)?")) return;
+  if (!confirm("Ripristinare i dati iniziali con i test reali del foglio Excel (05/01 e 01/05) e 6C+ in placca?")) return;
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   saveState();
+  expandedTestId = null;
   initApp();
 }
 
