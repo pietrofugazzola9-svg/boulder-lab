@@ -1231,12 +1231,12 @@ const WEEKLY_PLANS = [
       },
       {
         tag: "Mercoledì · RIPOSO",
-        title: "Recupero Attivo & Check Gomito",
-        desc: "Scarico attivo e monitoraggio epicondilo a 24 ore dalla seduta su strapiombo.",
+        title: "Recupero Attivo & Check Gomito (Opzionale)",
+        desc: "Giorno di recupero post-strapiombo: 15–20 min di mobilità/gomito solo se necessario, oppure riposo totale.",
         sessionCode: "S4-LUN",
         gym: "Casa / Cantina",
-        duration: 20,
-        rpe: 3.0,
+        duration: 15,
+        rpe: 2.5,
         loads: "Mobilità leggera · Check gomito ≤1/10",
         exercises: [
           { exId: "extensors", loadSpec: {}, name: "Mobilità Spalle, Polsi & Estensori Avambraccio", dose: "15–20 min · intensità bassa", cue: "Nessun carico massimale; verifica al mattino che il fastidio all'epicondilo sia ≤1/10." }
@@ -1254,7 +1254,8 @@ const WEEKLY_PLANS = [
         exercises: [
           { exId: "extensors", loadSpec: {}, name: "Riscaldamento Dita, Scapole & Estensori", dose: "15 min (15s ON / 20s OFF su 20mm piedi a terra + scapular pull-up)", cue: "Presa semiarcuata (half-crimp) o trave controllata, spalle attive." },
           { exId: "hang20", loadSpec: { pct: 0.90, sec: 7 }, name: "Sospensioni Tacca 20mm & Lista 15mm", dose: "4–5 × 7s (20mm) + 3 × 12s (15mm) · rec 3 min", cue: "Spalle ingaggiate, niente cambi di presa improvvisi; stop immediato in caso di dolore acuto." },
-          { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4–5 rip · rec 3 min + 3×12 extrarotatori", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." }
+          { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, name: "Trazioni Zavorrate", dose: "4 × 4–5 rip · rec 3 min", cue: "Partenza da braccia distese con attivazione scapolare, mento sopra la sbarra senza slanci." },
+          { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
@@ -1319,7 +1320,8 @@ const WEEKLY_PLANS = [
         loads: "20mm + 15mm · Trazioni zavorrate + extrarotatori",
         exercises: [
           { exId: "hang20", loadSpec: { pct: 0.92, sec: 7 }, name: "Sospensioni 20mm & 15mm", dose: "4–5 × 7s (20mm) + 3–4 × 12s (15mm) · rec 3 min", cue: "Aumenta il carico solo se l'esecuzione resta pulita e il gomito non supera 1.5–2/10." },
-          { exId: "pull_weighted", loadSpec: { pct: 0.85, reps: "4×4–5" }, exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate + Extrarotatori", dose: "4 × 4 rip · rec 3 min + 3×12 extrarotatori", cue: "Controllo completo anche nella fase di discesa." }
+          { exId: "pull_weighted", loadSpec: { pct: 0.87, reps: "4×4" }, name: "Trazioni Zavorrate", dose: "4 × 4 rip · rec 3 min", cue: "Controllo completo anche nella fase di discesa." },
+          { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
@@ -1382,7 +1384,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "20mm / 15mm · Trazioni zavorrate",
         exercises: [
-          { exId: "hang20", loadSpec: { pct: 0.93, sec: 7 }, name: "Sospensioni 20mm / 15mm + Trazioni Zavorrate", dose: "4–5 serie dita + 4 serie trazioni · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." }
+          { exId: "hang20", loadSpec: { pct: 0.93, sec: 7 }, name: "Sospensioni 20mm / 15mm", dose: "4–5 serie · rec 3–4 min", cue: "Recuperi completi tra le serie per esprimere forza di qualità." },
+          { exId: "pull_weighted", loadSpec: { pct: 0.88, reps: "4×3–4" }, name: "Trazioni Zavorrate", dose: "4 × 3–4 rip · rec 3–4 min", cue: "Partenza da braccia distese con scapole attive, mento sopra la sbarra." },
+          { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
@@ -1567,7 +1571,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Lista 15mm + Tacca 20mm · Trazioni esplosive",
         exercises: [
-          { exId: "hang15", loadSpec: {}, name: "Sospensioni 15mm / 20mm + Trazioni Esplosive", dose: "4 serie dita + 4 serie trazioni · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." }
+          { exId: "hang15", loadSpec: {}, name: "Sospensioni 15mm / 20mm", dose: "4 serie · rec 3 min", cue: "Controlla sempre la fase eccentrica e l'appoggio scapolare." },
+          { exId: "pull_weighted", loadSpec: { pct: 0.82, reps: "4×3–4 espl." }, name: "Trazioni Esplosive", dose: "4 × 3–4 rip · rec 3 min", cue: "Massima accelerazione in salita e discesa controllata." },
+          { exId: "extrarotatori", loadSpec: {}, name: "Extrarotatori Cuffia dei Rotatori (Elastico/Manubrio)", dose: "3 × 12–15 rip/lato · rec 60s", cue: "Cosa sono: rotazione esterna dell'omero con gomito fermo a 90° sul fianco (elastico o manubrio leggero 2–4 kg) per proteggere spalla e gomito." }
         ]
       },
       {
@@ -2032,7 +2038,7 @@ let expandedTestId = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem("boulder_lab_v3");
+    const raw = localStorage.getItem("boulder_lab_v6");
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -2047,7 +2053,7 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem("boulder_lab_v3", JSON.stringify(state));
+  localStorage.setItem("boulder_lab_v6", JSON.stringify(state));
 }
 
 function switchTab(tab) {
