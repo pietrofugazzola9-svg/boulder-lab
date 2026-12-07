@@ -1136,28 +1136,50 @@ const EXERCISE_DB = {
       <text x="258" y="82" fill="#38bdf8" font-size="8.5" text-anchor="middle">Gambe tese 20–30 cm</text>
     </svg>`
   },
+  "boulder_warmup": {
+    category: "Arrampicata · Riscaldamento",
+    title: "Riscaldamento Progressivo su Parete (Blocchi Facili / Traversi)",
+    calcLoad: (_, sp = {}) => sp.badge || `Blocchi facili o traversi lenti (fino a 6B) · Zero pompaggio · Piedi silenziosi`,
+    steps: [
+      "Inizia su parete verticale o leggermente appoggiata (0°–15°) con movimenti lenti, sciolti e braccia distese.",
+      "Sali 4–6 blocchi facili in progressione (es. 5A → 5C → 6A/6B) oppure esegui 2–3 traversi controllati con recupero naturale.",
+      "Chiudi con qualche movimento sull'inclinazione della seduta del giorno senza mai arrivare a fatica o pompaggio."
+    ],
+    cue: "Si fa con blocchi facili o traversi a ritmo calmo (non circuiti a fatica): serve ad attivare tendini, articolazioni e appoggi prima di alzare l'intensità.",
+    videoQueries: [
+      { label: "Video Riscaldamento Arrampicata", q: "riscaldamento arrampicata boulder parete" },
+      { label: "Tutorial Climbing Warmup", q: "bouldering warmup routine climbing" }
+    ],
+    svg: `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <line x1="85" y1="142" x2="115" y2="20" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+      <text x="72" y="42" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="end">0°–15°</text>
+      <circle cx="108" cy="118" r="5" fill="#10b981"/>
+      <circle cx="104" cy="92" r="5" fill="#10b981"/>
+      <circle cx="100" cy="64" r="5" fill="#f59e0b"/>
+      <text x="132" y="64" fill="#f1f5f9" font-size="10" font-weight="bold">25 min · Blocchi / Traversi facili</text>
+      <text x="132" y="80" fill="#10b981" font-size="9">Fino a 6B · Ritmo calmo · Zero ghisa</text>
+      <text x="132" y="96" fill="#94a3b8" font-size="8.5">Scala gradatamente fino all'angolo del giorno</text>
+    </svg>`
+  },
   "boulder_overhang": {
     category: "Arrampicata · Angolo Critico",
-    title: "MoonBoard 40° & Strapiombo Manga 30°–35°",
-    calcLoad: () => `Intensità: 3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)`,
+    title: "Blocchi Limite & Lavorati su Strapiombo (30°–40°)",
+    calcLoad: (_, sp = {}) => sp.badge || `3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)`,
     steps: [
-      "Completa 25 min di riscaldamento progressivo (mobilità + blocchi facili fino a 6B/6B+ con piedi silenziosi).",
-      "Seleziona 3–4 blocchi chiave a 35°–40°: esplora prima i singoli movimenti/sezioni, poi tenta dal basso con recupero pieno di 4–5 minuti.",
-      "Spingi attivamente con l'alluce sugli appoggi, ruota il fianco verso la parete (drop-knee / twist-lock) ed evita di 'appenderti' a braccia piegate."
+      "Seleziona blocchi chiave sull'inclinazione target (30°–35° o MoonBoard 40°) dopo aver completato il riscaldamento progressivo.",
+      "Esplora prima i singoli movimenti/sezioni chiave, poi tenta dal basso rispettando il recupero pieno indicato.",
+      "Spingi attivamente con l'alluce sugli appoggi, ruota il fianco verso la parete (drop-knee / twist-lock) ed evita di strappare a braccia piegate."
     ],
-    cue: "Regola d'oro: appena la qualità del movimento cala o l'epicondilo supera 2/10, chiudi il lavoro limite.",
+    cue: "Regola d'oro: appena cala la qualità del movimento o l'epicondilo supera 2/10, interrompi il lavoro intenso.",
     videoQueries: [
       { label: "Video Jollypower · Strapiombo", q: "Jollypower tecnica strapiombo piedi boulder" },
       { label: "Video Fabio Palma · Boulder", q: "Fabio Palma allenamento boulder strapiombo" }
     ],
     svg: `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Parete 35-40° -->
       <line x1="70" y1="160" x2="175" y2="20" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
-      <text x="115" y="45" fill="#f59e0b" font-size="9.5" font-weight="bold">35°–40°</text>
-      <!-- Prese -->
+      <text x="115" y="45" fill="#f59e0b" font-size="9.5" font-weight="bold">30°–40°</text>
       <circle cx="152" cy="52" r="5" fill="#f59e0b"/>
       <circle cx="102" cy="118" r="5" fill="#10b981"/>
-      <!-- Climber -->
       <line x1="152" y1="52" x2="164" y2="82" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
       <line x1="164" y1="82" x2="146" y2="112" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
       <line x1="146" y1="112" x2="102" y2="118" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
@@ -1167,26 +1189,50 @@ const EXERCISE_DB = {
     </svg>`
   },
   "boulder_tech": {
-    category: "Arrampicata · Volume & Continuità",
-    title: "Piramide Tecnica 0°–25° & Capacità Aerobica Locale",
-    calcLoad: () => `Volume: 6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi`,
+    category: "Arrampicata · Volume & Tecnica",
+    title: "Piramide Tecnica & Blocchi Flash (0°–25°)",
+    calcLoad: (_, sp = {}) => sp.badge || `6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi`,
     steps: [
-      "Esegui una piramide di blocchi su placca e verticale (es. due 6B, due 6B+, un 6C, un 6C+, poi scendi) curando la precisione assoluta.",
+      "Esegui blocchi singoli con recupero completo curando precisione d'appoggio, lettura da terra e spostamento del baricentro.",
       "Regola 'Piedi silenziosi': guarda l'appoggio finché la punta della scarpetta non è posizionata esattamente nel punto migliore, senza aggiustamenti.",
-      "Per la capacità aerobica (St E): concatena movimenti continui a ritmo regolare con braccia distese e respirazione fluida."
+      "Distendi le braccia quando possibile per risparmiare energia sugli avambracci."
     ],
-    cue: "Consolida l'efficienza economica di movimento su placca/verticale (dove sei già a 6C+) e migliora la gestione del ritmo.",
+    cue: "Consolida l'efficienza tecnica e il trasferimento del peso prima di allungare la mano.",
     videoQueries: [
       { label: "Video Tecnica Piedi Boulder", q: "tecnica piedi arrampicata silent feet drill" },
-      { label: "Video Jollypower · Continuità", q: "Jollypower capacità aerobica arrampicata" }
+      { label: "Video Lettura & Flash Boulder", q: "tecnica lettura boulder flash arrampicata" }
     ],
     svg: `<svg viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
       <line x1="90" y1="152" x2="115" y2="18" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
       <text x="78" y="42" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="end">0°–25°</text>
       <polygon points="155,140 215,42 275,140" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
-      <text x="215" y="102" fill="#f1f5f9" font-size="9.5" font-weight="bold" text-anchor="middle">PIRAMIDE</text>
+      <text x="215" y="102" fill="#f1f5f9" font-size="9.5" font-weight="bold" text-anchor="middle">BLOCCHI TECNICI</text>
       <text x="215" y="117" fill="#10b981" font-size="8.5" text-anchor="middle">6B → 6B+ → 6C → 6C+</text>
       <text x="215" y="131" fill="#94a3b8" font-size="8" text-anchor="middle">Baricentro sopra i piedi</text>
+    </svg>`
+  },
+  "boulder_aerobic": {
+    category: "Arrampicata · Capacità Aerobica (St E)",
+    title: "Capacità Aerobica Locale (Circuiti o Traversi Continui)",
+    calcLoad: (_, sp = {}) => sp.badge || `2–3 giri · Circuito o traversi continui · ~1 mov./4–5 s · Senza ghisa estrema`,
+    steps: [
+      "Usa circuiti concatenati o traversi lunghi su parete facile/media (5B–6A+ / 6B) dove puoi muoverti con fluidità senza cadere.",
+      "Mantieni un ritmo regolare (circa 1 movimento ogni 4–5 secondi, target ~60 movimenti totali come nel test St E) e respirazione continua.",
+      "Rilassa le braccia nei tratti facili e recupera 2–3 minuti tra un giro e l'altro evitando la 'ghisa' estrema."
+    ],
+    cue: "Si fa con circuiti o traversi continui (non blocchi singoli con pause lunghe): stimola la capillarizzazione e il recupero locale.",
+    videoQueries: [
+      { label: "Video Jollypower · Capacità Aerobica", q: "Jollypower capacità aerobica arrampicata circuito" },
+      { label: "Tutorial ARC Climbing Training", q: "climbing aerobic capacity ARC training" }
+    ],
+    svg: `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect x="35" y="22" width="250" height="108" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="160" y="42" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">CIRCUITO CONTINUO / TRAVERSI (2–3 GIRI)</text>
+      <text x="160" y="64" fill="#f1f5f9" font-size="9.5" text-anchor="middle">~1 movimento ogni 4–5 s · Braccia semi-rilassate</text>
+      <text x="160" y="82" fill="#38bdf8" font-size="9" text-anchor="middle">Respiro regolare · Pompaggio lieve e controllato</text>
+      <path d="M75 104 L245 104" stroke="#f59e0b" stroke-width="2.5"/>
+      <polygon points="245,99 255,104 245,109" fill="#f59e0b"/>
+      <text x="160" y="119" fill="#f59e0b" font-size="8.5" font-weight="bold" text-anchor="middle">Flusso continuo (no pause lunghe da blocco singolo)</text>
     </svg>`
   }
 };
@@ -1224,9 +1270,9 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "MoonBoard 40° (3–4 blocchi) · Manga 30°–35° Gialli",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo su Parete", dose: "25 min · fino a 6B", cue: "Movimenti fluidi, appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi lenti (fino a 6B) · Zero ghisa" }, name: "Riscaldamento Progressivo su Parete (Blocchi Facili / Traversi)", dose: "25 min · 4–6 blocchi facili o 2–3 traversi fino a 6B", cue: "Si fa con blocchi facili o traversi a ritmo lento (non circuiti a fatica): appoggio preciso dell'avampiede e controllo del bacino prima di alzare l'intensità." },
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi limite · max 4 tentativi/blocco · rec 4–5 min (Stop se gomito >2/10)" }, name: "Blocchi Limite su MoonBoard 40°", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4–5 min", cue: "Qualità massimale su prese/movimenti chiave; fermati se perdi qualità esecutiva o se il gomito supera 2/10." },
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi lavorati · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Blocchi Lavorati Manga 30°–35° (Gialli ~6C/6C+)", dose: "2–3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Lavora le sezioni critiche senza strappare di braccia; tieni i fianchi vicini al muro." }
         ]
       },
       {
@@ -1268,8 +1314,8 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Piramide 0°–25° (6B–6C+) + circuito continuità",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
-          { exId: "boulder_tech", loadSpec: {}, name: "Capacità Aerobica Locale / Movimenti Continui", dose: "2–3 giri · movimenti a ritmo costante", cue: "Mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
+          { exId: "boulder_tech", loadSpec: { badge: "6–8 blocchi (6B → 6C+ → 6B+) · rec 2m30s–3m · Piedi silenziosi" }, name: "Piramide Tecnica 0°–25° (6B → 6C+ → 6B+)", dose: "6–8 blocchi totali · rec 2m30s–3m", cue: "Piazza il piede una sola volta, sposta il baricentro prima di allungare il braccio." },
+          { exId: "boulder_aerobic", loadSpec: { badge: "2–3 giri · Circuito o traversi continui · ~1 mov./4–5 s · Senza ghisa estrema" }, name: "Capacità Aerobica Locale (Circuiti o Traversi Continui)", dose: "2–3 giri · circuito/traversi continui a ritmo costante · rec 2–3 min", cue: "Si fa con circuiti o traversi continui (non blocchi singoli con pause lunghe): mantieni braccia semi-rilassate nei tratti facili e ritmo regolare senza andare in ghisa estrema." }
         ]
       }
     ]
@@ -1304,9 +1350,9 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "MoonBoard 40° (4–5 blocchi) · Manga 35° Gialli/Neri",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo", dose: "25 min fino a 6B+", cue: "Attivazione graduale dita, spalle e spinta di gamba." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · focus piedi su appoggi piccoli", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi lenti (fino a 6B+) · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi Facili / Traversi)", dose: "25 min · 4–6 blocchi facili o traversi fino a 6B+", cue: "Blocchi facili o traversi controllati per attivare gradualmente dita, spalle e spinta di gamba senza fatica." },
+          { exId: "boulder_overhang", loadSpec: { badge: "4–5 blocchi limite · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° Limite", dose: "4–5 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Recupero completo tra i tentativi limite per preservare potenza e tendini." },
+          { exId: "boulder_overhang", loadSpec: { badge: "3 blocchi lavorati · 3–4 tentativi/blocco · rec 3–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Gialli / Neri Lavorati)", dose: "3 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Cerca la massima precisione d'appoggio prima di staccare la mano." }
         ]
       },
       {
@@ -1334,8 +1380,8 @@ const WEEKLY_PLANS = [
         rpe: 7.5,
         loads: "Flash 6B+/6C+ · Rifinitura 6C+ placca",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi", cue: "Leggi sequenza e appoggi da terra prima di partire." },
-          { exId: "boulder_tech", loadSpec: {}, name: "Rifinitura Blocco 6C+ Placca", dose: "3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
+          { exId: "boulder_tech", loadSpec: { badge: "5–6 blocchi flash (6B+ – 6C+) · max 1–2 tentativi · rec 2m30s–3m" }, name: "Tentativi Flash (6B+ – 6C+)", dose: "5–6 blocchi · lettura a vista e 1–2 tentativi · rec 2m30s–3m", cue: "Leggi sequenza e appoggi da terra prima di partire." },
+          { exId: "boulder_tech", loadSpec: { badge: "1–2 blocchi 6C+ placca · 3–4 giri mirati · rec 3 min" }, name: "Rifinitura Blocco 6C+ Placca", dose: "1–2 blocchi · 3–4 giri mirati · rec 3 min", cue: "Cura il trasferimento del peso sull'appoggio alto." }
         ]
       }
     ]
@@ -1370,8 +1416,8 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 35°–40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Mirato", dose: "25 min progressivi", cue: "Prepara dita, spalle e movimenti simili al progetto." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi facili o traversi mirati · Zero ghisa" }, name: "Riscaldamento Mirato (Blocchi Facili / Traversi)", dose: "25 min · blocchi facili o traversi progressivi", cue: "Blocchi facili o traversi controllati per preparare dita, spalle e movimenti simili al progetto." },
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 progetti 35°–40° · rec 4–5 min (Stop se gomito >2/10)" }, name: "Progetti 35°–40°", dose: "2–3 blocchi/sezioni · rec 4–5 min", cue: "Massima concentrazione sui movimenti chiave; stop se subentra fatica tendinea eccessiva." }
         ]
       },
       {
@@ -1399,7 +1445,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Blocchi target 6C+ / primi 7A · rec 3–4 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 giri ciascuno", cue: "Gestisci il riposo in magnesite/ghisa prima dei movimenti più esigenti." }
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi target · 3–4 tentativi/blocco · rec 3–4 min" }, name: "Chiusura Blocchi Target", dose: "3–4 blocchi · 3–4 tentativi/blocco · rec 3–4 min", cue: "Gestisci il riposo prima dei movimenti più esigenti." }
         ]
       }
     ]
@@ -1432,7 +1478,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi fino a 6C · test sensazioni 30°–35°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Fluida & Check 30°–35°", dose: "Volume ridotto · rec ampi", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi fino a 6C · rec ampi (Stop se gomito >1/10)" }, name: "Sessione Fluida & Check 30°–35°", dose: "4–5 blocchi fluidi · rec ampi · nessuna fatica", cue: "Valuta la fluidità dei movimenti e l'assenza di fastidi all'epicondilo." }
         ]
       },
       {
@@ -1458,7 +1504,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
+          { exId: "boulder_tech", loadSpec: { badge: "Sessione libera · Ritmo fluido · Stop prima della stanchezza" }, name: "Arrampicata Libera", dose: "A piacere · stop prima della stanchezza eccessiva", cue: "Goditi la freschezza post-scarico." }
         ]
       }
     ]
@@ -1495,9 +1541,9 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "MoonBoard 40° (3–4 blocchi 6C+/7A) · Manga 35° (~6C+/7A)",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Riscaldamento Progressivo fino a 6C", dose: "25 min", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
-          { exId: "boulder_overhang", loadSpec: {}, name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
+          { exId: "boulder_warmup", loadSpec: { badge: "25 min · Blocchi progressivi o traversi fino a 6C · Zero ghisa" }, name: "Riscaldamento Progressivo (Blocchi / Traversi fino a 6C)", dose: "25 min · blocchi progressivi o traversi fino a 6C", cue: "Aumenta progressivamente l'ingaggio dei piedi e l'esplosività senza accumulare fatica." },
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi 6C+/7A · max 4 tentativi/blocco · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° (Blocchi 6C+/7A)", dose: "3–4 blocchi · max 4 tentativi/blocco · rec 4 min", cue: "Tensione addominale e aggancio deciso sui movimenti dinamici/lunghi." },
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi lavorati a sezioni · rec 3m30s–4 min (Stop se gomito >2/10)" }, name: "Manga 35° (Sezioni Chiave 6C+/7A)", dose: "2–3 blocchi lavorati a movimenti · rec 3m30s–4 min", cue: "Isola il passaggio più duro del blocco e ripeti con recupero pieno (stop se gomito >2/10)." }
         ]
       },
       {
@@ -1524,7 +1570,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Piramide 6B → 6B+ → 6C → 6C+/7A",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
+          { exId: "boulder_tech", loadSpec: { badge: "5–8 blocchi in salita (6B → 6C+/7A) · rec 3–4 min sui gradi alti" }, name: "Piramide Progressiva su 20°–35°", dose: "6B, 6B+, 6C (1–2 blocchi ciascuno) + 1–2 blocchi 6C+/7A", cue: "Arriva ai blocchi più duri già caldo ma senza accumulare fatica da volume inutile." }
         ]
       }
     ]
@@ -1558,7 +1604,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "MoonBoard 40° (max 15 tentativi qualità) · Manga 35°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi/sezioni 7A · max 3–4 tentativi · rec 4 min (Stop se gomito >2/10)" }, name: "MoonBoard 40° & Manga 35° (Movimenti Limite 7A)", dose: "3–4 blocchi/sezioni · max 3–4 tentativi · rec 4 min", cue: "Limita i tentativi a vuoto: se un movimento non esce in 3–4 prove, riposa o cambia metodo/blocco." }
         ]
       },
       {
@@ -1586,7 +1632,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "3–4 blocchi 6C/6C+ · 2 giri ciascuno · rec 2 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
+          { exId: "boulder_overhang", loadSpec: { badge: "3–4 blocchi 6C/6C+ · 2 ripetizioni/blocco · rec 2 min" }, name: "Ripetizioni su Blocchi 6C/6C+ (25°–35°)", dose: "3–4 blocchi · 2 ripetizioni per blocco · rec 2 min", cue: "Mantieni precisione dei piedi anche quando l'avambraccio inizia a caricarsi." }
         ]
       }
     ]
@@ -1619,7 +1665,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetto 7A (35°–40°) · 4–5 giri dal basso · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi dal basso su 7A · rec 4–5 min" }, name: "Riscaldamento + Prove dal Basso su 7A", dose: "25 min warm-up (blocchi/traversi) + 4–5 tentativi completi · rec 4–5 min", cue: "Recupero completo tra un tentativo dal basso e l'altro per dare il 100% sul movimento chiave." }
         ]
       },
       {
@@ -1645,7 +1691,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "2–3 blocchi target 6C+/7A · rec 3–4 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi di Chiusura Mirati", dose: "3–4 giri su ciascun blocco target", cue: "Curva respirazione e ingaggio del core nei passaggi di forza." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi target 6C+/7A · 3–4 giri/blocco · rec 3–4 min" }, name: "Tentativi di Chiusura Mirati", dose: "2–3 blocchi · 3–4 giri su ciascun blocco target · rec 3–4 min", cue: "Cura respirazione e ingaggio del core nei passaggi di forza." }
         ]
       }
     ]
@@ -1678,7 +1724,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi fino a 6C+ · check 30°–35°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Fluida su Parete", dose: "Volume ridotto · rec ampi", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Blocchi fluidi fino a 6C+ · rec ampi" }, name: "Sessione Fluida su Parete", dose: "4–5 blocchi fluidi · rec ampi · volume ridotto", cue: "Conferma che i movimenti a 30°–35° risultino più naturali e meno dispendiosi." }
         ]
       },
       {
@@ -1704,7 +1750,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Arrampicata Libera", dose: "A piacere", cue: "Mantieni il focus sulla qualità del movimento." }
+          { exId: "boulder_tech", loadSpec: { badge: "Sessione libera · Focus qualità del movimento" }, name: "Arrampicata Libera", dose: "A piacere · volume controllato", cue: "Mantieni il focus sulla qualità del movimento." }
         ]
       }
     ]
@@ -1739,7 +1785,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 7A su Manga 35° / MoonBoard 40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Warm-up 25 min + Progetti 7A", dose: "4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up 25 min + 4–5 tentativi completi su 7A · rec 4–5 min" }, name: "Warm-up 25 min + Progetti 7A", dose: "25 min warm-up + 4–5 tentativi completi · rec 4–5 min", cue: "Riposa almeno 4–5 minuti tra i tentativi veri sul 7A per avere la massima forza." }
         ]
       },
       {
@@ -1765,7 +1811,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "Flash 6C/6C+ · Progetto 7A",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2–3 blocchi flash 6C/6C+ + 3–4 giri su progetto 7A · rec 3–4 min" }, name: "Flash 6C/6C+ + Lavoro su 7A", dose: "2–3 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min", cue: "Lavora su uno stile complementare (es. appoggi alti, tallonaggi o movimenti lunghi)." }
         ]
       }
     ]
@@ -1798,7 +1844,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Blocchi 7A su 35°–40° · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
+          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri di qualità su 7A · rec 4–5 min (Stop se gomito >2/10)" }, name: "Tentativi Mirati su 7A", dose: "4–5 giri di qualità · rec 4–5 min", cue: "Cura ogni appoggio di piede e la transizione del peso prima del movimento chiave." }
         ]
       },
       {
@@ -1824,7 +1870,7 @@ const WEEKLY_PLANS = [
         rpe: 8.0,
         loads: "6C/6C+ + tentativi 7A",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
+          { exId: "boulder_overhang", loadSpec: { badge: "2 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min" }, name: "Sessione Piramide Alta", dose: "Riscaldamento + 2 blocchi 6C/6C+ + 3–4 giri su 7A · rec 3–4 min", cue: "Sali con decisione e ritmo sui passaggi conosciuti." }
         ]
       }
     ]
@@ -1857,7 +1903,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Progetti 7A (35°–40°) · rec 4–5 min",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
+          { exId: "boulder_overhang", loadSpec: { badge: "4–5 giri finali su progetti 7A · rec 4–5 min" }, name: "Tentativi Finali su Progetti 7A", dose: "4–5 giri · rec 4–5 min", cue: "Concentrazione piena su ogni giro, stop appena cala la qualità." }
         ]
       },
       {
@@ -1883,7 +1929,7 @@ const WEEKLY_PLANS = [
         rpe: 8.5,
         loads: "Obiettivo 7A",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Sessione Obiettivo 7A", dose: "Warm-up completo + tentativi mirati con rec ampio", cue: "Gestisci bene i tempi di recupero e la pelle." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Warm-up completo + 4–5 tentativi mirati 7A · rec 4–5 min" }, name: "Sessione Obiettivo 7A", dose: "Warm-up completo + 4–5 tentativi mirati · rec 4–5 min", cue: "Gestisci bene i tempi di recupero e la pelle." }
         ]
       }
     ]
@@ -1916,7 +1962,7 @@ const WEEKLY_PLANS = [
         rpe: 6.0,
         loads: "Blocchi fluidi + check 30°–35°",
         exercises: [
-          { exId: "boulder_overhang", loadSpec: {}, name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
+          { exId: "boulder_overhang", loadSpec: { badge: "Scarico (-40%) · Check fluidità 30°–35° · rec ampi" }, name: "Check Angolo Critico & Arrampicata Libera", dose: "Volume leggero · rec ampi", cue: "Confronta fluidità e sicurezza sui movimenti strapiombanti rispetto all'inizio." }
         ]
       },
       {
@@ -1942,7 +1988,7 @@ const WEEKLY_PLANS = [
         rpe: 6.5,
         loads: "Sessione libera",
         exercises: [
-          { exId: "boulder_tech", loadSpec: {}, name: "Sessione Libera", dose: "A piacere", cue: "Pianifica il prossimo ciclo in base ai risultati del test finale." }
+          { exId: "boulder_tech", loadSpec: { badge: "Sessione libera di chiusura ciclo" }, name: "Sessione Libera", dose: "A piacere", cue: "Pianifica il prossimo ciclo in base ai risultati del test finale." }
         ]
       }
     ]
@@ -2261,7 +2307,7 @@ function openExerciseModal(weekIdx, dayIdx, exIdx, ev) {
     else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
     else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
     else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
-    else dynamicLoadText = db.calcLoad(latestT);
+    else dynamicLoadText = db.calcLoad(latestT, sp);
   }
 
   document.getElementById("exModalCat").textContent = db.category;
@@ -2367,7 +2413,7 @@ function renderWeekView() {
         else if (ex.exId === "pull_weighted") dynamicLoadText = db.calcLoad(latestT, sp.pct ?? 0.85, sp.reps ?? "4×4");
         else if (ex.exId === "squat") dynamicLoadText = db.calcLoad(latestT, sp.mode ?? "strength");
         else if (ex.exId === "rdl") dynamicLoadText = db.calcLoad(latestT, sp.single ?? false);
-        else dynamicLoadText = db.calcLoad(latestT);
+        else dynamicLoadText = db.calcLoad(latestT, sp);
       }
       return `
         <div class="ex-block" onclick="openExerciseModal(${state.currentWeekIndex}, ${idx}, ${exIdx}, event)">
