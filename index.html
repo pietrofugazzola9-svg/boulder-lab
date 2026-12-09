@@ -208,6 +208,17 @@ textarea{resize:vertical}
 .va-rel div{background:var(--card2);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}
 .va-rel b{font-size:16px}.va-rel span{font-size:11px;color:var(--muted)}
 .va-rel .ok b{color:var(--ok)}.va-rel .warn b{color:var(--warn)}.va-rel .bad b{color:var(--bad)}
+.va-month{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 4px 8px}
+.va-card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px}
+.va-cover{position:relative;width:96px;height:128px;flex:none;border-radius:12px;background:var(--card2) center/cover no-repeat;overflow:hidden}
+.va-playic{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.va-dur{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+.va-noclip{position:absolute;left:6px;bottom:6px;right:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);padding:2px 5px;border-radius:6px;text-align:center}
+.va-badge{position:absolute;right:6px;top:6px;font-size:13px;font-weight:800;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.65)}
+.va-badge.ok{color:var(--ok)}.va-badge.warn{color:var(--warn)}.va-badge.bad{color:var(--bad)}
+.va-cap{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.va-check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:12px;color:var(--chalk)}
+.va-check input{width:20px;height:20px;flex:none;margin-top:1px}
 #print{display:none}
 @media print{
   body{background:#fff;color:#111;padding:0}
@@ -1185,7 +1196,8 @@ function normVA(a) {
     },
     score: { value: n(s.value), components: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(sc[k])])), weights: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(s.weights && s.weights[k]) ?? 0])) },
     traj: Array.isArray(a.traj) ? a.traj.slice(0, 3000).filter(Array.isArray).map(p => [0, 1, 2, 3].map(i => n(p[i]) ?? 0)) : [],
-    notes: Array.isArray(a.notes) ? a.notes.slice(0, 8).map(x => String(x).slice(0, 300)) : []
+    notes: Array.isArray(a.notes) ? a.notes.slice(0, 8).map(x => String(x).slice(0, 300)) : [],
+    clip: a.clip && typeof a.clip === "object" ? { start: n(a.clip.start) ?? 0, end: n(a.clip.end) ?? 0, w: n(a.clip.w), h: n(a.clip.h), mime: /^video\/(mp4|webm)$/.test(a.clip.mime) ? a.clip.mime : "video/webm", bytes: n(a.clip.bytes) } : null
   };
 }
 function normalizeState(raw, fallbackStart = DEFAULT_START) {

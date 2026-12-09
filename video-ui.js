@@ -31,17 +31,25 @@
       <button class="btn" data-act="va-new">＋ Nuova analisi</button>
       <button class="link" data-act="va-howto" style="margin-top:8px">Come riprendere il tentativo</button></section>`;
     if (V.sel.length) h += `<section class="card"><div class="row-between"><span class="sub">${V.sel.length} di 2 selezionati per il confronto</span><span>${V.sel.length === 2 ? `<button class="link" data-act="va-compare">Confronta</button>` : ""} <button class="link" data-act="va-clearsel">Annulla</button></span></div></section>`;
-    const L = [...list()].sort((a, b) => (b.date + b.created).localeCompare(a.date + a.created));
+    const L = [...list()].sort((a, b) => (a.date + a.created).localeCompare(b.date + b.created) * (V.sortAsc ? 1 : -1));
     if (!L.length) h += `<section class="card"><div class="sub">Nessuna analisi salvata.</div></section>`;
-    h += L.map(a => {
-      const s = a.score && a.score.value;
-      return `<article class="card va-item"><div class="va-row"><div class="va-thumb" data-thumb="${esc(a.id)}"></div><div class="va-main">
-        <div class="tag">${esc(fmtDate(a.date))} · ${esc(a.block.grade || "—")}${a.block.attempt ? " · tent. " + esc(a.block.attempt) : ""}</div>
-        <div class="bn" style="margin-top:4px">${esc(a.block.name || "Blocco senza nome")}</div>
-        <div class="sub">${esc(a.block.outcome === "top" ? "Chiuso" : a.block.outcome === "caduta" ? "Caduta" + (a.block.highPoint ? " · " + a.block.highPoint : "") : "—")} · ${f1(a.metrics.timeS)} s · affidabilità ${a.reliability.overall}%</div></div>
-        <div class="va-score ${s == null ? "" : s >= 75 ? "ok" : s >= 55 ? "warn" : "bad"}">${s == null ? "—" : s}<small>/100</small></div></div>
-        <div class="actions"><button class="link" data-act="va-open" data-id="${esc(a.id)}">Apri</button><button class="link" data-act="va-sel" data-id="${esc(a.id)}">${V.sel.includes(a.id) ? "✓ Selezionato" : "Confronta"}</button><button class="link danger" data-act="va-del" data-id="${esc(a.id)}">Elimina</button></div></article>`;
-    }).join("");
+    else {
+      h += `<div class="row-between" style="margin:2px 4px 8px"><div class="lbl up">Galleria · ${L.length}</div><button class="link" data-act="va-sort">${V.sortAsc ? "Dalla più vecchia ↑" : "Dalla più recente ↓"}</button></div>`;
+      let month = "";
+      h += L.map(a => {
+        const s = a.score && a.score.value;
+        const m = parseD(a.date).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+        const head = m !== month ? `<div class="va-month">${esc(m)}</div>` : ""; month = m;
+        return head + `<article class="va-card"><button class="va-cover" data-act="va-play" data-id="${esc(a.id)}" data-thumb="${esc(a.id)}" aria-label="Apri ${esc(a.block.name || "analisi")}">
+          ${a.clip ? `<span class="va-playic">▶</span><span class="va-dur">${f1(a.clip.end - a.clip.start)} s</span>` : `<span class="va-noclip">solo risultati</span>`}
+          <span class="va-badge ${s == null ? "" : s >= 75 ? "ok" : s >= 55 ? "warn" : "bad"}">${s == null ? "—" : s}</span></button>
+          <div class="va-cap"><div class="bn">${esc(a.block.name || "Blocco senza nome")}</div>
+          <div class="sub">${esc(fmtDate(a.date))} · ${esc(a.block.grade || "—")}${a.block.attempt ? " · tent. " + esc(a.block.attempt) : ""} · ${esc(a.block.outcome === "top" ? "chiuso" : a.block.outcome === "caduta" ? "caduta" : "—")}</div>
+          <div class="actions"><button class="link" data-act="va-sel" data-id="${esc(a.id)}">${V.sel.includes(a.id) ? "✓ Scelto" : "Confronta"}</button><button class="link danger" data-act="va-del" data-id="${esc(a.id)}">Elimina</button></div></div></article>`;
+      }).join("");
+      h += `<div class="sub" id="vaStorage" style="margin:6px 4px 12px"></div>`;
+      setTimeout(storageInfo, 0);
+    }
     if (list().length >= 2) h += trendCard();
     setTimeout(loadThumbs, 0);
     return h;
@@ -52,6 +60,11 @@
     return `<section class="card"><div class="lbl up">Andamento dell'indice e della fluidità</div>${CH.line([
       { name: "Indice 0–100", color: "#FF7A45", points: L.map(a => ({ x: +parseD(a.date) + (a.block.attempt || 0) * 3600e3, y: a.score.value })) },
       { name: "Fluidità (componente)", color: "#7FB8FF", points: L.filter(a => a.score.components.fluency != null).map(a => ({ x: +parseD(a.date) + (a.block.attempt || 0) * 3600e3, y: a.score.components.fluency })) }], { yMin: 0, yMax: 100 })}</section>`;
+  }
+  async function storageInfo() {
+    const el = document.getElementById("vaStorage"); if (!el || !navigator.storage || !navigator.storage.estimate) return;
+    try { const e = await navigator.storage.estimate(); el.textContent = `Spazio usato dall'app sul dispositivo: ${fmtMB(e.usage)}. I video della galleria restano solo su questo telefono: scarica quelli che vuoi conservare.`; } catch (e) { }
+    try { if (navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   }
   async function loadThumbs() {
     for (const el of document.querySelectorAll("[data-thumb]")) {
@@ -116,6 +129,7 @@
     V.cur.res = VA.compute(D, V.cur.trim);
     const dur = D.t[D.n - 1];
     openSheet(`<div class="eyebrow">${o.isNew ? "Nuova analisi" : "Rivedi"} · ${esc(o.meta.name || "blocco")}</div><h2 class="h2">Risultato</h2>
+      ${o.clipBlob && !o.file ? `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video></div><div class="row-between" style="margin-top:6px"><span class="sub">Video salvato · ${esc(fmtMB(o.clipMeta.bytes))}</span><a class="link" id="vaDl" download="${esc(clipName(o))}">Scarica il video</a></div>` : ""}
       ${o.file ? `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video><canvas id="vaCanvas"></canvas></div>
       <div class="va-legend"><span><i style="background:#5ED69A"></i>movimento</span><span><i style="background:#F2C14E"></i>lento</span><span><i style="background:#FF5F63"></i>fermo</span><span>scheletro: colore = affidabilità del punto</span></div>` : ""}
       <div class="va-timeline" id="vaTimeline"></div>
@@ -124,11 +138,15 @@
         <label class="fld"><span>Fine: <b id="vaE">${f1(V.cur.trim.end)} s</b></span><input type="range" id="vaTrimE" min="0" max="${dur.toFixed(2)}" step="0.05" value="${V.cur.trim.end.toFixed(2)}"></label></div>
         <div class="hint">Escludi il tempo a terra: l'inizio è quando stacchi i piedi, la fine il top o la caduta.</div></div>
       <div id="vaResults"></div>
+      <label class="va-check" id="vaClipOpt" ${o.file ? "" : "hidden"}><input type="checkbox" id="vaWantClip" ${o.file ? "checked" : ""}> Salva anche il video con lo scheletro nella galleria (480 px, circa 1–3 MB)</label>
       ${o.isNew ? `<button class="btn" data-act="va-save">Salva il risultato</button>` : `<button class="btn" data-act="va-update">Salva le modifiche</button>`}
       ${o.isNew ? "" : `<button class="link danger" data-act="va-del" data-id="${esc(o.id)}" style="margin-top:12px">Elimina questa analisi</button>`}`, false);
     renderResults();
     if (o.file) setupPlayer(o.file);
+    else if (o.clipBlob) { setupClipPlayer(o.clipBlob, o.clipMeta); const a = document.getElementById("vaDl"); if (a) { const u = URL.createObjectURL(o.clipBlob); a.href = u; setTimeout(() => URL.revokeObjectURL(u), 10 * 60e3); } }
   }
+  const fmtMB = b => b ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : "—";
+  function clipName(o) { const ext = (o.clipMeta && o.clipMeta.mime || "").includes("mp4") ? "mp4" : "webm"; return `boulderlab_${(o.date || todayStr())}_${(o.meta.name || "blocco").replace(/[^\w\- ]/g, "").replace(/\s+/g, "_").slice(0, 30)}.${ext}`; }
   function renderResults() {
     const r = V.cur.res, M = r.metrics, R = r.reliability, S = r.score, cfg = VA.METRIC_CONFIG;
     const comp = [["fluency", "Fluidità"], ["trajectory", "Traiettoria"], ["rhythm", "Ritmo e pause"], ["stability", "Stabilità del bacino"]];
@@ -187,8 +205,48 @@
     return s + `</svg><div class="legend"><span><i style="background:#EEECE7"></i>partenza</span><span>griglia = 1 lunghezza del busto</span>${items.length > 1 ? items.map(it => `<span><i style="background:${it.color}"></i>${esc(it.label || "")}</span>`).join("") : ""}</div>`;
   }
 
-  /* ---------------- player con scheletro e scia ---------------- */
+  /* ---------------- disegno di scheletro e scia (player e video salvato) ---------------- */
   const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+  function jMap(res, n) { if (res._j && res._j.length === n) return res._j; const m = new Int32Array(n).fill(-1); (res.idx || []).forEach((k, j) => { if (k < n) m[k] = j; }); return (res._j = m); }
+  /* box = area del video sul canvas: ox, oy, vw, vh; s = scala dei tratti (1 = schermo) */
+  function drawOverlay(ctx, cur, time, box, s = 1, labels = false) {
+    const D = cur.D, res = cur.res, cfg = VA.METRIC_CONFIG, { ox, oy, vw, vh } = box, J = jMap(res, D.n);
+    const i = Math.max(0, Math.min(D.n - 1, Math.round((time - D.t[0]) * D.fps)));
+    const base = i * 33 * 3, P = D.P;
+    const X = k => ox + P[base + k * 3] * vw, Y = k => oy + P[base + k * 3 + 1] * vh, VIS = k => P[base + k * 3 + 2];
+    const inTrim = time >= cur.trim.start && time <= cur.trim.end;
+    // scia del bacino negli ultimi 4 s: verde = movimento, giallo = lento, rosso = fermo
+    ctx.lineWidth = 4 * s; ctx.lineCap = "round";
+    for (let k = Math.max(1, i - D.fps * 4); k <= i; k++) {
+      if (!isFinite(D.x[k]) || !isFinite(D.x[k - 1]) || D.t[k] < cur.trim.start) continue;
+      const j = J[k]; const sp = j >= 0 ? res.speed[j] : null, st = j >= 0 ? res.state[j] : null;
+      ctx.strokeStyle = st === 0 ? "#FF5F63" : sp != null && sp < cfg.vHigh * 1.5 ? "#F2C14E" : "#5ED69A";
+      ctx.globalAlpha = 0.35 + 0.65 * (1 - (i - k) / (D.fps * 4));
+      ctx.beginPath(); ctx.moveTo(ox + D.x[k - 1] * D.S / D.W * vw, oy - D.y[k - 1] * D.S / D.H * vh); ctx.lineTo(ox + D.x[k] * D.S / D.W * vw, oy - D.y[k] * D.S / D.H * vh); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // scheletro: colore = affidabilità del punto
+    ctx.lineWidth = 3 * s;
+    for (const [a, b] of BONES) { const m = Math.min(VIS(a), VIS(b)); if (m < 0.3) continue; ctx.strokeStyle = m >= 0.7 ? "#5ED69A" : m >= 0.5 ? "#F2C14E" : "#FF5F63"; ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke(); }
+    ctx.fillStyle = "#EEECE7";
+    for (const k of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { if (VIS(k) < 0.3) continue; ctx.beginPath(); ctx.arc(X(k), Y(k), 3 * s, 0, 7); ctx.fill(); }
+    if (!inTrim) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(ox, oy, vw, vh); }
+    if (labels) {
+      const fs = Math.max(11, Math.round(vw / 26));
+      ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = "top";
+      const tag = (txt, x, y, bg) => { const w = ctx.measureText(txt).width + fs; ctx.fillStyle = bg; ctx.fillRect(x, y, w, fs * 1.6); ctx.fillStyle = "#fff"; ctx.fillText(txt, x + fs / 2, y + fs * 0.3); return w; };
+      const title = [cur.meta.name || "Boulder Lab", cur.meta.grade].filter(Boolean).join(" · ");
+      tag(title, ox + fs / 2, oy + fs / 2, "rgba(0,0,0,.6)");
+      const rel = Math.max(0, time - cur.trim.start);
+      tag(inTrim ? `${f1(rel)} s` : time < cur.trim.start ? "prima della partenza" : "dopo il top", ox + fs / 2, oy + fs * 2.4, "rgba(0,0,0,.6)");
+      const p = res.metrics.pauses.find(q => time >= q.t && time <= q.t + q.d);
+      if (p && inTrim) tag(`SOSTA · ${ARMS[p.arms]}`, ox + fs / 2, oy + vh - fs * 2.4, ARMCOL[p.arms] === "#8C9198" ? "rgba(0,0,0,.6)" : ARMCOL[p.arms]);
+      if (res.score && res.score.value != null) { const t2 = `${res.score.value}/100`; const w = ctx.measureText(t2).width + fs; tag(t2, ox + vw - w - fs / 2, oy + fs / 2, "rgba(255,122,69,.9)"); }
+      // barra del ritaglio in basso
+      const dur = D.t[D.n - 1] || 1; ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(ox, oy + vh - 4 * s, vw, 4 * s);
+      ctx.fillStyle = "#FF7A45"; ctx.fillRect(ox, oy + vh - 4 * s, vw * Math.min(1, time / dur), 4 * s);
+    }
+  }
   function setupPlayer(file) {
     const v = document.getElementById("vaVideo"), c = document.getElementById("vaCanvas"); if (!v) return;
     if (V.player) V.player.stop();
@@ -199,34 +257,84 @@
       const D = V.cur.D, r = v.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
       if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
       const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
-      // area effettiva del video dentro l'elemento (object-fit: contain)
-      const ar = D.W / D.H, ew = r.width, eh = r.height; let vw = ew, vh = ew / ar; if (vh > eh) { vh = eh; vw = eh * ar; } const ox = (ew - vw) / 2, oy = (eh - vh) / 2;
-      const i = Math.max(0, Math.min(D.n - 1, Math.round((v.currentTime - D.t[0]) * D.fps)));
-      const base = i * 33 * 3, P = D.P;
-      const X = k => ox + P[base + k * 3] * vw, Y = k => oy + P[base + k * 3 + 1] * vh, VIS = k => P[base + k * 3 + 2];
-      // scia del baricentro (bacino) negli ultimi 4 s, colorata per velocità
-      const res = V.cur.res, t0 = V.cur.trim.start;
-      ctx.lineWidth = 4; ctx.lineCap = "round";
-      for (let k = Math.max(1, i - D.fps * 4); k <= i; k++) {
-        if (!isFinite(D.x[k]) || !isFinite(D.x[k - 1])) continue;
-        const j = res.idx.indexOf(k); const sp = j >= 0 ? res.speed[j] : null; const st = j >= 0 ? res.state[j] : null;
-        ctx.strokeStyle = st === 0 ? "#FF5F63" : sp != null && sp < VA.METRIC_CONFIG.vHigh * 1.5 ? "#F2C14E" : "#5ED69A";
-        ctx.globalAlpha = 0.35 + 0.65 * (1 - (i - k) / (D.fps * 4));
-        ctx.beginPath(); ctx.moveTo(ox + D.x[k - 1] * D.S / D.W * vw, oy - D.y[k - 1] * D.S / D.H * vh); ctx.lineTo(ox + D.x[k] * D.S / D.W * vw, oy - D.y[k] * D.S / D.H * vh); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      // scheletro
-      ctx.lineWidth = 3;
-      for (const [a, b] of BONES) { const m = Math.min(VIS(a), VIS(b)); if (m < 0.3) continue; ctx.strokeStyle = m >= 0.7 ? "#5ED69A" : m >= 0.5 ? "#F2C14E" : "#FF5F63"; ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke(); }
-      for (const k of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { if (VIS(k) < 0.3) continue; ctx.fillStyle = "#EEECE7"; ctx.beginPath(); ctx.arc(X(k), Y(k), 3, 0, 7); ctx.fill(); }
-      // fuori dal ritaglio: velo
-      if (v.currentTime < V.cur.trim.start || v.currentTime > V.cur.trim.end) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(ox, oy, vw, vh); }
+      const ar = D.W / D.H, ew = r.width, eh = r.height; let vw = ew, vh = ew / ar; if (vh > eh) { vh = eh; vw = eh * ar; }
+      drawOverlay(ctx, V.cur, v.currentTime, { ox: (ew - vw) / 2, oy: (eh - vh) / 2, vw, vh });
       const head = document.getElementById("vaHead"); if (head) head.style.left = (v.currentTime / (D.t[D.n - 1] || 1) * 100) + "%";
       raf = requestAnimationFrame(draw);
     };
     const stop = () => { alive = false; cancelAnimationFrame(raf); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) { } URL.revokeObjectURL(url); };
     v.onloadeddata = () => { v.currentTime = V.cur.trim.start; draw(); };
-    V.player = { stop, video: v };
+    V.player = { stop, video: v, offset: 0 };
+  }
+  /* player del video salvato (lo scheletro è già impresso nel video) */
+  function setupClipPlayer(blob, clip) {
+    const v = document.getElementById("vaVideo"); if (!v) return;
+    if (V.player) V.player.stop();
+    const url = URL.createObjectURL(blob); v.src = url;
+    let raf = 0, alive = true;
+    const tick = () => { if (!alive || !document.body.contains(v) || !document.getElementById("sheet").classList.contains("on")) return stop();
+      const head = document.getElementById("vaHead"), dur = V.cur.D.t[V.cur.D.n - 1] || 1; if (head) head.style.left = ((v.currentTime + clip.start) / dur * 100) + "%"; raf = requestAnimationFrame(tick); };
+    const stop = () => { alive = false; cancelAnimationFrame(raf); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) { } URL.revokeObjectURL(url); };
+    v.onloadeddata = tick;
+    V.player = { stop, video: v, offset: clip.start };
+  }
+
+  /* ---------------- registrazione del video con lo scheletro (bassa risoluzione) ---------------- */
+  function clipMime() {
+    const c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || null;
+  }
+  async function renderClip(file, cur, onProgress = () => { }, signal) {
+    const mime = clipMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) throw new Error("REGISTRAZIONE");
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = url;
+    v.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0"; document.body.appendChild(v);
+    try {
+      await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error("FORMATO")); });
+      const maxSide = 480, k = Math.min(1, maxSide / Math.max(v.videoWidth, v.videoHeight));
+      const W = Math.round(v.videoWidth * k / 2) * 2, H = Math.round(v.videoHeight * k / 2) * 2;
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+      const start = Math.max(0, cur.trim.start - 1), end = Math.min(v.duration, cur.trim.end + 1);
+      const stream = c.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 700000 });
+      const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      const stopped = new Promise(res => rec.onstop = res);
+      await new Promise(res => { const to = setTimeout(res, 2000); v.onseeked = () => { clearTimeout(to); res(); }; v.currentTime = start; });
+      const paint = () => { ctx.drawImage(v, 0, 0, W, H); drawOverlay(ctx, cur, v.currentTime, { ox: 0, oy: 0, vw: W, vh: H }, W / 360, true); };
+      paint(); rec.start(500);
+      await new Promise((res, rej) => {
+        let done = false; const fin = () => { if (done) return; done = true; v.pause(); res(); };
+        const useRVFC = "requestVideoFrameCallback" in v;
+        const loop = () => {
+          if (done) return;
+          if (signal && signal.aborted) { done = true; v.pause(); return rej(new Error("ANNULLATO")); }
+          paint(); onProgress(Math.min(1, (v.currentTime - start) / (end - start)));
+          if (v.currentTime >= end || v.ended) return fin();
+          useRVFC ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
+        };
+        v.onended = fin; v.play().then(() => (useRVFC ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop))).catch(rej);
+      });
+      paint(); await new Promise(r => setTimeout(r, 200)); rec.stop(); await stopped;
+      const blob = new Blob(chunks, { type: mime.split(";")[0] });
+      return { blob, meta: { start, end, w: W, h: H, mime: mime.split(";")[0], bytes: blob.size } };
+    } finally { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); URL.revokeObjectURL(url); }
+  }
+  async function makeClip(rec) {
+    if (!V.cur.file) return null;
+    const ctrl = new AbortController(); V.clipJob = ctrl;
+    openSheet(`<div class="eyebrow">Galleria</div><h2 class="h2">Creo il video con lo scheletro</h2>
+      <div class="sub">Il video viene ridisegnato in tempo reale a bassa risoluzione (480 px): ci vuole quanto dura la salita.</div>
+      <div class="vabar"><i id="vaClipBar" style="width:0%"></i></div><div class="num" id="vaClipPct">0%</div>
+      <div class="hint">Tieni lo schermo acceso e l'app in primo piano.</div>
+      <button class="btn ghost" data-act="va-clipskip">Salta: salva senza video</button>`, false);
+    try {
+      const out = await renderClip(V.cur.file, V.cur, p => { const b = document.getElementById("vaClipBar"); if (b) { b.style.width = Math.round(p * 100) + "%"; document.getElementById("vaClipPct").textContent = Math.round(p * 100) + "%"; } }, ctrl.signal);
+      await IDB.put(rec.id + ":clip", out.blob);
+      return out.meta;
+    } catch (e) {
+      if (String(e.message) !== "ANNULLATO") toast(String(e.message) === "REGISTRAZIONE" ? "Questo browser non può registrare il video: salvo solo i risultati" : "Video non creato: " + e.message);
+      return null;
+    } finally { V.clipJob = null; }
   }
 
   /* ======================================================= SALVATAGGIO / ELIMINAZIONE */
@@ -235,10 +343,14 @@
     return { id: c.id || uid("va"), created: c.created || new Date().toISOString(), date: c.date || todayStr(), logId: c.meta.logId || "",
       block: { name: c.meta.name || "", grade: c.meta.grade || "", bucket: c.meta.bucket || "", attempt: c.meta.attempt || null, outcome: c.meta.outcome || "", highPoint: c.meta.highPoint || "" },
       engine: { v: VA.ENGINE_VERSION, cfg: VA.METRIC_CONFIG.v, fps: c.raw.fps, model: c.raw.model || "full", delegate: c.raw.delegate || "" },
-      trim: r.trim, reliability: r.reliability, metrics: r.metrics, score: r.score, traj: r.traj, notes: r.notes };
+      trim: r.trim, reliability: r.reliability, metrics: r.metrics, score: r.score, traj: r.traj, notes: r.notes, clip: c.clip || null };
   }
   async function save(isUpdate) {
-    const rec = record(); const L = list(); const i = L.findIndex(a => a.id === rec.id);
+    const wantClip = !!(document.getElementById("vaWantClip") && document.getElementById("vaWantClip").checked && V.cur.file);
+    if (V.player) V.player.stop();
+    const rec = record();
+    if (wantClip) { const meta = await makeClip(rec); if (meta) { rec.clip = meta; V.cur.clip = meta; } }
+    const L = list(); const i = L.findIndex(a => a.id === rec.id);
     if (i >= 0) L[i] = rec; else L.push(rec);
     saveState();
     try {
@@ -257,7 +369,7 @@
     const a = list().find(x => x.id === id); if (!a) return;
     if (!confirm(`Eliminare l'analisi "${a.block.name || "blocco"}" del ${fmtDate(a.date)}? L'operazione non si può annullare.`)) return;
     state.videoAnalyses = list().filter(x => x.id !== id); V.sel = V.sel.filter(x => x !== id); saveState();
-    await IDB.del(id + ":raw"); await IDB.del(id + ":thumb");
+    await IDB.del(id + ":raw"); await IDB.del(id + ":thumb"); await IDB.del(id + ":clip");
     if (V.player) V.player.stop();
     if (document.getElementById("sheet").classList.contains("on")) closeSheet();
     render(); toast("Analisi eliminata");
@@ -271,10 +383,11 @@
       openSheet(`<div class="eyebrow">Analisi salvata</div><h2 class="h2">${esc(a.block.name || "Blocco")}</h2><div class="sub">I punti grezzi non sono su questo dispositivo (dati importati): puoi vedere i risultati ma non ricalcolarli.</div><div id="vaResults"></div><button class="link danger" data-act="va-del" data-id="${esc(id)}" style="margin-top:12px">Elimina questa analisi</button>`, false);
       renderResults(); return;
     }
-    openReview({ raw, meta, isNew: false, id, trim: a.trim });
-    V.cur.created = a.created; V.cur.date = a.date; V.cur.id = id;
+    let clipBlob = null; if (a.clip) { try { clipBlob = await IDB.get(id + ":clip"); } catch (e) { } }
+    openReview({ raw, meta, isNew: false, id, trim: a.trim, clipBlob, clipMeta: a.clip, date: a.date });
+    V.cur.created = a.created; V.cur.date = a.date; V.cur.id = id; V.cur.clip = clipBlob ? a.clip : null;
     const el = document.getElementById("vaResults");
-    el.insertAdjacentHTML("beforebegin", `<label class="btn ghost" style="margin-top:10px">▶ Rivedi con il video (scegli lo stesso file)<input type="file" accept="video/*" data-act="va-attach" hidden></label>`);
+    el.insertAdjacentHTML("beforebegin", `<label class="btn ghost" style="margin-top:10px">${clipBlob ? "Ricollega il video originale (per cambiare il ritaglio o rifare il video)" : "▶ Rivedi con il video e crea il video con lo scheletro (scegli lo stesso file)"}<input type="file" accept="video/*" data-act="va-attach" hidden></label>`);
   }
   function compareView() {
     const [a, b] = V.sel.map(id => list().find(x => x.id === id)).sort((x, y) => (x.date + x.created).localeCompare(y.date + y.created));
@@ -313,7 +426,10 @@
     else if (act === "va-sel") { const id = a.dataset.id; V.sel = V.sel.includes(id) ? V.sel.filter(x => x !== id) : V.sel.concat(id).slice(-2); render(); }
     else if (act === "va-clearsel") { V.sel = []; render(); }
     else if (act === "va-compare") compareView();
-    else if (act === "va-seek") { const v = document.getElementById("vaVideo"); if (v) { v.currentTime = +a.dataset.t; v.pause(); } }
+    else if (act === "va-seek") { const v = document.getElementById("vaVideo"); if (v) { v.currentTime = Math.max(0, +a.dataset.t - (V.player && V.player.offset || 0)); v.pause(); } }
+    else if (act === "va-clipskip") { if (V.clipJob) V.clipJob.abort(); }
+    else if (act === "va-play") openSaved(a.dataset.id);
+    else if (act === "va-sort") { V.sortAsc = !V.sortAsc; render(); }
   });
   document.addEventListener("submit", e => { if (e.target.dataset.form === "va-new") { e.preventDefault(); e.stopImmediatePropagation(); startJob(e.target); } }, true);
   document.addEventListener("input", e => {
@@ -325,7 +441,9 @@
   });
   document.addEventListener("change", e => {
     if (e.target.matches("[data-act='va-attach']")) { const f = e.target.files[0]; if (!f || !V.cur) return; V.cur.file = f;
-      e.target.closest("label").insertAdjacentHTML("afterend", `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video><canvas id="vaCanvas"></canvas></div>`); e.target.closest("label").remove(); setupPlayer(f); }
+      const old = document.querySelector("#sheetBody .va-stage"); if (old) old.remove(); const dl = document.getElementById("vaDl"); if (dl) dl.closest(".row-between").remove();
+      e.target.closest("label").insertAdjacentHTML("afterend", `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video><canvas id="vaCanvas"></canvas></div>`); e.target.closest("label").remove(); setupPlayer(f);
+      const opt = document.getElementById("vaClipOpt"); if (opt) { opt.hidden = false; document.getElementById("vaWantClip").checked = true; } }
   });
   // chiudendo la scheda: libera il video e annulla un'analisi in corso
   const sheetClose = document.getElementById("sheetClose");
