@@ -1828,7 +1828,9 @@ function viewProfilo() {
   let h = header("Atleta, test e dati", "Profilo", T.bw ? `${fmt1(T.bw)} kg` : "");
   h += `<section class="card form"><div class="lbl up">Obiettivo e ciclo</div><div class="grid2">
     <label class="fld"><span>Grado obiettivo</span><select data-set="targetGrade">${Object.keys(TARGETS).map(g => `<option ${g === state.targetGrade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-    <label class="fld"><span>Inizio (lunedì sett. 0)</span><input type="date" data-set="startDate" value="${esc(state.startDate)}"></label></div>
+    <label class="fld"><span>Inizio programma (settimana 0)</span><input type="date" id="startInput" value="${esc(state.startDate)}"></label></div>
+    <button class="btn ghost" data-act="set-start" style="margin-top:8px">Applica data di inizio</button>
+    <div class="sub" style="margin-top:6px">Puoi scegliere anche una data passata: vale qualsiasi giorno della settimana 0, il programma parte dal suo lunedì.</div>
     <div class="sub">Settimana attuale: ${(() => { const i = weekInfo(todayStr()); return i.kind === "pause" ? "settimana di fermo" : i.kind === "before" ? "il ciclo non è ancora iniziato" : i.kind === "after" ? "ciclo concluso" : weekLabel(i.w); })()} · fine prevista ${esc(fmtDate(addDays(weekStart(12), 6)))}</div></section>`;
   h += testsSection(T);
   h += `<section class="card"><div class="row-between"><div class="lbl up">Protocolli dei test</div><button class="link" data-act="print-tests">Stampa / PDF</button></div>${Object.entries(TESTS).map(([k, t]) => `<button class="rowbtn" data-act="open-test" data-t="${k}"><span>${esc(t.title)}</span><span class="chev">›</span></button>`).join("")}</section>`;
@@ -2015,6 +2017,13 @@ document.addEventListener("click", e => {
     case "export": exportJson(); break;
     case "reset": if (confirm("Sostituire tutti i dati con quelli iniziali? Esporta prima un backup.")) { state = normalizeState(SEED); saveState(); resetUiEdits(); render(); toast("Dati iniziali ripristinati"); } break;
     case "print-tests": printTests(); break;
+    case "set-start": {
+      const v = $("#startInput").value;
+      if (!isDate(v) || +v.slice(0, 4) < 2020 || +v.slice(0, 4) > 2040) { toast("Data non valida"); break; }
+      state.startDate = mondayOf(v); ui.planWeek = thisWeek(); saveState(); render();
+      toast(`Inizio: lunedì ${fmtDate(state.startDate)} · oggi sei in ${(() => { const i = weekInfo(todayStr()); return i.kind === "program" ? weekLabel(i.w) : i.kind === "pause" ? "settimana di fermo" : i.kind === "before" ? "attesa dell'inizio" : "ciclo concluso"; })()}`);
+      break;
+    }
     case "timer-go": timerStart(a.closest(".timer")); break;
     case "timer-reset": timerStop(); resetTimerEl(a.closest(".timer")); break;
     case "timer-fail": if (TM) { const r = TM.reps; TM.running = false; TM.phase = "done"; TM.el.querySelector(".tstate").textContent = `Cedimento: ${r} ripetizioni complete`; TM.el.querySelector(".t").textContent = r; clearInterval(TM.iv); TM = null; beep(440, 300); } break;
@@ -2028,11 +2037,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.matches('[data-act="code-change"]')) { const code = t.value, s = anySession(code), f = t.form; $("#codeInfo").innerHTML = codeInfoHtml(code); if (s) { if (!ui.editLog) f.gym.value = defaultGym(code); f.duration.placeholder = s.duration; f.rpe.placeholder = fmt1(s.rpe); if (!f.bucket.value && s.bucket !== "none") f.bucket.value = s.bucket; } }
-  if (t.matches('[data-act="check-date"]')) { ui.checkDate = t.value; render(); }
+  if (t.matches('[data-act="check-date"]') && isDate(t.value) && +t.value.slice(0, 4) >= 2020 && +t.value.slice(0, 4) <= 2040) { ui.checkDate = t.value; render(); }
   if (t.matches("[data-filter]") && t.dataset.filter !== "q" && ui.filter[t.dataset.filter] !== t.value) { ui.filter[t.dataset.filter] = t.value; render(); }
   if (t.matches("[data-set]")) {
-    if (t.dataset.set === "startDate") { if (!isDate(t.value)) return; state.startDate = mondayOf(t.value); ui.planWeek = thisWeek(); toast("Inizio impostato a lunedì " + fmtDate(state.startDate)); }
-    else state[t.dataset.set] = t.value;
+    state[t.dataset.set] = t.value;
     saveState(); render();
   }
   if (t.matches('[data-act="import"]')) importJson(t);
