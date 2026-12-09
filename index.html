@@ -182,6 +182,32 @@ textarea{resize:vertical}
 .nv.on{color:var(--chalk)}.nv.on svg{stroke:var(--hold)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2A2E34;color:var(--chalk);border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* analisi video */
+.va-row{display:flex;gap:12px;align-items:center}
+.va-thumb{width:64px;height:84px;border-radius:12px;background:var(--card2) center/cover no-repeat;flex:none}
+.va-main{flex:1;min-width:0}
+.va-score{font-size:26px;font-weight:800;text-align:right}.va-score small{font-size:11px}
+.va-score.big{font-size:38px}
+.va-stage{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#000}
+.va-stage video{display:block;width:100%;max-height:62vh;object-fit:contain}
+.va-stage canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 0px);pointer-events:none}
+.va-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
+.va-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.va-tl{position:relative;height:22px;background:#2B2F35;border-radius:6px;margin-top:10px}
+.va-tl-trim{position:absolute;top:0;bottom:0;background:rgba(255,122,69,.18);border-left:2px solid var(--hold);border-right:2px solid var(--hold)}
+.va-mark{position:absolute;top:4px;bottom:4px;border-radius:3px;min-width:6px;padding:0}
+.va-tl-head{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--chalk)}
+.va-pauses{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;font-weight:600;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.vabar{height:10px;background:#2B2F35;border-radius:5px;overflow:hidden;margin:14px 0 6px}.vabar i{display:block;height:100%;background:var(--hold);transition:width .3s}
+.va-notes{margin:8px 0 0 18px;font-size:13.5px;color:#D5D3CE}.va-notes li{margin:5px 0}
+.va-tbl td small{display:block;color:var(--muted);font-size:11px}
+.na{color:var(--warn);font-size:12px}
+.va-rel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.va-rel div{background:var(--card2);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}
+.va-rel b{font-size:16px}.va-rel span{font-size:11px;color:var(--muted)}
+.va-rel .ok b{color:var(--ok)}.va-rel .warn b{color:var(--warn)}.va-rel .bad b{color:var(--bad)}
 #print{display:none}
 @media print{
   body{background:#fff;color:#111;padding:0}
@@ -1137,6 +1163,31 @@ function normPause(p) {
   const w = Math.round(num(p.weeks) ?? 1);
   return { id: typeof p.id === "string" ? p.id.replace(/[^\w-]/g, "") || uid("pause") : uid("pause"), start: mondayOf(p.start), weeks: Math.min(8, Math.max(1, w)), mode: p.mode === "riposo" ? "riposo" : "mant", note: String(p.note ?? "").slice(0, 120) };
 }
+/* Risultati dell'analisi video: solo numeri e testi brevi (nessun video) */
+function normVA(a) {
+  if (!a || typeof a !== "object" || !isDate(a.date)) return null;
+  const n = v => num(v), b = a.block || {}, m = a.metrics || {}, s = a.score || {}, sc = s.components || {}, r = a.reliability || {};
+  const ARMS = ["tese", "piegate", "semi", "nd"];
+  const ra = x => x && typeof x === "object" ? { moves: n(x.moves) ?? 0, corrections: n(x.corrections) ?? 0, perMin: n(x.perMin) } : null;
+  return {
+    id: typeof a.id === "string" ? a.id.replace(/[^\w-]/g, "") || uid("va") : uid("va"), created: String(a.created || "").replace(/[^\w:.\-]/g, "").slice(0, 30), date: a.date,
+    logId: String(a.logId || "").replace(/[^\w-]/g, ""),
+    block: { name: String(b.name || "").slice(0, 60), grade: GRADES.includes(b.grade) ? b.grade : "", bucket: BUCKETS[b.bucket] ? b.bucket : "", attempt: n(b.attempt), outcome: b.outcome === "top" || b.outcome === "caduta" ? b.outcome : "", highPoint: String(b.highPoint || "").slice(0, 40) },
+    engine: { v: n(a.engine && a.engine.v), cfg: n(a.engine && a.engine.cfg), fps: n(a.engine && a.engine.fps), model: a.engine && a.engine.model === "lite" ? "lite" : "full" },
+    trim: { start: n(a.trim && a.trim.start) ?? 0, end: n(a.trim && a.trim.end) ?? 0 },
+    reliability: Object.fromEntries(["overall", "hips", "shoulders", "wrists", "ankles", "elbows"].map(k => [k, n(r[k]) ?? 0])),
+    metrics: {
+      timeS: n(m.timeS), immobilityPct: n(m.immobilityPct), pausesLong: n(m.pausesLong), gie: n(m.gie), pathEff: n(m.pathEff), lateralRatio: n(m.lateralRatio), gainTU: n(m.gainTU), pathTU: n(m.pathTU),
+      sparc: n(m.sparc), moveSegments: n(m.moveSegments), ldlj: n(m.ldlj), lateralSd: n(m.lateralSd),
+      sparcHalves: Array.isArray(m.sparcHalves) ? m.sparcHalves.slice(0, 2).map(n) : null,
+      pauses: Array.isArray(m.pauses) ? m.pauses.slice(0, 60).map(p => ({ t: n(p && p.t) ?? 0, rel: n(p && p.rel) ?? 0, d: n(p && p.d) ?? 0, elbow: n(p && p.elbow), h: n(p && p.h), arms: ARMS.includes(p && p.arms) ? p.arms : "nd" })) : [],
+      hands: ra(m.hands), feet: ra(m.feet)
+    },
+    score: { value: n(s.value), components: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(sc[k])])), weights: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(s.weights && s.weights[k]) ?? 0])) },
+    traj: Array.isArray(a.traj) ? a.traj.slice(0, 3000).filter(Array.isArray).map(p => [0, 1, 2, 3].map(i => n(p[i]) ?? 0)) : [],
+    notes: Array.isArray(a.notes) ? a.notes.slice(0, 8).map(x => String(x).slice(0, 300)) : []
+  };
+}
 function normalizeState(raw, fallbackStart = DEFAULT_START) {
   if (!raw || typeof raw !== "object") throw new Error("Formato non valido");
   const logs = Array.isArray(raw.logs) ? raw.logs.map(normLog).filter(Boolean) : [];
@@ -1147,7 +1198,8 @@ function normalizeState(raw, fallbackStart = DEFAULT_START) {
     targetGrade: TARGETS[raw.targetGrade] ? raw.targetGrade : "7A",
     logs, tests: tests.map(normTest).filter(Boolean),
     wellness: Array.isArray(raw.wellness) ? raw.wellness.map(normWell).filter(Boolean) : [],
-    pauses: Array.isArray(raw.pauses) ? raw.pauses.map(normPause).filter(Boolean) : []
+    pauses: Array.isArray(raw.pauses) ? raw.pauses.map(normPause).filter(Boolean) : [],
+    videoAnalyses: Array.isArray(raw.videoAnalyses) ? raw.videoAnalyses.map(normVA).filter(Boolean) : []
   };
   // id univoci
   const seen = new Set(); st.logs.forEach(l => { while (seen.has(l.id)) l.id = uid("log"); seen.add(l.id); });
@@ -1189,7 +1241,7 @@ function loadState() {
 }
 let memFallback = null;
 function saveState() {
-  const data = JSON.stringify({ v: SCHEMA, startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses });
+  const data = JSON.stringify({ v: SCHEMA, startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses });
   try { localStorage.setItem(STORAGE_KEY, data); } catch (e) { memFallback = data; toast("Memoria del browser non disponibile: esporta i dati per non perderli"); }
 }
 
@@ -1609,6 +1661,7 @@ function viewMethod() {
     card("Sonno e indice di Hooper", `<p>Una meta-analisi su 69 studi (Craven et al. 2022) ha trovato un calo medio della prestazione del 7,6% dopo notti di 6 ore o meno, più marcato negli allenamenti serali.</p><p>Il check mattutino usa l'<b>indice di Hooper</b>: qualità del sonno, fatica, stress e dolori, ciascuno da 1 (ottimo) a 7 (pessimo), somma 4–28. L'app lo confronta con la <b>tua</b> media degli ultimi 28 giorni (servono almeno 5 check). L'<b>indice del sonno</b> = ore × qualità (8 − voto) serve per il confronto con la prestazione in Analisi.</p>`) +
     card("Forza critica (CF) e W′", `<p>Dagli studi di Giles e colleghi (2019, 2021): la <b>CF</b> è il carico sulle dita sostenibile a lungo, <b>W′</b> la riserva di lavoro sopra la CF. Nei boulderisti forza massima e W′/kg contano più della CF. Senza dinamometro l'app stima CF e W′ da 3 prove 7:3 a cedimento (bilancia sotto i piedi per i carichi sotto il peso corporeo).</p>`) +
     card("Profilo pendenze (ex \"angolo critico\")", `<p>Nella letteratura l'<b>angolo critico</b> (Baláš et al. 2022) è una soglia di resistenza misurata su una parete motorizzata: non è la pendenza su cui fai più fatica nei blocchi. Per questo la sezione ora si chiama <b>profilo pendenze</b>: per ogni inclinazione registri dove hai scalato e quanto ti sei sentito a tuo agio (1–10), e l'app mostra i gradi chiusi per pendenza.</p>`) +
+    card("Analisi video dei tentativi", `<p>Il modulo in Analisi → Video riconosce la posa con MediaPipe direttamente sul telefono (il video non viene caricato né salvato) e segue il bacino come approssimazione del baricentro. Usa gli indicatori di fluidità degli studi sull'arrampicata (Seifert, Orth e colleghi): <b>tempo di salita</b>, <b>rapporto di immobilità</b>, <b>entropia geometrica (GIE)</b> della traiettoria delle anche e <b>jerk</b>; per la fluidità usa la <b>SPARC</b> (Balasubramanian et al. 2015), più robusta al rumore del video. Le soste sono classificate a braccia tese (recupero) o piegate (blocco che consuma W′).</p><p>L'indice 0–100 ha pesi dichiarati ma non validati: serve a confrontare i tuoi tentativi sullo stesso blocco, ripresi nello stesso modo e analizzati con le stesse impostazioni.</p>`) +
     card("Riferimenti per grado", `<p>I valori di riferimento (forza dita e tirata in % del peso corporeo, tecnica, resistenza) sono <b>indicativi</b>: ordini di grandezza con grande variabilità individuale, non requisiti.</p>`);
 }
 
@@ -1711,8 +1764,8 @@ function historyView() {
 function viewAnalisi() {
   const T = currentTest();
   let h = header(`Profilo rispetto al ${esc(state.targetGrade)}`, "Analisi", T.date ? `Ultimo test ${esc(fmtDate(T.date))}` : "");
-  h += seg("anaSub", [["forza", "Forza"], ["carico", "Carico"], ["gradi", "Gradi"], ["sonno", "Sonno"], ["pendenze", "Pendenze"]], ui.anaSub);
-  const f = { forza: anaForza, carico: anaCarico, gradi: anaGradi, sonno: anaSonno, pendenze: anaPendenze }[ui.anaSub];
+  h += seg("anaSub", [["forza", "Forza"], ["carico", "Carico"], ["gradi", "Gradi"], ["sonno", "Sonno"], ["pendenze", "Pendenze"], ["video", "Video"]], ui.anaSub);
+  const f = { forza: anaForza, carico: anaCarico, gradi: anaGradi, sonno: anaSonno, pendenze: anaPendenze, video: () => window.VideoUI ? VideoUI.view() : `<section class="card"><div class="sub">Il modulo video non è stato caricato: ricarica la pagina con la connessione attiva.</div></section>` }[ui.anaSub];
   return h + f(T);
 }
 function profileAxes(T) {
@@ -2015,7 +2068,7 @@ document.addEventListener("click", e => {
     case "edit-test": ui.editTest = a.dataset.id; ui.testForm = true; render(); break;
     case "del-test": if (confirm("Eliminare questa rilevazione?")) { state.tests = state.tests.filter(t => t.id !== a.dataset.id); if (ui.editTest === a.dataset.id) { ui.editTest = null; ui.testForm = false; } saveState(); render(); toast("Rilevazione eliminata"); } break;
     case "export": exportJson(); break;
-    case "reset": if (confirm("Sostituire tutti i dati con quelli iniziali? Esporta prima un backup.")) { state = normalizeState(SEED); saveState(); resetUiEdits(); render(); toast("Dati iniziali ripristinati"); } break;
+    case "reset": if (confirm("Sostituire tutti i dati con quelli iniziali? Esporta prima un backup.")) { state = normalizeState(SEED); saveState(); resetUiEdits(); try { indexedDB.deleteDatabase("boulder_lab_media"); } catch (e) { } render(); toast("Dati iniziali ripristinati"); } break;
     case "print-tests": printTests(); break;
     case "set-start": {
       const v = $("#startInput").value;
@@ -2104,7 +2157,7 @@ function submitTest(f) {
 }
 function resetUiEdits() { ui.editLog = null; ui.editTest = null; ui.testForm = false; ui.prefill = null; ui.expTest = null; }
 function exportJson() {
-  const data = JSON.stringify({ app: "Boulder Lab", v: SCHEMA, exported: new Date().toISOString(), startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses }, null, 2);
+  const data = JSON.stringify({ app: "Boulder Lab", v: SCHEMA, exported: new Date().toISOString(), startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses }, null, 2);
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = `boulder_lab_backup_${todayStr()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function importJson(input) {
@@ -2114,7 +2167,7 @@ function importJson(input) {
     try {
       const st = normalizeState(JSON.parse(rd.result), state.startDate);
       if (!st.logs.length && !st.tests.length && !st.wellness.length) throw new Error("Il file non contiene sedute, test o check");
-      if (!confirm(`Importare ${st.logs.length} sedute, ${st.tests.length} test, ${st.wellness.length} check e ${st.pauses.length} fermi? I dati attuali verranno sostituiti.`)) return;
+      if (!confirm(`Importare ${st.logs.length} sedute, ${st.tests.length} test, ${st.wellness.length} check, ${st.pauses.length} fermi e ${st.videoAnalyses.length} analisi video? I dati attuali verranno sostituiti.`)) return;
       state = st; saveState(); resetUiEdits(); ui.planWeek = thisWeek(); render(); toast("Dati importati");
     } catch (err) { toast("File non valido: " + err.message); }
     finally { input.value = ""; }
@@ -2132,5 +2185,7 @@ render();
 if (state._migrated) { saveState(); setTimeout(() => toast("Dati della versione precedente importati"), 400); }
 
 </script>
+<script src="video-analyzer.js" defer></script>
+<script src="video-ui.js" defer></script>
 </body>
 </html>
