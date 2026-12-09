@@ -230,6 +230,7 @@ textarea{resize:vertical}
   #print .pimg svg{width:60%;height:auto}
   #print p,#print li{margin:3pt 0}
 }
+.va-info{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.va-info summary{cursor:pointer;color:var(--accent,#FF7A45);font-weight:600;font-size:14px}.va-info .prose{margin-top:8px;font-size:14px}.va-info .prose p{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -1183,7 +1184,8 @@ function normVA(a) {
   return {
     id: typeof a.id === "string" ? a.id.replace(/[^\w-]/g, "") || uid("va") : uid("va"), created: String(a.created || "").replace(/[^\w:.\-]/g, "").slice(0, 30), date: a.date,
     logId: String(a.logId || "").replace(/[^\w-]/g, ""),
-    block: { name: String(b.name || "").slice(0, 60), grade: GRADES.includes(b.grade) ? b.grade : "", bucket: BUCKETS[b.bucket] ? b.bucket : "", attempt: n(b.attempt), outcome: b.outcome === "top" || b.outcome === "caduta" ? b.outcome : "", highPoint: String(b.highPoint || "").slice(0, 40) },
+    block: { name: String(b.name || "").slice(0, 60), grade: GRADES.includes(b.grade) ? b.grade : "", bucket: BUCKETS[b.bucket] ? b.bucket : "", wallDeg: (w => w != null && w >= -20 && w <= 70 ? w : null)(n(b.wallDeg)), attempt: n(b.attempt), outcome: b.outcome === "top" || b.outcome === "caduta" ? b.outcome : "", highPoint: String(b.highPoint || "").slice(0, 40) },
+    body: { massKg: (x => x != null && x >= 30 && x <= 200 ? x : null)(n(a.body && a.body.massKg)), heightCm: (x => x != null && x >= 120 && x <= 230 ? x : null)(n(a.body && a.body.heightCm)) },
     engine: { v: n(a.engine && a.engine.v), cfg: n(a.engine && a.engine.cfg), fps: n(a.engine && a.engine.fps), model: a.engine && a.engine.model === "lite" ? "lite" : "full" },
     trim: { start: n(a.trim && a.trim.start) ?? 0, end: n(a.trim && a.trim.end) ?? 0 },
     reliability: Object.fromEntries(["overall", "hips", "shoulders", "wrists", "ankles", "elbows"].map(k => [k, n(r[k]) ?? 0])),
@@ -1192,7 +1194,10 @@ function normVA(a) {
       sparc: n(m.sparc), moveSegments: n(m.moveSegments), ldlj: n(m.ldlj), lateralSd: n(m.lateralSd),
       sparcHalves: Array.isArray(m.sparcHalves) ? m.sparcHalves.slice(0, 2).map(n) : null,
       pauses: Array.isArray(m.pauses) ? m.pauses.slice(0, 60).map(p => ({ t: n(p && p.t) ?? 0, rel: n(p && p.rel) ?? 0, d: n(p && p.d) ?? 0, elbow: n(p && p.elbow), h: n(p && p.h), arms: ARMS.includes(p && p.arms) ? p.arms : "nd" })) : [],
-      hands: ra(m.hands), feet: ra(m.feet)
+      hands: ra(m.hands), feet: ra(m.feet),
+      contacts: m.contacts && typeof m.contacts === "object" ? Object.fromEntries(["p4", "p3", "p2", "p01", "feetOffS", "feetOffPct", "footPlacements", "handMoves"].map(k => [k, n(m.contacts[k])])) : null,
+      speedMs: m.speedMs && typeof m.speedMs === "object" ? Object.fromEntries(["meanMs", "peakMs", "peakT", "ascentMs", "gainM"].map(k => [k, n(m.speedMs[k])])) : null,
+      force: m.force && typeof m.force === "object" ? { ...Object.fromEntries(["handPct", "peakHandKg", "peakHandT", "peakFootKg", "wallDeg", "massKg"].map(k => [k, n(m.force[k])])), peakHandSide: m.force.peakHandSide === "dx" ? "dx" : "sx", dynamic: !!m.force.dynamic } : null
     },
     score: { value: n(s.value), components: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(sc[k])])), weights: Object.fromEntries(["fluency", "trajectory", "rhythm", "stability"].map(k => [k, n(s.weights && s.weights[k]) ?? 0])) },
     traj: Array.isArray(a.traj) ? a.traj.slice(0, 3000).filter(Array.isArray).map(p => [0, 1, 2, 3].map(i => n(p[i]) ?? 0)) : [],
@@ -1208,6 +1213,7 @@ function normalizeState(raw, fallbackStart = DEFAULT_START) {
     v: SCHEMA,
     startDate: isDate(raw.startDate) ? mondayOf(raw.startDate) : fallbackStart,
     targetGrade: TARGETS[raw.targetGrade] ? raw.targetGrade : "7A",
+    heightCm: (h => h != null && h >= 120 && h <= 230 ? Math.round(h) : null)(num(raw.heightCm)),
     logs, tests: tests.map(normTest).filter(Boolean),
     wellness: Array.isArray(raw.wellness) ? raw.wellness.map(normWell).filter(Boolean) : [],
     pauses: Array.isArray(raw.pauses) ? raw.pauses.map(normPause).filter(Boolean) : [],
@@ -1253,7 +1259,7 @@ function loadState() {
 }
 let memFallback = null;
 function saveState() {
-  const data = JSON.stringify({ v: SCHEMA, startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses });
+  const data = JSON.stringify({ v: SCHEMA, startDate: state.startDate, targetGrade: state.targetGrade, heightCm: state.heightCm, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses });
   try { localStorage.setItem(STORAGE_KEY, data); } catch (e) { memFallback = data; toast("Memoria del browser non disponibile: esporta i dati per non perderli"); }
 }
 
@@ -1893,7 +1899,9 @@ function viewProfilo() {
   let h = header("Atleta, test e dati", "Profilo", T.bw ? `${fmt1(T.bw)} kg` : "");
   h += `<section class="card form"><div class="lbl up">Obiettivo e ciclo</div><div class="grid2">
     <label class="fld"><span>Grado obiettivo</span><select data-set="targetGrade">${Object.keys(TARGETS).map(g => `<option ${g === state.targetGrade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-    <label class="fld"><span>Inizio programma (settimana 0)</span><input type="date" id="startInput" value="${esc(state.startDate)}"></label></div>
+    <label class="fld"><span>Inizio programma (settimana 0)</span><input type="date" id="startInput" value="${esc(state.startDate)}"></label>
+    <label class="fld"><span>Altezza (cm)</span><input type="number" min="120" max="230" step="1" inputmode="numeric" data-setnum="heightCm" value="${state.heightCm ?? ""}" placeholder="es. 178"></label></div>
+    <div class="sub" style="margin-top:4px">L'altezza serve all'analisi video per le velocità in m/s; il peso viene dall'ultima rilevazione dei test.</div>
     <button class="btn ghost" data-act="set-start" style="margin-top:8px">Applica data di inizio</button>
     <div class="sub" style="margin-top:6px">Puoi scegliere anche una data passata: vale qualsiasi giorno della settimana 0, il programma parte dal suo lunedì.</div>
     <div class="sub">Settimana attuale: ${(() => { const i = weekInfo(todayStr()); return i.kind === "pause" ? "settimana di fermo" : i.kind === "before" ? "il ciclo non è ancora iniziato" : i.kind === "after" ? "ciclo concluso" : weekLabel(i.w); })()} · fine prevista ${esc(fmtDate(addDays(weekStart(12), 6)))}</div></section>`;
@@ -2104,6 +2112,7 @@ document.addEventListener("change", e => {
   if (t.matches('[data-act="code-change"]')) { const code = t.value, s = anySession(code), f = t.form; $("#codeInfo").innerHTML = codeInfoHtml(code); if (s) { if (!ui.editLog) f.gym.value = defaultGym(code); f.duration.placeholder = s.duration; f.rpe.placeholder = fmt1(s.rpe); if (!f.bucket.value && s.bucket !== "none") f.bucket.value = s.bucket; } }
   if (t.matches('[data-act="check-date"]') && isDate(t.value) && +t.value.slice(0, 4) >= 2020 && +t.value.slice(0, 4) <= 2040) { ui.checkDate = t.value; render(); }
   if (t.matches("[data-filter]") && t.dataset.filter !== "q" && ui.filter[t.dataset.filter] !== t.value) { ui.filter[t.dataset.filter] = t.value; render(); }
+  if (t.matches("[data-setnum]")) { const v = num(t.value); state[t.dataset.setnum] = v != null && v >= 120 && v <= 230 ? Math.round(v) : null; saveState(); toast(state[t.dataset.setnum] ? "Altezza salvata" : "Altezza non valida (120–230 cm)"); }
   if (t.matches("[data-set]")) {
     state[t.dataset.set] = t.value;
     saveState(); render();
@@ -2169,7 +2178,7 @@ function submitTest(f) {
 }
 function resetUiEdits() { ui.editLog = null; ui.editTest = null; ui.testForm = false; ui.prefill = null; ui.expTest = null; }
 function exportJson() {
-  const data = JSON.stringify({ app: "Boulder Lab", v: SCHEMA, exported: new Date().toISOString(), startDate: state.startDate, targetGrade: state.targetGrade, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses }, null, 2);
+  const data = JSON.stringify({ app: "Boulder Lab", v: SCHEMA, exported: new Date().toISOString(), startDate: state.startDate, targetGrade: state.targetGrade, heightCm: state.heightCm, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses }, null, 2);
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = `boulder_lab_backup_${todayStr()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function importJson(input) {
