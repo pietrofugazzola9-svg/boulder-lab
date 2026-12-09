@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const VA = window.VideoAnalyzer;
-  const V = { sel: [], job: null, cur: null, player: null };
+  const V = { sel: [], job: null, cur: null, player: null, showBio: true };
 
   /* ---------------- IndexedDB: punti grezzi e miniature (fuori da localStorage) ---------------- */
   const IDB = {
@@ -83,6 +83,7 @@
           <label class="fld"><span>Blocco</span><input name="name" maxlength="60" placeholder="es. Moon benchmark 6C+"></label>
           <label class="fld"><span>Grado</span><select name="grade"><option value="">—</option>${GRADES.map(g => `<option>${g}</option>`).join("")}</select></label>
           <label class="fld"><span>Pendenza</span><select name="bucket"><option value="40">${BUCKETS["40"]}</option><option value="30-35">${BUCKETS["30-35"]}</option><option value="0-25">${BUCKETS["0-25"]}</option></select></label>
+          <label class="fld"><span>Inclinazione parete (°)</span><input name="wallDeg" type="number" min="-20" max="70" step="1" inputmode="numeric" placeholder="auto: 15 / 32 / 40"></label>
           <label class="fld"><span>Tentativo n°</span><input name="attempt" type="number" min="1" max="99" inputmode="numeric" placeholder="1"></label>
           <label class="fld"><span>Esito</span><select name="outcome"><option value="top">Chiuso (top)</option><option value="caduta">Caduta</option></select></label>
           <label class="fld"><span>Punto più alto (se caduta)</span><input name="highPoint" maxlength="40" placeholder="es. presa 9"></label>
@@ -95,7 +96,7 @@
   }
   async function startJob(f) {
     const file = f.file.files[0]; if (!file) return toast("Scegli un video");
-    const meta = { name: f.name.value.trim(), grade: f.grade.value, bucket: f.bucket.value, attempt: num(f.attempt.value), outcome: f.outcome.value, highPoint: f.highPoint.value.trim(), logId: f.logId.value };
+    const meta = { name: f.name.value.trim(), grade: f.grade.value, bucket: f.bucket.value, attempt: num(f.attempt.value), outcome: f.outcome.value, highPoint: f.highPoint.value.trim(), logId: f.logId.value, wallDeg: num(f.wallDeg.value) };
     const ctrl = new AbortController(); V.job = { ctrl, file, meta };
     openSheet(`<div class="eyebrow">Analisi video</div><h2 class="h2">Analisi in corso</h2>
       <div class="sub" id="vaPhase">Caricamento del modello…</div>
@@ -126,12 +127,14 @@
     const D = VA.prepare(o.raw);
     const trim = o.trim || VA.autoTrim(D);
     V.cur = { ...o, D, trim: { start: trim.start, end: trim.end }, autoOk: trim.ok !== false };
-    V.cur.res = VA.compute(D, V.cur.trim);
+    V.cur.body = o.body && o.body.massKg ? o.body : bodyNow();
+    V.cur.res = VA.compute(D, V.cur.trim, bioMeta());
     const dur = D.t[D.n - 1];
     openSheet(`<div class="eyebrow">${o.isNew ? "Nuova analisi" : "Rivedi"} · ${esc(o.meta.name || "blocco")}</div><h2 class="h2">Risultato</h2>
       ${o.clipBlob && !o.file ? `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video></div><div class="row-between" style="margin-top:6px"><span class="sub">Video salvato · ${esc(fmtMB(o.clipMeta.bytes))}</span><a class="link" id="vaDl" download="${esc(clipName(o))}">Scarica il video</a></div>` : ""}
       ${o.file ? `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video><canvas id="vaCanvas"></canvas></div>
-      <div class="va-legend"><span><i style="background:#5ED69A"></i>movimento</span><span><i style="background:#F2C14E"></i>lento</span><span><i style="background:#FF5F63"></i>fermo</span><span>scheletro: colore = affidabilità del punto</span></div>` : ""}
+      <div class="va-legend"><span><i style="background:#5ED69A"></i>movimento</span><span><i style="background:#F2C14E"></i>lento</span><span><i style="background:#FF5F63"></i>fermo</span><span>scheletro: colore = affidabilità del punto</span></div>
+      <label class="va-check" style="margin:4px 0 0"><input type="checkbox" id="vaBio" ${V.showBio ? "checked" : ""}> Mostra appoggi, carichi stimati (kg) e velocità (m/s) sullo scheletro</label>` : ""}
       <div class="va-timeline" id="vaTimeline"></div>
       <div class="card form" style="margin-top:10px"><div class="lbl up">Inizio e fine della salita ${V.cur.autoOk ? "(rilevati in automatico)" : "(da controllare)"}</div>
         <div class="grid2"><label class="fld"><span>Inizio: <b id="vaS">${f1(V.cur.trim.start)} s</b></span><input type="range" id="vaTrimS" min="0" max="${dur.toFixed(2)}" step="0.05" value="${V.cur.trim.start.toFixed(2)}"></label>
@@ -145,6 +148,9 @@
     if (o.file) setupPlayer(o.file);
     else if (o.clipBlob) { setupClipPlayer(o.clipBlob, o.clipMeta); const a = document.getElementById("vaDl"); if (a) { const u = URL.createObjectURL(o.clipBlob); a.href = u; setTimeout(() => URL.revokeObjectURL(u), 10 * 60e3); } }
   }
+  /* massa (ultimo peso registrato nei test) e statura (Profilo) usate per m/s e kg */
+  function bodyNow() { let m = null; try { m = currentTest().bw ?? null; } catch (e) { } return { massKg: m, heightCm: state.heightCm || null }; }
+  function bioMeta() { const c = V.cur; return { massKg: c.body && c.body.massKg, heightCm: c.body && c.body.heightCm, wallDeg: c.meta.wallDeg, bucket: c.meta.bucket }; }
   const fmtMB = b => b ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : "—";
   function clipName(o) { const ext = (o.clipMeta && o.clipMeta.mime || "").includes("mp4") ? "mp4" : "webm"; return `boulderlab_${(o.date || todayStr())}_${(o.meta.name || "blocco").replace(/[^\w\- ]/g, "").replace(/\s+/g, "_").slice(0, 30)}.${ext}`; }
   function renderResults() {
@@ -171,11 +177,38 @@
       ${row("Riaggiustamenti mani", M.hands == null ? NA : M.hands.corrections + ` <small>(sperimentale)</small>`)}
       ${row("Riaggiustamenti piedi", M.feet == null ? NA : M.feet.corrections + ` <small>(sperimentale)</small>`)}
       </tbody></table></section>`;
+    h += bioCard(M, r);
     h += `<section class="card"><div class="lbl up">Affidabilità del tracciamento</div><div class="va-rel">${[["overall", "Totale"], ["hips", "Anche"], ["shoulders", "Spalle"], ["wrists", "Polsi"], ["ankles", "Caviglie"], ["elbows", "Gomiti"]].map(([k, l]) => `<div class="${R[k] >= 80 ? "ok" : R[k] >= 60 ? "warn" : "bad"}"><b>${R[k]}%</b><span>${l}</span></div>`).join("")}</div>
       <div class="hint">Sotto il 60% la metrica che dipende da quei punti non viene mostrata.</div></section>`;
     h += `<section class="card"><div class="lbl up">Traiettoria del bacino</div>${trajSvg([{ traj: r.traj, color: "#FF7A45" }])}</section>`;
     const el = document.getElementById("vaResults"); if (el) el.innerHTML = h;
     renderTimeline();
+  }
+  function bioCard(M, r) {
+    const C = M.contacts, Sp = M.speedMs, F = M.force, body = V.cur.body || {}, row = (l, v, hint) => `<tr><td>${l}${hint ? `<small>${hint}</small>` : ""}</td><td class="r">${v}</td></tr>`;
+    const miss = [];
+    if (!body.heightCm) miss.push("la tua altezza (Profilo → Atleta)"); if (!body.massKg) miss.push("il peso corporeo (Profilo → nuova rilevazione)");
+    const NS = body.heightCm ? NA : "—", NF = body.massKg ? NA : "—";
+    const wall = F ? F.wallDeg : (V.cur.meta.wallDeg ?? VA.BIO.wallByBucket[V.cur.meta.bucket] ?? 30);
+    let h = `<section class="card"><div class="row-between"><div class="lbl up">Appoggi, velocità e carichi</div><span class="pill">stima</span></div>
+      ${miss.length ? `<div class="warnbox">Per velocità in m/s e carichi in kg serve ${miss.join(" e ")}.</div>` : ""}
+      <table class="tbl va-tbl"><tbody>
+      ${row("Tempo su 4 / 3 / 2 appoggi", C ? `${C.p4}% · ${C.p3}% · ${C.p2}%` : NA, C ? `su 1 o nessuno: ${C.p01}%` : "")}
+      ${row("Piedi staccati", C ? `${f1(C.feetOffS)} s (${C.feetOffPct}%)` : NA, "appeso solo alle mani")}
+      ${row("Piazzamenti dei piedi", C ? C.footPlacements : NA, C ? `prese di mano: ${C.handMoves}` : "")}
+      ${row("Velocità media del baricentro", Sp ? f2(Sp.meanMs) + " m/s" : NS, Sp ? `picco ${f2(Sp.peakMs)} m/s a ${f1(Sp.peakT)} s` : "")}
+      ${row("Velocità di salita", Sp && Sp.ascentMs != null ? f2(Sp.ascentMs) + " m/s" : NS, Sp && Sp.gainM != null ? `dislivello del baricentro ${f2(Sp.gainM)} m` : "")}
+      ${row("Peso sulle mani (media)", F && F.handPct != null ? F.handPct + "%" : NF, F ? `parete ${wall}° · ${fmt1(F.massKg)} kg${F.dynamic ? " · con accelerazioni" : ""}` : "")}
+      ${row("Picco su una mano", F ? `${F.peakHandKg} kg` : NF, F && F.peakHandT != null ? `mano ${F.peakHandSide} a ${f1(F.peakHandT)} s · ${Math.round(F.peakHandKg / F.massKg * 100)}% del peso` : "")}
+      ${row("Picco su un piede", F ? `${F.peakFootKg} kg` : NF)}
+      </tbody></table>
+      <div class="hint">Carichi stimati con un modello di equilibrio (non misurati): servono a confrontare i tuoi tentativi tra loro, non come valori assoluti. Cerchio tratteggiato = appoggio dedotto (mano o piede coperti dal corpo).</div><details class="va-info"><summary>Come sono calcolati</summary><div class="prose">
+      <p><b>Appoggi.</b> Una mano (nocche) o un piede (tallone e caviglia) è in appoggio quando resta fermo per almeno 0,25 s: con la telecamera ferma, una presa non si muove. Se la mano sparisce dietro al corpo l'appoggio resta valido fino a 4 s (cerchio tratteggiato).</p>
+      <p><b>Velocità.</b> È quella del baricentro, calcolato con il modello a 14 segmenti di Winter (masse e posizioni standard di testa, tronco, braccia e gambe). I pixel diventano metri con la lunghezza del busto, circa il 29% della statura. È la velocità nel piano dell'immagine: gli spostamenti verso la telecamera non si vedono.</p>
+      <p><b>Carichi.</b> Il peso (più la spinta delle accelerazioni, m·(g + a)) viene ripartito tra mani e piedi con un modello di equilibrio della parete inclinata: tra le infinite soluzioni possibili si sceglie quella che richiede le forze più piccole (ottimizzazione statica), con i piedi che possono spingere solo verso il basso entro l'attrito. Il modello è tarato sulle misure con piattaforme di forza: 43% del peso sulle mani su parete verticale e 62% su uno strapiombo di 10° (Noé et al. 2001); più la parete è ripida, più carico passa alle mani (Eur J Appl Physiol 2025). Tra destra e sinistra il carico è diviso con la regola della leva, in base a dove si trova il baricentro.</p>
+      <p><b>Limiti.</b> Da un video frontale non si vede quanto il bacino è lontano dalla parete (assunto 25 cm) né la forma delle prese: due arrampicatori nella stessa posizione possono distribuire il peso in modo diverso. Per questo i valori sono indicativi (errore atteso di ±15–20 punti percentuali sulla quota mani/piedi) e il loro uso migliore è il confronto tra tentativi ripresi allo stesso modo.</p>
+      <p class="sub">Fonti: Noé, Quaine, Martin 2001 (Gait Posture); studio sulla distribuzione delle forze a diverse pendenze, Eur J Appl Physiol 2025; Winter, Biomechanics and Motor Control of Human Movement (2009); Quaine &amp; Martin 1999.</p></div></details></section>`;
+    return h;
   }
   function bestOnBlock() {
     const name = (V.cur.meta.name || "").trim().toLowerCase(); if (!name) return null;
@@ -230,6 +263,7 @@
     for (const [a, b] of BONES) { const m = Math.min(VIS(a), VIS(b)); if (m < 0.3) continue; ctx.strokeStyle = m >= 0.7 ? "#5ED69A" : m >= 0.5 ? "#F2C14E" : "#FF5F63"; ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke(); }
     ctx.fillStyle = "#EEECE7";
     for (const k of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { if (VIS(k) < 0.3) continue; ctx.beginPath(); ctx.arc(X(k), Y(k), 3 * s, 0, 7); ctx.fill(); }
+    if (inTrim && V.showBio && res.bio) drawBio(ctx, cur, i, box, s, J);
     if (!inTrim) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(ox, oy, vw, vh); }
     if (labels) {
       const fs = Math.max(11, Math.round(vw / 26));
@@ -245,6 +279,41 @@
       // barra del ritaglio in basso
       const dur = D.t[D.n - 1] || 1; ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(ox, oy + vh - 4 * s, vw, 4 * s);
       ctx.fillStyle = "#FF7A45"; ctx.fillRect(ox, oy + vh - 4 * s, vw * Math.min(1, time / dur), 4 * s);
+    }
+  }
+  /* appoggi (cerchi), carichi stimati (frecce verso il basso, kg) e baricentro con vettore velocità (m/s) */
+  const COL_H = "#FF7A45", COL_F = "#5AA9FF", COL_V = "#5ED69A";
+  function drawBio(ctx, cur, i, box, s, J) {
+    const D = cur.D, B = cur.res.bio, j = J[i]; if (j < 0 || !B) return;
+    const { ox, oy, vw, vh } = box, kx = D.S / D.W * vw, ky = D.S / D.H * vh; // 1 busto in pixel del canvas
+    const px = x => ox + x * kx, py = y => oy - y * ky;
+    const fs = Math.max(10, Math.round(Math.min(vw, vh) / 30));
+    ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle";
+    const label = (txt, x, y, col) => { const w = ctx.measureText(txt).width + fs * 0.7, h = fs * 1.35; ctx.fillStyle = "rgba(0,0,0,.62)"; ctx.fillRect(x, y - h / 2, w, h); ctx.fillStyle = col; ctx.fillText(txt, x + fs * 0.35, y + 1); };
+    const arrow = (x0, y0, x1, y1, col, w) => { const a = Math.atan2(y1 - y0, x1 - x0), hl = Math.max(6 * s, w * 2.6);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a) * hl * 0.6, y1 - Math.sin(a) * hl * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hl * Math.cos(a - 0.45), y1 - hl * Math.sin(a - 0.45)); ctx.lineTo(x1 - hl * Math.cos(a + 0.45), y1 - hl * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill(); };
+    const mass = B.mass;
+    for (let e = 0; e < 4; e++) {
+      const c = B.contact[e][j]; if (!c) continue;
+      const x = px(B.ex[e][j]), y = py(B.ey[e][j]); if (!isFinite(x) || !isFinite(y)) continue;
+      const col = e < 2 ? COL_H : COL_F;
+      ctx.lineWidth = 3 * s; ctx.strokeStyle = col; ctx.setLineDash(c === 2 ? [4 * s, 3 * s] : []);
+      ctx.beginPath(); ctx.arc(x, y, 9 * s, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      const kg = B.F[e][j];
+      if (mass && isFinite(kg) && kg >= 1) {
+        const L = Math.min(2.2, kg / mass * 1.4) * kx; // peso intero = 1,4 busti
+        arrow(x, y + 9 * s, x, y + 9 * s + L, col, Math.max(2.5, 4 * s * Math.min(1.4, 0.6 + kg / mass)));
+        label(`${Math.round(kg)} kg`, x + 11 * s, y + 9 * s + L * 0.55, col);
+      }
+    }
+    const cx = px(B.cx[j]), cy = py(B.cy[j]); if (!isFinite(cx) || !isFinite(cy)) return;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.arc(cx, cy, 6 * s, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(cx, cy, 2.2 * s, 0, 7); ctx.fill();
+    if (B.mPerTU && isFinite(B.vx[j])) {
+      const v = B.vM[j], k = Math.min(2.5, 1.2 / B.mPerTU) * kx; // 1 m/s ≈ 1,2 m sullo schermo, al massimo 2,5 busti
+      if (v >= 0.05) { const ex = cx + B.vx[j] * B.mPerTU * k, ey = cy - B.vy[j] * B.mPerTU * k; arrow(cx, cy, ex, ey, COL_V, 3.5 * s); }
+      label(`${v.toFixed(2).replace(".", ",")} m/s`, cx + 10 * s, cy - 14 * s, COL_V);
     }
   }
   function setupPlayer(file) {
@@ -341,7 +410,8 @@
   function record() {
     const c = V.cur, r = c.res;
     return { id: c.id || uid("va"), created: c.created || new Date().toISOString(), date: c.date || todayStr(), logId: c.meta.logId || "",
-      block: { name: c.meta.name || "", grade: c.meta.grade || "", bucket: c.meta.bucket || "", attempt: c.meta.attempt || null, outcome: c.meta.outcome || "", highPoint: c.meta.highPoint || "" },
+      block: { name: c.meta.name || "", grade: c.meta.grade || "", bucket: c.meta.bucket || "", wallDeg: c.meta.wallDeg ?? null, attempt: c.meta.attempt || null, outcome: c.meta.outcome || "", highPoint: c.meta.highPoint || "" },
+      body: { massKg: c.body && c.body.massKg || null, heightCm: c.body && c.body.heightCm || null },
       engine: { v: VA.ENGINE_VERSION, cfg: VA.METRIC_CONFIG.v, fps: c.raw.fps, model: c.raw.model || "full", delegate: c.raw.delegate || "" },
       trim: r.trim, reliability: r.reliability, metrics: r.metrics, score: r.score, traj: r.traj, notes: r.notes, clip: c.clip || null };
   }
@@ -384,7 +454,7 @@
       renderResults(); return;
     }
     let clipBlob = null; if (a.clip) { try { clipBlob = await IDB.get(id + ":clip"); } catch (e) { } }
-    openReview({ raw, meta, isNew: false, id, trim: a.trim, clipBlob, clipMeta: a.clip, date: a.date });
+    openReview({ raw, meta, isNew: false, id, trim: a.trim, clipBlob, clipMeta: a.clip, date: a.date, body: a.body });
     V.cur.created = a.created; V.cur.date = a.date; V.cur.id = id; V.cur.clip = clipBlob ? a.clip : null;
     const el = document.getElementById("vaResults");
     el.insertAdjacentHTML("beforebegin", `<label class="btn ghost" style="margin-top:10px">${clipBlob ? "Ricollega il video originale (per cambiare il ritaglio o rifare il video)" : "▶ Rivedi con il video e crea il video con lo scheletro (scegli lo stesso file)"}<input type="file" accept="video/*" data-act="va-attach" hidden></label>`);
@@ -437,9 +507,10 @@
     const s = +document.getElementById("vaTrimS").value, en = +document.getElementById("vaTrimE").value;
     if (en - s < 1) return;
     V.cur.trim = { start: s, end: en }; document.getElementById("vaS").textContent = f1(s) + " s"; document.getElementById("vaE").textContent = f1(en) + " s";
-    clearTimeout(V._t); V._t = setTimeout(() => { V.cur.res = VA.compute(V.cur.D, V.cur.trim); renderResults(); const v = document.getElementById("vaVideo"); if (v) v.currentTime = e.target.id === "vaTrimS" ? s : en; }, 120);
+    clearTimeout(V._t); V._t = setTimeout(() => { V.cur.res = VA.compute(V.cur.D, V.cur.trim, bioMeta()); renderResults(); const v = document.getElementById("vaVideo"); if (v) v.currentTime = e.target.id === "vaTrimS" ? s : en; }, 120);
   });
   document.addEventListener("change", e => {
+    if (e.target.id === "vaBio") { V.showBio = e.target.checked; return; }
     if (e.target.matches("[data-act='va-attach']")) { const f = e.target.files[0]; if (!f || !V.cur) return; V.cur.file = f;
       const old = document.querySelector("#sheetBody .va-stage"); if (old) old.remove(); const dl = document.getElementById("vaDl"); if (dl) dl.closest(".row-between").remove();
       e.target.closest("label").insertAdjacentHTML("afterend", `<div class="va-stage"><video id="vaVideo" playsinline muted controls></video><canvas id="vaCanvas"></canvas></div>`); e.target.closest("label").remove(); setupPlayer(f);

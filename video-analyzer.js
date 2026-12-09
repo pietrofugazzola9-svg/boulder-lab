@@ -347,11 +347,169 @@
       lateralSd: okHip && Number.isFinite(lateralSd) ? +lateralSd.toFixed(3) : null,
       hands, feet
     };
+    const bio = biomech(D, I, meta, cfg);
+    metrics.contacts = bio.summary.contacts; metrics.speedMs = bio.summary.speed; metrics.force = bio.summary.force;
     const rel = {}; for (const k in reliability) rel[k] = Math.round(reliability[k] * 100);
     const score = scoreOf(metrics, rel, cfg);
     const traj = []; const step = Math.max(1, Math.round(D.fps / 5)); // 5 Hz
     for (let k = 0; k < xs.length; k += step) if (Number.isFinite(xs[k])) traj.push([+(D.t[I[k]] - D.t[i0]).toFixed(2), +(xs[k] - first[0]).toFixed(3), +(ys[k] - first[1]).toFixed(3), state[k] === 0 ? 0 : 1]);
-    return { metrics, reliability: rel, score, traj, trim: { start: +trim.start.toFixed(2), end: +trim.end.toFixed(2) }, notes: observations(metrics, rel, score, cfg), speed: Array.from(speed), state, idx: I };
+    return { metrics, reliability: rel, score, traj, trim: { start: +trim.start.toFixed(2), end: +trim.end.toFixed(2) }, notes: observations(metrics, rel, score, cfg), speed: Array.from(speed), state, idx: I, bio: bio.series };
+  }
+
+  /* ======================================================= BIOMECCANICA (stime)
+     1) Appoggi: un'estremità (mano = media polso/indice/mignolo, piede = media tallone/punta) è "in appoggio"
+        quando è visibile e resta ferma (velocità < contactOn per almeno contactMinS, uscita sopra contactOff).
+        Telecamera ferma: una presa non si muove, la mano o il piede su di essa nemmeno.
+     2) Baricentro: modello segmentale di Winter (2009), masse e posizioni relative dei 14 segmenti.
+     3) Metri: lunghezza del busto (spalle–anche) ≈ 0,288 × statura (tabelle antropometriche di Winter/Drillis–Contini).
+     4) Carichi: equilibrio del corpo nel piano sagittale (parete inclinata di θ) con ottimizzazione statica
+        (minimo della somma dei quadrati delle forze, come nei modelli multi-appoggio), forza dei piedi dentro un
+        cono di attrito attorno alla verticale, mani libere. kFoot è tarato su Noé et al. 2001 (parete verticale:
+        43% del peso sulle mani); per gli strapiombi il modello puro sottostima (46% contro 62% misurato a 10°),
+        quindi si aggiunge una correzione empirica fino a +16 punti (Noé 2001; Eur J Appl Physiol 2025: mani +4–17%
+        con la pendenza). Ripartizione destra/sinistra con la regola della leva sulla posizione orizzontale del
+        baricentro. Termine dinamico: carico verticale totale = m·(g + a_vert) del baricentro.
+        È una STIMA: senza piattaforme di forza la distribuzione tra gli appoggi non è determinabile in modo univoco. */
+  const BIO = {
+    v: 1,
+    contactOn: 0.45,      // busti/s: sotto = estremità ferma (appoggio); tarato sul rumore del tracciamento a 20 fps
+    contactOff: 0.70,     // busti/s: sopra = l'appoggio è lasciato
+    footFactor: 1.4,      // soglie più larghe per i piedi: spingendo, tallone e caviglia ruotano attorno alla punta
+    contactMinS: 0.25,    // durata minima di un appoggio
+    holdHiddenS: 4,       // un appoggio resta valido se l'estremità sparisce (occlusa) fino a 4 s
+    reappearTU: 0.4,      // ...e se ricompare entro 0,4 busti dal punto in cui era
+    visMin: 0.5,
+    visLow: 0.15,         // sotto 0,5 il punto è stimato dal modello (es. mano coperta dal corpo): appoggio "dedotto"
+    torsoPerHeight: 0.288,
+    wallByBucket: { "0-25": 15, "30-35": 32, "40": 40 },
+    comWallM: 0.25,       // distanza del baricentro dalla parete (m), non visibile in un video frontale
+    kFoot: 1.15, mu: 1.0, // ottimizzazione statica (taratura: 43% sulle mani in verticale)
+    overhangBoost: 0.16, boostFullDeg: 10, // correzione empirica sugli strapiombi (Noé 2001: 62% a 10°)
+    accClipG: [-0.6, 1.0] // limiti dell'accelerazione verticale (frazioni di g) per non amplificare il rumore
+  };
+  const SEG = [ // [massa relativa, prossimale, distale, posizione del baricentro dal prossimale] (Winter 2009)
+    [0.028, 11, 13, 0.436], [0.016, 13, 15, 0.430], [0.028, 12, 14, 0.436], [0.016, 14, 16, 0.430],
+    [0.100, 23, 25, 0.433], [0.0465, 25, 27, 0.433], [0.100, 24, 26, 0.433], [0.0465, 26, 28, 0.433]
+  ];
+  /* quota del peso sulle mani (0–1) dal modello sagittale; s = coordinate lungo la parete misurate dai piedi */
+  function handShare(thetaDeg, sH, sC, d, cfg = BIO) {
+    const th = thetaDeg * Math.PI / 180, k2 = cfg.kFoot * cfg.kFoot, mu = cfg.mu, W = 1;
+    const xh = sH * Math.sin(th), yh = Math.max(0.2, sH * Math.cos(th)), xc = sC * Math.sin(th) + d * Math.cos(th);
+    let Hy;
+    if (Math.abs(xh) < 1e-3) { // parete verticale: la coppia è equilibrata dalla trazione orizzontale delle mani
+      const t = -xc * W / yh; Hy = Math.min(W / (k2 + 1), W - Math.abs(t) / mu);
+    } else {
+      const a = xc * W / xh, b = yh / xh; // vincolo dei momenti: Hy = a + b·t
+      let t = b * (-a + (W - a) / k2) / ((1 + b * b) * (1 + 1 / k2));
+      // cono dei piedi: t(1 + μb) ≤ μ(W − a) e t(μb − 1) ≤ μ(W − a)
+      let lo = -Infinity, hi = Infinity; const r = mu * (W - a);
+      for (const c of [1 + mu * b, mu * b - 1]) { if (Math.abs(c) < 1e-9) { if (r < 0) return 1; continue; } if (c > 0) hi = Math.min(hi, r / c); else lo = Math.max(lo, r / c); }
+      if (lo > hi) return 1; // nessun equilibrio con i piedi: tutto sulle mani
+      t = Math.max(lo, Math.min(hi, t)); Hy = a + b * t;
+    }
+    const boost = cfg.overhangBoost * Math.max(0, Math.min(1, thetaDeg / cfg.boostFullDeg));
+    return Math.max(0.1, Math.min(0.95, Hy / W + boost));
+  }
+  function biomech(D, I, meta, cfgM) {
+    const cfg = BIO, n = I.length, dt = 1 / D.fps, S = D.S, P = D.P;
+    const wall = Number.isFinite(meta.wallDeg) ? meta.wallDeg : (cfg.wallByBucket[meta.bucket] ?? 30);
+    const heightM = meta.heightCm >= 120 && meta.heightCm <= 230 ? meta.heightCm / 100 : null;
+    const mass = meta.massKg >= 30 && meta.massKg <= 200 ? meta.massKg : null;
+    const mPerTU = heightM ? heightM * cfg.torsoPerHeight : null;
+    const get = (f, k) => { const o = (f * N_LM + k) * STRIDE; return [P[o] * D.W / S, -P[o + 1] * D.H / S, P[o + 2]]; };
+    const avg = (f, ks, vm = cfg.visMin) => { let x = 0, y = 0, c = 0; for (const k of ks) { const q = get(f, k); if (q[2] >= vm) { x += q[0]; y += q[1]; c++; } } return c ? [x / c, y / c] : null; };
+    // estremità: 0 mano sx, 1 mano dx, 2 piede sx, 3 piede dx
+    /* punto di contatto: nocche (indice+mignolo) per la mano, polso come riserva; per il piede tallone+caviglia
+       (la punta, vista da dietro, è nascosta dalla scarpetta e il modello la colloca male) */
+    const EFF = [[[17, 19], [15]], [[18, 20], [16]], [[29, 27], [31]], [[30, 28], [32]]];
+    const avgP = (f, groups, vm) => { for (const g of groups) { const q = avg(f, g, vm); if (q) return q; } return null; };
+    const ex = [[], [], [], []], ey = [[], [], [], []], lowVis = [[], [], [], []];
+    const cx = [], cy = [];
+    for (const f of I) {
+      EFF.forEach((ks, e) => { let q = avgP(f, ks, cfg.visMin), lv = 0; if (!q) { q = avgP(f, ks, cfg.visLow); lv = q ? 1 : 0; } ex[e].push(q ? q[0] : NaN); ey[e].push(q ? q[1] : NaN); lowVis[e].push(lv); });
+      // baricentro segmentale; i segmenti non visibili sono sostituiti dal centro del bacino
+      const hip = avg(f, [23, 24]), shm = avg(f, [11, 12]);
+      if (!hip || !shm) { cx.push(NaN); cy.push(NaN); continue; }
+      let X = 0.497 * (hip[0] + shm[0]) / 2, Y = 0.497 * (hip[1] + shm[1]) / 2;
+      const head = avg(f, [7, 8]) || avg(f, [0]) || [shm[0] + (shm[0] - hip[0]) * 0.3, shm[1] + (shm[1] - hip[1]) * 0.3];
+      X += 0.081 * head[0]; Y += 0.081 * head[1];
+      for (const [m, a, b, r] of SEG) { const A = get(f, a), B = get(f, b); if (A[2] >= 0.3 && B[2] >= 0.3) { X += m * (A[0] + r * (B[0] - A[0])); Y += m * (A[1] + r * (B[1] - A[1])); } else { X += m * hip[0]; Y += m * hip[1]; } }
+      for (const [m, ks] of [[0.006, [15, 17, 19]], [0.006, [16, 18, 20]], [0.0145, [29, 31]], [0.0145, [30, 32]]]) { const q = avg(f, ks) || hip; X += m * q[0]; Y += m * q[1]; }
+      cx.push(X); cy.push(Y);
+    }
+    const tt = I.map(f => D.t[f]);
+    const CX = oneEuro(fillGaps(cx, tt, cfgM.gapMaxS), tt, cfgM.oneEuro), CY = oneEuro(fillGaps(cy, tt, cfgM.gapMaxS), tt, cfgM.oneEuro);
+    const mv = Math.max(2, Math.round(D.fps * 0.15)), ma = Math.max(3, Math.round(D.fps * 0.3));
+    const vx = sgApply(CX, mv, 2, 1, dt), vy = sgApply(CY, mv, 2, 1, dt), ay = sgApply(CY, ma, 2, 2, dt);
+    const okC = [0, 1, 2, 3].map(e => { let c = 0; for (let k = 0; k < n; k++) c += Number.isFinite(ex[e][k]) && !lowVis[e][k] ? 1 : 0; return c / n; });
+    // appoggi con isteresi
+    const contact = EFF.map((_, e) => {
+      const fx = fillGaps(ex[e], tt, 0.2), fy = fillGaps(ey[e], tt, 0.2);
+      const sx = sgApply(fx, mv, 2, 1, dt), sy = sgApply(fy, mv, 2, 1, dt);
+      const out = new Uint8Array(n); let on = false, still = 0, hidden = 0, last = null;
+      for (let k = 0; k < n; k++) {
+        const sp = Math.hypot(sx[k], sy[k]);
+        if (!Number.isFinite(ex[e][k]) || !Number.isFinite(sp)) { // estremità nascosta (es. mano dietro al corpo): mantengo lo stato fino a holdHiddenS
+          hidden++; if (on && hidden * dt <= cfg.holdHiddenS) { out[k] = 2; ex[e][k] = last[0]; ey[e][k] = last[1]; continue; } on = false; still = 0; continue; }
+        if (hidden && on && last && Math.hypot(fx[k] - last[0], fy[k] - last[1]) > cfg.reappearTU) { on = false; for (let j = k - hidden; j < k; j++) if (j >= 0) out[j] = 0; }
+        hidden = 0;
+        const fk = e >= 2 ? cfg.footFactor : 1;
+        if (sp < cfg.contactOn * fk) still++; else still = 0;
+        if (!on && still * dt >= cfg.contactMinS) { on = true; for (let j = k - still + 1; j < k; j++) if (j >= 0) out[j] = 1; }
+        else if (on && sp > cfg.contactOff * fk) on = false;
+        out[k] = on ? (lowVis[e][k] ? 2 : 1) : 0; if (on) last = [fx[k], fy[k]];
+      }
+      return out;
+    });
+    const g = 9.81;
+    const F = EFF.map(() => new Float32Array(n).fill(NaN)); const share = new Float32Array(n).fill(NaN);
+    const vM = new Float32Array(n).fill(NaN);
+    for (let k = 0; k < n; k++) {
+      if (mPerTU && Number.isFinite(vx[k])) vM[k] = Math.hypot(vx[k], vy[k]) * mPerTU;
+      if (!mass || !Number.isFinite(CX[k])) continue;
+      const aV = mPerTU && Number.isFinite(ay[k]) ? Math.max(cfg.accClipG[0], Math.min(cfg.accClipG[1], ay[k] * mPerTU / g)) : 0;
+      const Fz = mass * (1 + aV); // kg-forza verticali
+      const hs = [0, 1].filter(e => contact[e][k]), fs = [2, 3].filter(e => contact[e][k]);
+      if (!hs.length && !fs.length) { F.forEach(a => a[k] = 0); share[k] = NaN; continue; }
+      let h = 1;
+      if (!hs.length) h = 0;
+      else if (fs.length) {
+        const hY = hs.reduce((s, e) => s + ey[e][k], 0) / hs.length, fY = fs.reduce((s, e) => s + ey[e][k], 0) / fs.length;
+        const toM = mPerTU || 0.5 / 1; // senza statura: busto ≈ 0,5 m
+        const c = Math.cos(Math.max(-30, Math.min(70, wall)) * Math.PI / 180);
+        h = handShare(wall, Math.max(0.2, (hY - fY) * toM / c), (CY[k] - fY) * toM / c, cfg.comWallM);
+      }
+      share[k] = h;
+      const split = (grp, load) => {
+        F[grp[0]][k] = 0; F[grp[1]][k] = 0; const on = grp.filter(e => contact[e][k]);
+        if (!on.length) return; if (on.length === 1) { F[on[0]][k] = load; return; }
+        const xa = ex[grp[0]][k], xb = ex[grp[1]][k]; let wa = 0.5;
+        if (Math.abs(xb - xa) > 0.15) wa = Math.max(0.05, Math.min(0.95, (xb - CX[k]) / (xb - xa)));
+        F[grp[0]][k] = load * wa; F[grp[1]][k] = load * (1 - wa);
+      };
+      split([0, 1], Fz * h); split([2, 3], Fz * (1 - h));
+    }
+    // riepilogo
+    const handsOk = (okC[0] + okC[1]) / 2 >= cfgM.coverageMin, feetOk = (okC[2] + okC[3]) / 2 >= cfgM.coverageMin;
+    const cnt = [0, 0, 0, 0, 0]; let feetOff = 0, valid = 0;
+    for (let k = 0; k < n; k++) { const c = (contact[0][k] > 0) + (contact[1][k] > 0) + (contact[2][k] > 0) + (contact[3][k] > 0); cnt[c]++; valid++; if (!contact[2][k] && !contact[3][k] && (contact[0][k] || contact[1][k])) feetOff++; }
+    const onsets = e => { let s = 0; for (let k = 1; k < n; k++) if (contact[e][k] && !contact[e][k - 1]) s++; return s; };
+    const pct = c => valid ? Math.round(cnt[c] / valid * 100) : null;
+    const contacts = handsOk && feetOk ? { p4: pct(4), p3: pct(3), p2: pct(2), p01: valid ? 100 - pct(4) - pct(3) - pct(2) : null, feetOffS: +(feetOff * dt).toFixed(1), feetOffPct: valid ? Math.round(feetOff / valid * 100) : null, footPlacements: onsets(2) + onsets(3), handMoves: onsets(0) + onsets(1) } : null;
+    let speed = null;
+    if (mPerTU) {
+      const fin = Array.from(vM).filter(Number.isFinite); let pk = -1, pkV = 0; for (let k = 0; k < n; k++) if (vM[k] > pkV) { pkV = vM[k]; pk = k; }
+      const ys = Array.from(CY).filter(Number.isFinite), T = tt[n - 1] - tt[0];
+      speed = fin.length ? { meanMs: +mean(fin).toFixed(2), peakMs: +pkV.toFixed(2), peakT: pk >= 0 ? +(tt[pk] - tt[0]).toFixed(1) : null, ascentMs: T > 0 && ys.length ? +((Math.max(...ys) - ys[0]) * mPerTU / T).toFixed(2) : null, gainM: ys.length ? +((Math.max(...ys) - ys[0]) * mPerTU).toFixed(2) : null } : null;
+    }
+    let force = null;
+    if (mass && handsOk && feetOk) {
+      const sh = Array.from(share).filter(Number.isFinite); let pk = 0, pkT = null, pkSide = null;
+      for (let k = 0; k < n; k++) for (const e of [0, 1]) if (F[e][k] > pk) { pk = F[e][k]; pkT = tt[k] - tt[0]; pkSide = e ? "dx" : "sx"; }
+      let fpk = 0; for (let k = 0; k < n; k++) for (const e of [2, 3]) if (F[e][k] > fpk) fpk = F[e][k];
+      force = { handPct: sh.length ? Math.round(mean(sh) * 100) : null, peakHandKg: Math.round(pk), peakHandT: pkT != null ? +pkT.toFixed(1) : null, peakHandSide: pkSide, peakFootKg: Math.round(fpk), wallDeg: wall, massKg: mass, dynamic: !!mPerTU };
+    }
+    return { summary: { contacts, speed, force, v: cfg.v }, series: { cx: Array.from(CX), cy: Array.from(CY), vx: Array.from(vx), vy: Array.from(vy), vM: Array.from(vM), ex, ey, contact, F: F.map(a => Array.from(a)), mPerTU, mass, wall } };
   }
 
   /* ============================================================ PUNTEGGIO */
@@ -538,6 +696,9 @@ self.onmessage = async (e) => {
   function compare(a, b) {
     const keys = [["timeS", "Tempo (s)", -1], ["immobilityPct", "Immobilità (%)", -1], ["pausesLong", "Pause lunghe", -1], ["gie", "Entropia GIE", -1], ["pathEff", "Efficienza traiettoria", 1], ["sparc", "Fluidità SPARC", 1], ["lateralSd", "Oscillazione laterale", -1]];
     return keys.map(([k, l, better]) => { const x = a.metrics[k], y = b.metrics[k]; const d = x != null && y != null ? +(y - x).toFixed(2) : null; return { key: k, label: l, a: x, b: y, delta: d, improved: d == null || d === 0 ? null : (d * better > 0) }; })
+      .concat([["contacts", "feetOffPct", "Piedi staccati (%)", -1], ["speedMs", "ascentMs", "Velocità di salita (m/s)", 1], ["force", "handPct", "Peso sulle mani (%, stima)", -1]].map(([g, k, l, better]) => {
+        const x = a.metrics[g] ? a.metrics[g][k] : null, y = b.metrics[g] ? b.metrics[g][k] : null; const d = x != null && y != null ? +(y - x).toFixed(2) : null;
+        return { key: k, label: l, a: x ?? null, b: y ?? null, delta: d, improved: d == null || d === 0 ? null : (d * better > 0) }; }))
       .concat([{ key: "score", label: "Indice 0–100", a: a.score.value, b: b.score.value, delta: a.score.value != null && b.score.value != null ? b.score.value - a.score.value : null, improved: a.score.value != null && b.score.value != null ? b.score.value > a.score.value : null }]);
   }
 
@@ -545,7 +706,7 @@ self.onmessage = async (e) => {
   function packRaw(raw) { return { t: Array.from(raw.t), P: raw.P.buffer.slice(0), W: raw.W, H: raw.H, fps: raw.fps, duration: raw.duration, model: raw.model, srcW: raw.srcW, srcH: raw.srcH }; }
   function unpackRaw(o) { return { ...o, t: Float64Array.from(o.t), P: new Float32Array(o.P) }; }
 
-  const API = { ENGINE_VERSION, MP_VERSION, DEFAULTS, METRIC_CONFIG, LM, extract, prepare, autoTrim, compute, compare, thumbnail, packRaw, unpackRaw, _createEngine: createPoseEngine, _internals: { oneEuro, sgCoeffs, sgApply, sparc, hullPerimeter, fillGaps, scoreOf } };
+  const API = { BIO, ENGINE_VERSION, MP_VERSION, DEFAULTS, METRIC_CONFIG, LM, extract, prepare, autoTrim, compute, compare, thumbnail, packRaw, unpackRaw, _createEngine: createPoseEngine, _internals: { handShare, biomech, oneEuro, sgCoeffs, sgApply, sparc, hullPerimeter, fillGaps, scoreOf } };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.VideoAnalyzer = API;
 })(typeof window !== "undefined" ? window : globalThis);
