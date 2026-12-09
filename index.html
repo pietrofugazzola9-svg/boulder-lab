@@ -231,6 +231,7 @@ textarea{resize:vertical}
   #print p,#print li{margin:3pt 0}
 }
 .va-info{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.va-info summary{cursor:pointer;color:var(--accent,#FF7A45);font-weight:600;font-size:14px}.va-info .prose{margin-top:8px;font-size:14px}.va-info .prose p{margin:0 0 8px}
+.sync-banner{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--accent,#FF7A45);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}.sync-banner div{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}.sync-banner span{color:var(--muted);font-size:13px}.sync-banner .btn{width:auto;margin:0;padding:10px 16px}
 </style>
 </head>
 <body>
@@ -1088,7 +1089,46 @@ function buildPlan() {
   return plan;
 }
 const PLAN = buildPlan();
-const SESSIONS = {}; PLAN.forEach(W => W.sessions.forEach(s => { s.week = W.w; SESSIONS[s.code] = s; }));
+/* Aggiornamenti del piano proposti da Claude nel repository dati privato (file plan/plan.json),
+   approvati da Pietro con una pull request; l'app li scarica e li tiene in questo dispositivo. */
+const PLAN_OVR_KEY = "boulder_lab_plan_override";
+const PLAN_OVR = (() => {
+  const st = { active: false, version: 0, date: "", note: "", changed: [], errors: [] };
+  let o = null; try { o = JSON.parse(localStorage.getItem(PLAN_OVR_KEY) || "null"); } catch (e) { st.errors.push("file non leggibile"); }
+  if (!o || typeof o !== "object") return st;
+  const r = applyPlanOverride(PLAN, o); return { ...st, ...r, active: r.changed.length > 0 };
+})();
+function cleanItem(it) {
+  if (!it || typeof it !== "object") return null;
+  const p = {};
+  if (it.p && typeof it.p === "object") for (const [k, v] of Object.entries(it.p).slice(0, 12))
+    if (/^\w{1,20}$/.test(k) && ((typeof v === "number" && isFinite(v)) || typeof v === "boolean" || (typeof v === "string" && v.length <= 160))) p[k] = v;
+  if (typeof it.ex === "string" && EX[it.ex]) return { ex: it.ex, p };
+  if (typeof it.test === "string" && TESTS[it.test]) return { test: it.test };
+  return null;
+}
+function applyPlanOverride(plan, o) {
+  const changed = [], errors = [], str = (v, n) => typeof v === "string" ? v.slice(0, n) : undefined, numIn = (v, a, b) => typeof v === "number" && v >= a && v <= b ? v : undefined;
+  const out = { version: Number.isInteger(o.version) ? o.version : 0, date: str(o.date, 10) || "", note: str(o.note, 600) || "", changed, errors };
+  for (const [wk, wv] of Object.entries(o.weeks || {})) {
+    const W = plan[+wk]; if (!W || !wv || typeof wv !== "object") { errors.push(`settimana ${wk} sconosciuta`); continue; }
+    for (const k of ["phase", "load", "sub"]) { const v = str(wv[k], 120); if (v) W[k] = v; }
+    W.updated = { why: str(wv.why, 400) || "" }; changed.push(`S${W.w}`);
+  }
+  for (const [code, sv] of Object.entries(o.sessions || {})) {
+    const W = plan.find(x => x.sessions.some(q => q.code === code)); if (!W || !sv || typeof sv !== "object") { errors.push(`seduta ${code} sconosciuta`); continue; }
+    const i = W.sessions.findIndex(q => q.code === code), S = W.sessions[i];
+    if (sv.skip === true) { W.sessions.splice(i, 1); S.week = W.w; S.updated = { why: str(sv.why, 400) || "", skipped: true }; (W.skipped = W.skipped || []).push(S); changed.push(code); continue; }
+    for (const k of ["title", "desc", "place"]) { const v = str(sv[k], k === "desc" ? 400 : 100); if (v) S[k] = v; }
+    const du = numIn(sv.duration, 10, 240); if (du) S.duration = du;
+    const rp = numIn(sv.rpe, 1, 10); if (rp) S.rpe = rp;
+    if (typeof sv.optional === "boolean") S.optional = sv.optional;
+    if (Array.isArray(sv.items)) { const it = sv.items.slice(0, 15).map(cleanItem); if (it.some(x => !x)) errors.push(`${code}: blocchi non riconosciuti ignorati`); const ok = it.filter(Boolean); if (ok.length) S.items = ok; }
+    S.updated = { why: str(sv.why, 400) || "" }; changed.push(code);
+  }
+  return out;
+}
+const SESSIONS = {}; PLAN.forEach(W => { W.sessions.forEach(s => { s.week = W.w; SESSIONS[s.code] = s; }); (W.skipped || []).forEach(s => { SESSIONS[s.code] = s; }); });
 const EXTRA = {
   "EXTRA-BOULDER": { code: "EXTRA-BOULDER", title: "Extra · Boulder libero", stim: "Extra", bucket: "30-35" },
   "EXTRA-FALESIA": { code: "EXTRA-FALESIA", title: "Extra · Falesia / outdoor", stim: "Extra", bucket: "30-35" },
@@ -1634,12 +1674,14 @@ function viewPiano() {
     h += `<section class="card"><div class="row-between"><button class="nav-btn" data-act="week" data-w="${Math.max(0, W.w - 1)}" aria-label="settimana precedente">‹</button>
       <div class="center"><div class="st" style="margin:0">${weekLabel(W.w)}</div><div class="sub">${esc(micro)}</div><div class="sub">${esc(W.phase)} · ${esc(W.load)}</div><div class="sub">${esc(fmtDate(base))} – ${esc(fmtDate(addDays(base, 6)))} · ${Math.round(plannedUA(W))} UA pianificate${optionalUA(W) ? ` (+${Math.round(optionalUA(W))} facoltative)` : ""}</div></div>
       <button class="nav-btn" data-act="week" data-w="${Math.min(12, W.w + 1)}" aria-label="settimana successiva">›</button></div>
-      <div class="sub center" style="margin-top:6px">${esc(W.sub)}</div></section>`;
+      <div class="sub center" style="margin-top:6px">${esc(W.sub)}</div>${W.updated && W.updated.why ? `<div class="cuebox" style="margin-top:8px">✎ Settimana aggiornata: ${esc(W.updated.why)}</div>` : ""}</section>`;
     W.sessions.forEach(s => {
       const d = sessionDate(s); const done = state.logs.some(l => l.code === s.code);
-      h += `<button class="card daycard" data-act="open-session" data-code="${s.code}"><span class="tag">${esc(DAYS[s.day].label)} ${esc(fmtDate(d).slice(0, 6))} · ${esc(s.place)}${s.optional ? " · facoltativa" : ""}</span>${done ? `<span class="done">✓ registrata</span>` : ""}
+      h += `<button class="card daycard" data-act="open-session" data-code="${s.code}"><span class="tag">${esc(DAYS[s.day].label)} ${esc(fmtDate(d).slice(0, 6))} · ${esc(s.place)}${s.optional ? " · facoltativa" : ""}${s.updated ? " · ✎ aggiornata" : ""}</span>${done ? `<span class="done">✓ registrata</span>` : ""}
         <span class="st">${esc(s.title)}</span><span class="sub">${esc(s.desc)}</span><span class="sub">${s.duration}′ · RPE ${fmt1(s.rpe)} · ${s.items.length} blocchi</span><span class="chev">›</span></button>`;
     });
+    (W.skipped || []).forEach(s => { h += `<div class="card daycard" style="opacity:.6"><span class="tag">${esc(DAYS[s.day].label)} · annullata</span><span class="st" style="text-decoration:line-through">${esc(s.title)}</span>${s.updated.why ? `<span class="sub">${esc(s.updated.why)}</span>` : ""}</div>`; });
+    if (PLAN_OVR.active && ui.planWeek === weekOf(todayStr())) h += `<div class="sub center" style="margin:4px 0 10px">Piano aggiornato (versione ${PLAN_OVR.version}${PLAN_OVR.date ? ", " + esc(fmtDate(PLAN_OVR.date)) : ""}) · dettagli in Profilo → Collegamento con Claude</div>`;
   } else if (ui.planSub === "macro") {
     const max = Math.max(...PLAN.map(plannedUA)); const M = calMap();
     h += `<section class="card prose"><div class="st">Macro, meso e microcicli</div><p><b>Macrociclo</b>: le 12 settimane (più la settimana 0 di test) verso il 7A. <b>Mesocicli</b>: tre blocchi da 4 settimane, M1 Base, M2 Forza-potenza specifica, M3 Performance; ognuno sale medio → alto → massimo e chiude con un microciclo di scarico e test. <b>Microciclo</b>: la singola settimana, con la logica DUP di Palma (intensità che cambia da un giorno all'altro).</p></section>`;
@@ -1907,6 +1949,7 @@ function viewProfilo() {
     <div class="sub">Settimana attuale: ${(() => { const i = weekInfo(todayStr()); return i.kind === "pause" ? "settimana di fermo" : i.kind === "before" ? "il ciclo non è ancora iniziato" : i.kind === "after" ? "ciclo concluso" : weekLabel(i.w); })()} · fine prevista ${esc(fmtDate(addDays(weekStart(12), 6)))}</div></section>`;
   h += testsSection(T);
   h += `<section class="card"><div class="row-between"><div class="lbl up">Protocolli dei test</div><button class="link" data-act="print-tests">Stampa / PDF</button></div>${Object.entries(TESTS).map(([k, t]) => `<button class="rowbtn" data-act="open-test" data-t="${k}"><span>${esc(t.title)}</span><span class="chev">›</span></button>`).join("")}</section>`;
+  h += (window.SyncUI ? SyncUI.card() : "");
   h += `<section class="card"><div class="lbl up">Dati</div><div class="sub" style="margin:6px 0 10px">I dati restano nel browser di questo dispositivo. Esporta un backup ogni tanto.</div>
     <div class="btnrow"><button class="btn ghost" data-act="export">Esporta JSON</button><label class="btn ghost">Importa JSON<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <button class="link danger" data-act="reset" style="margin-top:12px">Ripristina i dati iniziali</button></section>`;
@@ -1968,7 +2011,7 @@ function sessionSheet(code) {
   let lvl = "green";
   if (d) { const lv = d === todayStr() ? readiness(d).level : "green"; const wi = weekInfo(d); lvl = lv === "yellow" ? "yellow" : (wi.kind === "program" && wi.rientro ? "rientro" : "green"); }
   openSheet(`<div class="eyebrow">${s.pause ? "Settimana di fermo · " + esc(DAYS[s.day].label) : `${weekLabel(s.week)} · ${esc(DAYS[s.day].label)} ${esc(fmtDate(d))}`}</div><h2 class="h2">${esc(s.title)}</h2>
-    <div class="sub">${esc(s.place)} · ${s.duration}′ · RPE ${fmt1(s.rpe)} · ${Math.round(s.duration * s.rpe)} UA${s.optional ? " · facoltativa" : ""}</div><p class="sub" style="margin:8px 0">${esc(s.desc)}</p>
+    <div class="sub">${esc(s.place)} · ${s.duration}′ · RPE ${fmt1(s.rpe)} · ${Math.round(s.duration * s.rpe)} UA${s.optional ? " · facoltativa" : ""}</div><p class="sub" style="margin:8px 0">${esc(s.desc)}</p>${s.updated && s.updated.why ? `<div class="cuebox">✎ ${s.updated.skipped ? "Seduta annullata" : "Seduta aggiornata"}: ${esc(s.updated.why)}</div>` : ""}
     ${lvl === "yellow" ? `<div class="verdict yellow"><span class="dot"></span><span><b>Oggi semaforo giallo</b> · carichi già ridotti</span></div>` : lvl === "rientro" ? `<div class="verdict yellow"><span class="dot"></span><span><b>Settimana di rientro</b> · carichi già ridotti</span></div>` : ""}<div class="blocks">${s.items.map((it, i) => { const rx = itemRx(it, lvl); return `<button class="blk" data-act="open-item" data-code="${s.code}" data-i="${i}" data-level="${lvl}"><span class="ix">${i + 1}</span><span class="bt"><span class="bn">${esc(itemTitle(it))}</span><span class="bd">${esc(rx.line)}</span></span><span class="dose">${esc(rx.chips[0].v)}</span></button>`; }).join("")}</div>
     <button class="btn" data-act="log-session" data-code="${s.code}" data-date="${d || todayStr()}">＋ Registra questa seduta</button>`, false);
 }
@@ -2208,5 +2251,6 @@ if (state._migrated) { saveState(); setTimeout(() => toast("Dati della versione 
 </script>
 <script src="video-analyzer.js" defer></script>
 <script src="video-ui.js" defer></script>
+<script src="sync.js" defer></script>
 </body>
 </html>
