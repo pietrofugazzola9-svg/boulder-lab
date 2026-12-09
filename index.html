@@ -895,7 +895,7 @@ const TESTS = {
     title: "Trazioni massime a corpo libero", short: "Trazioni max", field: "pullReps", unit: "ripetizioni",
     img: () => ART.A.pullPower(),
     purpose: "Resistenza della tirata.",
-    equipment: "Sbarra.", warmup: "Dopo il 1RM con 5′ di recupero.",
+    equipment: "Sbarra.", warmup: "Martedì della settimana di test, dopo benchmark Moon e traverso, con 10′ di recupero: 5 trazioni facili e 2′ di pausa. Mai nello stesso giorno del 1RM (giovedì), così nessuno dei due test è falsato dall'altro.",
     steps: ["Presa prona alla larghezza delle spalle.", "Ripetizioni complete, ritmo costante, nessuno slancio.", "Conta solo le ripetizioni con il mento sopra la sbarra."],
     measure: "Numero di ripetizioni.", enter: "Profilo → Nuova rilevazione → \"Trazioni max\".", safety: "—", interpret: "Confronto nel tempo."
   },
@@ -997,12 +997,12 @@ function buildPlan() {
     const adj = W.lvl === 1 ? -0.5 : W.lvl === 3 ? 0.5 : 0;
     if (W.kind === "test") {
       const fin = W.w === 12, ini = W.w === 0;
-      s.push({ code: code("MAR"), day: "MAR", place: "Manga / Moon", title: "Arrampicata leggera + test tecnica e mobilità", stim: "Test", bucket: "40", duration: 60, rpe: 6,
-        desc: "Benchmark Moon, traverso, hollow, catena posteriore, pancake.",
-        items: [{ ex: "warmup", p: { min: 20, board: true } }, { test: "t_moon" }, { test: "t_traverse" }, { test: "t_hollow" }, { test: "t_pike" }, { test: "t_pancake" }] });
-      s.push({ code: code("GIO"), day: "GIO", place: "Trave / casa", title: "Test di forza: dita e tirata", stim: "Test", bucket: "none", duration: 70, rpe: 8,
-        desc: "Max hang 20 mm, trazione 1RM, trazioni massime (lista 15 mm facoltativa).",
-        items: [{ ex: "warmup", p: { min: 20 } }, { test: "t_hang20" }, { test: "t_hang15" }, { test: "t_pull1rm" }, { test: "t_pullReps" }] });
+      s.push({ code: code("MAR"), day: "MAR", place: "Manga / Moon", title: "Test tecnica, resistenza, trazioni max e mobilità", stim: "Test", bucket: "40", duration: 70, rpe: 6.5,
+        desc: "Benchmark Moon, traverso, trazioni massime, hollow, catena posteriore, pancake.",
+        items: [{ ex: "warmup", p: { min: 20, board: true } }, { test: "t_moon" }, { test: "t_traverse" }, { test: "t_pullReps" }, { test: "t_hollow" }, { test: "t_pike" }, { test: "t_pancake" }] });
+      s.push({ code: code("GIO"), day: "GIO", place: "Trave / casa", title: "Test di forza massima: dita e trazione 1RM", stim: "Test", bucket: "none", duration: 60, rpe: 8,
+        desc: "Max hang 20 mm e trazione 1RM (lista 15 mm facoltativa). Le trazioni massime si fanno martedì.",
+        items: [{ ex: "warmup", p: { min: 20 } }, { test: "t_hang20" }, { test: "t_hang15" }, { test: "t_pull1rm" }] });
       s.push({ code: code("DOM"), day: "DOM", place: "Trave / casa", title: fin ? "Test CF/W′ finale + pianificazione" : "Test forza critica (CF/W′)", stim: "Test", bucket: "none", duration: 60, rpe: 7,
         desc: "3 prove 7:3 a cedimento all'80%, 60% e 45% con 20′ di recupero." + (fin ? " Poi confronta tutti i test e pianifica il ciclo successivo." : ""),
         items: [{ ex: "warmup", p: { min: 20 } }, { test: "t_cf" }, { ex: "mobility", p: { min: 10 } }] });
