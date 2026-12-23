@@ -1952,6 +1952,7 @@ function viewProfilo() {
   h += (window.SyncUI ? SyncUI.card() : "");
   h += `<section class="card"><div class="lbl up">Dati</div><div class="sub" style="margin:6px 0 10px">I dati restano nel browser di questo dispositivo. Esporta un backup ogni tanto.</div>
     <div class="btnrow"><button class="btn ghost" data-act="export">Esporta JSON</button><label class="btn ghost">Importa JSON<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+    <div class="sub" style="margin:12px 0 0">Per portare le clip con lo scheletro nella nuova app:</div><button class="btn ghost" data-act="export-video">Esporta i video</button>
     <button class="link danger" data-act="reset" style="margin-top:12px">Ripristina i dati iniziali</button></section>`;
   return h;
 }
@@ -2131,6 +2132,7 @@ document.addEventListener("click", e => {
     case "edit-test": ui.editTest = a.dataset.id; ui.testForm = true; render(); break;
     case "del-test": if (confirm("Eliminare questa rilevazione?")) { state.tests = state.tests.filter(t => t.id !== a.dataset.id); if (ui.editTest === a.dataset.id) { ui.editTest = null; ui.testForm = false; } saveState(); render(); toast("Rilevazione eliminata"); } break;
     case "export": exportJson(); break;
+    case "export-video": exportVideos(); break;
     case "reset": if (confirm("Sostituire tutti i dati con quelli iniziali? Esporta prima un backup.")) { state = normalizeState(SEED); saveState(); resetUiEdits(); try { indexedDB.deleteDatabase("boulder_lab_media"); } catch (e) { } render(); toast("Dati iniziali ripristinati"); } break;
     case "print-tests": printTests(); break;
     case "set-start": {
@@ -2223,6 +2225,20 @@ function resetUiEdits() { ui.editLog = null; ui.editTest = null; ui.testForm = f
 function exportJson() {
   const data = JSON.stringify({ app: "Boulder Lab", v: SCHEMA, exported: new Date().toISOString(), startDate: state.startDate, targetGrade: state.targetGrade, heightCm: state.heightCm, logs: state.logs, tests: state.tests, wellness: state.wellness, pauses: state.pauses, videoAnalyses: state.videoAnalyses }, null, 2);
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = `boulder_lab_backup_${todayStr()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+/* un solo file: "BLVIDEO1", lunghezza dell'indice, indice JSON, poi clip, punti grezzi e miniature uno dopo l'altro */
+async function exportVideos() {
+  const L = state.videoAnalyses || [], files = [], parts = []; let clips = 0;
+  toast("Preparo il file…");
+  for (const a of L) for (const kind of ["clip", "raw", "thumb"]) {
+    let v = null; try { v = await VideoUI.IDB.get(a.id + ":" + kind); } catch (e) { } if (!v) continue;
+    if (kind === "raw") { const { P, ...head } = v; files.push({ id: a.id, kind, size: P.byteLength, head }); parts.push(P); }
+    else { files.push({ id: a.id, kind, size: v.size, type: v.type }); parts.push(v); if (kind === "clip") clips++; }
+  }
+  if (!clips) return toast("Su questo dispositivo non ci sono video salvati");
+  const ix = new TextEncoder().encode(JSON.stringify({ v: 1, exported: new Date().toISOString(), analyses: L, files })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, ix.length, true);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["BLVIDEO1", n.buffer, ix, ...parts], { type: "application/octet-stream" })); a.download = `boulder_lab_video_${todayStr()}.blvideo`; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); toast(`${clips} video esportati`);
 }
 function importJson(input) {
   const file = input.files && input.files[0]; if (!file) return;
